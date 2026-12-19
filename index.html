@@ -983,6 +983,62 @@
     font-weight: 600;
     outline: none;
   }
+  .voice-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .diag-box {
+    display: none;
+    margin-top: 10px;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border-strong);
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: var(--text-sub);
+  }
+  .diag-box.open { display: block; }
+  .diag-summary {
+    padding: 8px 10px;
+    border-radius: 9px;
+    background: var(--accent-soft);
+    color: var(--text);
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .diag-summary.warn {
+    background: var(--warn-soft);
+    color: var(--warn);
+  }
+  .diag-summary.ok {
+    background: var(--ok-soft);
+    color: var(--ok);
+  }
+  .diag-list {
+    max-height: 170px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin: 6px 0 8px;
+  }
+  .diag-item {
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    word-break: break-all;
+  }
+  .diag-item b { color: var(--text); }
+  .diag-uri {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
 
   .toast {
     position: fixed;
@@ -1214,8 +1270,23 @@
         <button class="tiny-btn on" onclick="testVoice()">🔊 미리듣기</button>
       </div>
       <select class="voice-select" id="voiceSelect" onchange="onVoiceChange(this.value)">
-        <option value="auto">자동 추천 (부드러운 여성 음성)</option>
+        <option value="auto">✨ 자동 추천 (부드러운 여성 음성)</option>
+        <option value="system">📱 시스템 기본 (아이폰 설정 음성 따르기)</option>
       </select>
+      <div class="voice-actions">
+        <button class="tiny-btn" onclick="reloadVoicesManual()">🔄 목록 갱신</button>
+        <button class="tiny-btn" onclick="testSystemVoice()">📱 시스템 기본 테스트</button>
+        <button class="tiny-btn" id="btnVoiceDiag" onclick="toggleVoiceDiag()">🩺 음성 진단</button>
+      </div>
+      <div class="diag-box" id="voiceDiagBox">
+        <div class="diag-summary" id="diagSummary">음성 상태를 진단하는 중...</div>
+        <div id="diagMeta" style="margin-bottom:6px;"></div>
+        <div class="diag-list" id="diagList"></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="tiny-btn on" onclick="applySystemVoiceMode()">📱 시스템 기본 모드로 적용</button>
+          <button class="tiny-btn" onclick="copyVoiceDiag()">📋 진단 결과 복사</button>
+        </div>
+      </div>
     </div>
 
     <div class="set-row">
@@ -1364,8 +1435,23 @@ function toggleTheme() {
   saveState();
 }
 
-// TTS (Japanese - Smart Soft Female Voice Selector)
+// TTS (Japanese - Smart Soft Female Voice Selector + iOS System Default Workaround & Diagnostics)
 let cachedJaVoices = [];
+
+function isIOSDevice() {
+  const ua = navigator.userAgent || "";
+  return /iP(hone|ad|od)/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+
+function getVoiceTier(v) {
+  const full = ((v.name || "") + " " + (v.voiceURI || "")).toLowerCase();
+  if (full.includes("premium") || full.includes("siri")) return { code: "premium", label: "✨프리미엄", high: true };
+  if (full.includes("enhanced") || full.includes("natural") || full.includes("neural") || full.includes("online") || (!full.includes("super-compact") && full.includes("hq"))) {
+    return { code: "enhanced", label: "✨고품질", high: true };
+  }
+  if (full.includes("compact")) return { code: "compact", label: "저용량", high: false };
+  return { code: "standard", label: "일반", high: false };
+}
 
 function scoreJaVoice(v) {
   const n = (v.name || "").toLowerCase();
@@ -1373,25 +1459,48 @@ function scoreJaVoice(v) {
   const full = n + " " + uri;
   let score = 0;
 
-  // Strongly prefer Neural / Natural / Premium / Enhanced voices
   if (full.includes("premium") || full.includes("siri")) score += 120;
   if (full.includes("enhanced") || full.includes("natural") || full.includes("neural") || full.includes("online")) score += 100;
 
-  // Prefer soft, clear female Japanese voices across iOS, Edge, Chrome, Windows, macOS
-  if (full.includes("nanami")) score += 90;       // Edge Natural female (very smooth)
+  if (full.includes("nanami")) score += 90;
   if (full.includes("mayu") || full.includes("shiori") || full.includes("aoi")) score += 75;
   if (full.includes("google") && (full.includes("日本") || full.includes("ja"))) score += 70;
-  if (full.includes("o-ren") || full.includes("oren")) score += 55; // iOS softer female
-  if (full.includes("kyoko")) score += 50;        // iOS standard/enhanced female
+  if (full.includes("o-ren") || full.includes("oren")) score += 55;
+  if (full.includes("kyoko")) score += 50;
   if (full.includes("sayaka") || full.includes("ayumi")) score += 35;
   if (full.includes("haruka")) score += 20;
 
-  // Deprioritize male voices & compact low-quality fallback
   if (full.includes("otoya") || full.includes("hattori") || full.includes("keita") || full.includes("ichiro") || full.includes("daichi") || full.includes("naoki")) {
     score -= 100;
   }
   if (full.includes("compact")) score -= 25;
   return score;
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function updateVoiceHint() {
+  const hint = document.getElementById("voiceHint");
+  if (!hint) return;
+  const mode = state.ttsVoice || "auto";
+  if (mode === "system") {
+    hint.textContent = "📱 아이폰 시스템 기본 일본어 음성을 직접 호출합니다 (고품질 우회)";
+    return;
+  }
+  const hasHigh = cachedJaVoices.some(v => getVoiceTier(v).high);
+  if (isIOSDevice() && !hasHigh) {
+    hint.textContent = "⚠️ 고품질 음성이 목록에 안 보이면 [📱 시스템 기본]을 선택해 보세요";
+  } else if (cachedJaVoices[0]) {
+    hint.textContent = `현재 인식된 일본어 음성 ${cachedJaVoices.length}개 · 부드러운 여성 음성 우선`;
+  } else {
+    hint.textContent = "자연스러운 여성 음성 자동 우선 적용";
+  }
 }
 
 function refreshVoiceList() {
@@ -1404,22 +1513,36 @@ function refreshVoiceList() {
   const sel = document.getElementById("voiceSelect");
   if (!sel) return;
   const best = cachedJaVoices[0];
-  const autoLabel = best ? `자동 추천 (${best.name})` : "자동 추천 (부드러운 여성 음성)";
-  let htmlOpts = `<option value="auto">${autoLabel}</option>`;
+  const bestTag = best ? ` (${best.name} · ${getVoiceTier(best).label})` : "";
+  let htmlOpts = `<option value="auto">✨ 자동 추천${escapeHtml(bestTag)}</option>`;
+  htmlOpts += `<option value="system">📱 시스템 기본 (아이폰 설정 음성 따르기 · 고품질 우회)</option>`;
+
   cachedJaVoices.forEach(v => {
-    const tag = (v.voiceURI || "").toLowerCase().includes("enhanced") || (v.name || "").toLowerCase().includes("natural") ? " ✨고품질" : "";
-    htmlOpts += `<option value="${v.voiceURI.replace(/"/g, "&quot;")}">${v.name}${tag}</option>`;
+    const tier = getVoiceTier(v);
+    const badge = tier.code === "standard" ? "" : ` [${tier.label}]`;
+    htmlOpts += `<option value="${escapeHtml(v.voiceURI)}">${escapeHtml(v.name)}${badge}</option>`;
   });
   sel.innerHTML = htmlOpts;
-  sel.value = state.ttsVoice || "auto";
-  if (sel.value !== (state.ttsVoice || "auto")) sel.value = "auto";
+
+  const target = state.ttsVoice || "auto";
+  sel.value = target;
+  if (sel.value !== target) {
+    sel.value = target === "system" ? "system" : "auto";
+  }
+  updateVoiceHint();
+  const diagBox = document.getElementById("voiceDiagBox");
+  if (diagBox && diagBox.classList.contains("open")) {
+    renderVoiceDiag();
+  }
 }
 
-function getSelectedJaVoice() {
+function getSelectedJaVoice(modeOverride) {
+  const mode = modeOverride || state.ttsVoice || "auto";
+  if (mode === "system") return null;
   if (cachedJaVoices.length === 0) refreshVoiceList();
   if (cachedJaVoices.length === 0) return null;
-  if (state.ttsVoice && state.ttsVoice !== "auto") {
-    const found = cachedJaVoices.find(v => v.voiceURI === state.ttsVoice || v.name === state.ttsVoice);
+  if (mode !== "auto") {
+    const found = cachedJaVoices.find(v => v.voiceURI === mode || v.name === mode);
     if (found) return found;
   }
   return cachedJaVoices[0];
@@ -1427,10 +1550,12 @@ function getSelectedJaVoice() {
 
 if ("speechSynthesis" in window) {
   window.speechSynthesis.onvoiceschanged = refreshVoiceList;
-  setTimeout(refreshVoiceList, 200);
+  setTimeout(refreshVoiceList, 150);
+  setTimeout(refreshVoiceList, 700);
+  setTimeout(refreshVoiceList, 1800);
 }
 
-function speakWord(text) {
+function speakWord(text, modeOverride) {
   if (!("speechSynthesis" in window)) return;
   try {
     window.speechSynthesis.cancel();
@@ -1438,8 +1563,11 @@ function speakWord(text) {
     u.lang = "ja-JP";
     u.rate = state.ttsRate || 0.95;
     u.pitch = state.ttsPitch || 1.0;
-    const ja = getSelectedJaVoice();
-    if (ja) u.voice = ja;
+    const mode = modeOverride || state.ttsVoice || "auto";
+    if (mode !== "system") {
+      const ja = getSelectedJaVoice(mode);
+      if (ja) u.voice = ja;
+    }
     window.speechSynthesis.speak(u);
   } catch (e) {}
 }
@@ -1447,17 +1575,160 @@ function speakWord(text) {
 function speakCurrent() {
   const idx = session.indices[session.pos];
   if (idx === undefined) return;
-  speakWord(RAW_WORDS[idx][1]); // speak hiragana for 100% accurate reading
+  speakWord(RAW_WORDS[idx][1]);
 }
 
 function testVoice() {
   speakWord("おはようございます。きょうもがんばりましょう。");
 }
 
+function testSystemVoice() {
+  speakWord("おはようございます。きょうもがんばりましょう。", "system");
+  showToast("📱 시스템 기본 음성(u.voice 미지정) 테스트 재생");
+}
+
 function onVoiceChange(val) {
   state.ttsVoice = val;
   saveState();
+  updateVoiceHint();
+  const diagBox = document.getElementById("voiceDiagBox");
+  if (diagBox && diagBox.classList.contains("open")) {
+    renderVoiceDiag();
+  }
   testVoice();
+}
+
+function reloadVoicesManual() {
+  refreshVoiceList();
+  setTimeout(refreshVoiceList, 300);
+  showToast(`🔄 일본어 음성 ${cachedJaVoices.length}개 다시 불러옴`);
+}
+
+function applySystemVoiceMode() {
+  state.ttsVoice = "system";
+  saveState();
+  const sel = document.getElementById("voiceSelect");
+  if (sel) sel.value = "system";
+  updateVoiceHint();
+  renderVoiceDiag();
+  testSystemVoice();
+}
+
+function toggleVoiceDiag() {
+  const box = document.getElementById("voiceDiagBox");
+  const btn = document.getElementById("btnVoiceDiag");
+  if (!box) return;
+  const opening = !box.classList.contains("open");
+  box.classList.toggle("open", opening);
+  if (btn) btn.classList.toggle("on", opening);
+  if (opening) {
+    refreshVoiceList();
+    renderVoiceDiag();
+  }
+}
+
+function buildVoiceDiagReport() {
+  const all = ("speechSynthesis" in window) ? (window.speechSynthesis.getVoices() || []) : [];
+  const ja = cachedJaVoices;
+  const ios = isIOSDevice();
+  const mode = state.ttsVoice || "auto";
+  const selected = getSelectedJaVoice(mode);
+  const lines = [
+    "[KOTOBA FLOW 음성 진단]",
+    `기기: ${ios ? "iOS/iPadOS" : "기타(PC/안드로이드)"} | 전체음성: ${all.length}개 | 일본어: ${ja.length}개`,
+    `현재 모드: ${mode}`,
+    `실제 적용: ${mode === "system" ? "시스템 기본 (u.voice 미지정 → OS 설정 따름)" : (selected ? `${selected.name} (${selected.voiceURI})` : "없음 (기본 fallback)")}`,
+    "--- 감지된 일본어 음성 ---"
+  ];
+  if (ja.length === 0) {
+    lines.push("(감지된 일본어 음성 없음)");
+  } else {
+    ja.forEach((v, idx) => {
+      const t = getVoiceTier(v);
+      lines.push(`${idx + 1}. ${v.name} [${t.label}] | lang=${v.lang} | local=${v.localService} | default=${v.default} | uri=${v.voiceURI}`);
+    });
+  }
+  return lines.join("\n");
+}
+
+function renderVoiceDiag() {
+  const sumEl = document.getElementById("diagSummary");
+  const metaEl = document.getElementById("diagMeta");
+  const listEl = document.getElementById("diagList");
+  if (!sumEl || !metaEl || !listEl) return;
+
+  const all = ("speechSynthesis" in window) ? (window.speechSynthesis.getVoices() || []) : [];
+  const ja = cachedJaVoices;
+  const ios = isIOSDevice();
+  const hasHigh = ja.some(v => getVoiceTier(v).high);
+  const hasOren = ja.some(v => ((v.name || "") + " " + (v.voiceURI || "")).toLowerCase().includes("o-ren"));
+  const mode = state.ttsVoice || "auto";
+  const selected = getSelectedJaVoice(mode);
+
+  sumEl.className = "diag-summary";
+  if (ja.length === 0) {
+    sumEl.classList.add("warn");
+    sumEl.textContent = "⚠️ 브라우저에서 일본어 음성을 찾지 못했습니다. [🔄 목록 갱신]을 누르거나 앱을 완전히 닫았다가 다시 열어주세요.";
+  } else if (ios && !hasHigh) {
+    sumEl.classList.add("warn");
+    sumEl.textContent = "⚠️ iOS Safari가 고품질 음성을 목록에서 숨기고 저용량만 보여주고 있습니다. 아래 [📱 시스템 기본 모드로 적용]을 눌러 아이폰 설정 음성이 직접 나오는지 테스트하세요.";
+  } else if (hasHigh) {
+    sumEl.classList.add("ok");
+    sumEl.textContent = `✅ 고품질 일본어 음성이 감지되었습니다${hasOren ? " (O-ren 포함)" : ""}. 위 목록에서 직접 선택해 사용하세요.`;
+  } else {
+    sumEl.textContent = `ℹ️ 일본어 음성 ${ja.length}개가 감지되었습니다. [📱 시스템 기본 테스트]와 소리를 비교해 보세요.`;
+  }
+
+  const activeDesc = mode === "system"
+    ? "<b>시스템 기본</b> (u.voice 미지정 → 기기 설정 음성 사용)"
+    : (selected ? `<b>${escapeHtml(selected.name)}</b> (${getVoiceTier(selected).label})` : "<b>기본 폴백</b>");
+
+  metaEl.innerHTML = `
+    <div>• 환경: <b>${ios ? "iOS (Safari/홈화면 앱)" : "PC / 기타 브라우저"}</b> · 전체 음성 ${all.length}개 중 일본어 <b>${ja.length}개</b></div>
+    <div>• 현재 적용: ${activeDesc}</div>
+  `;
+
+  if (ja.length === 0) {
+    listEl.innerHTML = `<div class="diag-item">감지된 일본어 음성이 없습니다.</div>`;
+  } else {
+    listEl.innerHTML = ja.map((v, i) => {
+      const t = getVoiceTier(v);
+      const badgeColor = t.high ? "color:var(--ok);font-weight:800" : (t.code === "compact" ? "color:var(--warn)" : "color:var(--text-sub)");
+      return `
+        <div class="diag-item">
+          <div><b>${i + 1}. ${escapeHtml(v.name)}</b> <span style="${badgeColor}">[${t.label}]</span> · ${escapeHtml(v.lang)} ${v.default ? "· 기본" : ""}</div>
+          <div class="diag-uri">${escapeHtml(v.voiceURI)}</div>
+        </div>
+      `;
+    }).join("");
+  }
+}
+
+function copyVoiceDiag() {
+  const report = buildVoiceDiagReport();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(report)
+      .then(() => showToast("📋 음성 진단 결과가 복사되었습니다"))
+      .catch(() => fallbackCopy(report));
+  } else {
+    fallbackCopy(report);
+  }
+}
+
+function fallbackCopy(text) {
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    showToast("📋 음성 진단 결과가 복사되었습니다");
+  } catch (e) {
+    showToast("복사에 실패했습니다. 화면을 캡처해 주세요.");
+  }
 }
 
 // Hub Rendering
@@ -2082,6 +2353,7 @@ function openSettings() {
   refreshVoiceList();
   syncSettingsUI();
   document.getElementById("settingsModal").classList.add("open");
+  setTimeout(refreshVoiceList, 250);
 }
 function closeModal(id) {
   document.getElementById(id).classList.remove("open");
