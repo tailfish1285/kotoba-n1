@@ -254,142 +254,276 @@
   .fav .pill-count { background: var(--warn-soft); color: var(--warn); }
 
 
-  /* Category Button Grid (7 Distinct Colors: N5 -> 복합동사) */
-  .cat-section-label {
-    font-size: 12px;
-    font-weight: 800;
-    color: var(--text-sub);
-    letter-spacing: 0.02em;
-    margin-bottom: -6px;
-    padding-left: 2px;
-  }
-  .cat-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 9px;
-  }
-  .cat-grid .cat-btn:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
-  .cat-btn {
-    --cat-color: var(--accent);
-    --cat-grad: var(--accent-grad);
-    --cat-glow: rgba(99, 102, 241, 0.28);
-    --cat-on-text: #ffffff;
-    background: color-mix(in srgb, var(--cat-color) 12%, var(--bg-card));
-    border: 1.5px solid color-mix(in srgb, var(--cat-color) 48%, var(--border));
-    border-radius: 16px;
-    padding: 13px 14px;
-    text-align: left;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    position: relative;
-    overflow: hidden;
-    transition: transform .12s, border-color .15s, background .15s, box-shadow .15s;
-  }
-  [data-theme="light"] .cat-btn {
-    background: color-mix(in srgb, var(--cat-color) 8%, #ffffff);
-    border-color: color-mix(in srgb, var(--cat-color) 38%, rgba(15, 23, 42, 0.08));
-  }
-  .cat-btn::before {
-    content: "";
-    position: absolute;
-    inset: 0 0 auto 0;
-    height: 3.5px;
-    background: var(--cat-grad);
-    opacity: 0.78;
-    transition: height .15s, opacity .15s;
-  }
-  .cat-btn:active { transform: scale(0.96); }
-  .cat-btn.active {
-    border-color: var(--cat-color);
-    background: color-mix(in srgb, var(--cat-color) 22%, var(--bg-card));
-    box-shadow: 0 6px 20px var(--cat-glow);
-  }
-  [data-theme="light"] .cat-btn.active {
-    background: color-mix(in srgb, var(--cat-color) 16%, #ffffff);
-  }
-  .cat-btn.active::before {
-    height: 4.5px;
-    opacity: 1;
-  }
-  .cat-top {
+  /* Option 1: Focus Card Carousel + 1-Row Jump Bar + Compact Toolbar */
+  .hub-summary-strip {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 9px 12px;
+    cursor: pointer;
+    transition: transform .12s, border-color .15s;
+  }
+  .hub-summary-strip:active { transform: scale(0.98); }
+  .hss-pill {
+    display: flex;
+    align-items: center;
     gap: 6px;
-  }
-  .cat-name {
-    font-size: 15px;
-    font-weight: 900;
-    letter-spacing: -0.01em;
-    color: var(--text);
-  }
-  .cat-btn.active .cat-name {
-    color: var(--cat-color);
-  }
-  [data-theme="light"] .cat-btn.cat-n3.active .cat-name {
-    color: #A16207;
-  }
-  .cat-pct {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 800;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--cat-color) 18%, var(--bg-elev));
-    color: var(--cat-color);
-  }
-  [data-theme="light"] .cat-btn.cat-n3 .cat-pct {
-    color: #A16207;
-  }
-  .cat-btn.active .cat-pct {
-    background: var(--cat-color);
-    color: var(--cat-on-text);
-  }
-  .cat-meta {
-    font-size: 11.5px;
-    font-weight: 600;
     color: var(--text-sub);
   }
-  .cat-bar {
-    width: 100%;
-    height: 4.5px;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--cat-color) 18%, var(--border));
-    overflow: hidden;
-    margin-top: 2px;
+  .hss-pill b {
+    font-size: 13.5px;
+    font-weight: 900;
+    color: var(--text);
   }
-  .cat-bar-fill {
-    height: 100%;
-    border-radius: 999px;
-    background: var(--cat-grad);
-    transition: width .3s ease;
+  .hss-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
   }
-
-  /* 7 Unique Category Palettes (shared by home buttons & chapter view) */
-  .cat-n5   { --cat-color: #10B981; --cat-grad: linear-gradient(135deg, #059669 0%, #34D399 100%); --cat-glow: rgba(16, 185, 129, 0.30); }
-  .cat-n4   { --cat-color: #3B82F6; --cat-grad: linear-gradient(135deg, #2563EB 0%, #60A5FA 100%); --cat-glow: rgba(59, 130, 246, 0.30); }
-  .cat-n3   { --cat-color: #EAB308; --cat-grad: linear-gradient(135deg, #CA8A04 0%, #FACC15 100%); --cat-glow: rgba(234, 179, 8, 0.30);  --cat-on-text: #0F172A; }
-  .cat-n2   { --cat-color: #F97316; --cat-grad: linear-gradient(135deg, #EA580C 0%, #FB923C 100%); --cat-glow: rgba(249, 115, 22, 0.30); }
-  .cat-n1   { --cat-color: #F43F5E; --cat-grad: linear-gradient(135deg, #E11D48 0%, #FB7185 100%); --cat-glow: rgba(244, 63, 94, 0.30); }
-  .cat-ono  { --cat-color: #EC4899; --cat-grad: linear-gradient(135deg, #DB2777 0%, #F472B6 100%); --cat-glow: rgba(236, 72, 153, 0.30); }
-  .cat-comp { --cat-color: #8B5CF6; --cat-grad: linear-gradient(135deg, #7C3AED 0%, #A78BFA 100%); --cat-glow: rgba(139, 92, 246, 0.30); }
-
-  .cat-btn:active {
-    border-color: var(--cat-color);
-    background: color-mix(in srgb, var(--cat-color) 20%, var(--bg-card));
-    box-shadow: 0 5px 16px var(--cat-glow);
-  }
-  .cat-go-cue {
+  .hss-pill.acc .hss-dot { background: var(--ok); }
+  .hss-more {
     font-size: 11px;
     font-weight: 800;
-    color: var(--cat-color);
+    color: var(--accent-2);
     white-space: nowrap;
   }
-  [data-theme="light"] .cat-btn.cat-n3 .cat-go-cue {
-    color: #A16207;
+
+  .focus-deck-wrap {
+    --focus-color: #10B981;
+    --focus-grad: linear-gradient(135deg, #059669 0%, #34D399 100%);
+    --focus-glow: rgba(16, 185, 129, 0.28);
+    --focus-on: #ffffff;
+    position: relative;
+    border-radius: 26px;
+    padding: 1px;
+    background: color-mix(in srgb, var(--focus-color) 42%, var(--border));
+    box-shadow: 0 16px 38px -12px var(--focus-glow);
+    transition: background .25s ease, box-shadow .25s ease;
+    overflow: hidden;
   }
+  .focus-card {
+    position: relative;
+    background:
+      radial-gradient(circle at 88% 14%, color-mix(in srgb, var(--focus-color) 28%, transparent), transparent 58%),
+      var(--bg-card);
+    border-radius: 25px;
+    padding: 18px 18px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    user-select: none;
+    touch-action: pan-y;
+    transition: transform .18s ease, opacity .18s ease;
+  }
+  .focus-card.anim-left { transform: translateX(-14px); opacity: 0.72; }
+  .focus-card.anim-right { transform: translateX(14px); opacity: 0.72; }
+  .focus-watermark {
+    position: absolute;
+    right: -6px;
+    bottom: 24px;
+    font-size: 112px;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--focus-color);
+    opacity: 0.08;
+    pointer-events: none;
+    user-select: none;
+  }
+  .fc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    position: relative;
+    z-index: 1;
+  }
+  .fc-level-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 900;
+    background: color-mix(in srgb, var(--focus-color) 18%, var(--bg-elev));
+    color: var(--focus-color);
+  }
+  [data-theme="light"] .focus-deck-wrap.is-n3 .fc-level-pill { color: #A16207; }
+  .fc-nav-arrows {
+    display: flex;
+    gap: 6px;
+  }
+  .fc-arrow-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border-strong);
+    font-size: 15px;
+    font-weight: 900;
+    display: grid;
+    place-items: center;
+    transition: transform .1s, border-color .15s;
+  }
+  .fc-arrow-btn:active { transform: scale(0.9); border-color: var(--focus-color); }
+
+  .fc-main-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: relative;
+    z-index: 1;
+    cursor: pointer;
+  }
+  .fc-big-title {
+    font-size: clamp(32px, 9.5vw, 42px);
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    color: var(--text);
+  }
+  .fc-desc {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-sub);
+    margin-top: 5px;
+  }
+  .fc-sub-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .fc-mini-badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 8px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    color: var(--text-sub);
+  }
+  .fc-mini-badge.acc { color: var(--ok); border-color: rgba(16, 185, 129, 0.3); }
+
+  .fc-ring {
+    position: relative;
+    width: 74px;
+    height: 74px;
+    flex: 0 0 74px;
+    display: grid;
+    place-items: center;
+  }
+  .fc-ring svg {
+    width: 74px;
+    height: 74px;
+    transform: rotate(-90deg);
+  }
+  .fc-ring .ring-bg { stroke-width: 5.5; }
+  .fc-ring .ring-fg { stroke: var(--focus-color); stroke-width: 5.5; }
+  .fc-ring-pct {
+    position: absolute;
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--text);
+  }
+
+  .fc-cta-row {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 9px;
+    position: relative;
+    z-index: 1;
+  }
+  .fc-open-btn {
+    padding: 13px 14px;
+    border-radius: 15px;
+    background: var(--focus-grad);
+    color: var(--focus-on);
+    font-size: 14.5px;
+    font-weight: 900;
+    box-shadow: 0 6px 18px var(--focus-glow);
+    transition: transform .12s;
+  }
+  .fc-open-btn:active { transform: scale(0.97); }
+  .fc-mock-btn {
+    padding: 13px 12px;
+    border-radius: 15px;
+    background: var(--bg-elev);
+    border: 1.5px solid color-mix(in srgb, var(--focus-color) 48%, var(--border));
+    color: var(--focus-color);
+    font-size: 13.5px;
+    font-weight: 900;
+    transition: transform .12s;
+  }
+  [data-theme="light"] .focus-deck-wrap.is-n3 .fc-mock-btn { color: #A16207; }
+  .fc-mock-btn:active { transform: scale(0.97); }
+
+  /* 1-Row Mini Jump Chips */
+  .focus-jump-strip {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+  }
+  .fjump-chip {
+    padding: 8px 2px;
+    border-radius: 11px;
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    font-size: 11px;
+    font-weight: 900;
+    color: var(--text-sub);
+    text-align: center;
+    white-space: nowrap;
+    transition: all .14s;
+  }
+  .fjump-chip:active { transform: scale(0.93); }
+  .fjump-chip.active {
+    background: var(--jc-color, var(--accent));
+    border-color: var(--jc-color, var(--accent));
+    color: var(--jc-on, #fff);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+  }
+
+  /* Compact 4-Button Utility Dock */
+  .compact-dock {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+  }
+  .cdock-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--text-sub);
+    transition: transform .12s, border-color .15s;
+  }
+  .cdock-btn:active { transform: scale(0.95); }
+  .cdock-btn b { font-size: 14px; font-weight: 900; color: var(--text); }
+  .cdock-btn.weak b { color: var(--danger); }
+  .cdock-btn.fav b { color: var(--warn); }
+  .cdock-btn.active { border-color: var(--accent-2); color: var(--accent-2); }
+
+  .hub-search-drawer {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .hub-search-drawer.open { display: flex; }
 
   /* Dedicated Chapter View Screen */
   .chapter-view {
@@ -1783,61 +1917,89 @@
     </div>
   </header>
 
-  <!-- HUB VIEW -->
+  <!-- HUB VIEW (Option 1: Focus Card Carousel + 1-Row Jump + Compact Dock) -->
   <main class="hub" id="hubView">
-    <section class="hero-bento">
-      <div class="hero-kpi-grid">
-        <div class="hero-kpi mem" onclick="openStatsModal()">
-          <div class="hero-kpi-head">
-            <span class="hero-kpi-label">전체 암기율</span>
-            <span class="hero-kpi-pct" id="totalPct">0.0%</span>
-          </div>
-          <div class="hero-kpi-val"><b id="totalMastered">0</b> <span>/ <span id="totalWordsNum">19,000</span></span></div>
-          <div class="hero-kpi-track"><div class="hero-kpi-fill" id="totalProgFill" style="width:0%"></div></div>
-        </div>
-        <div class="hero-kpi acc" onclick="openStatsModal()">
-          <div class="hero-kpi-head">
-            <span class="hero-kpi-label">누적 정답률</span>
-            <span class="hero-kpi-pct" id="totalAccPct">—</span>
-          </div>
-          <div class="hero-kpi-val"><b id="totalAccCorrect">0</b> <span>/ <span id="totalAccAnswered">0</span> 문제</span></div>
-          <div class="hero-kpi-track"><div class="hero-kpi-fill" id="totalAccFill" style="width:0%"></div></div>
-        </div>
+    <div class="hub-summary-strip" onclick="openStatsModal()">
+      <div class="hss-pill">
+        <span class="hss-dot"></span>
+        <span>암기</span>
+        <b id="totalPct">0.0%</b>
+        <span style="font-size:10.5px;color:var(--text-muted)"><span id="totalMastered">0</span>/<span id="totalWordsNum">19,000</span></span>
       </div>
-
-      <div class="feature-decks">
-        <button class="feature-btn mock" onclick="openMockSetup()">
-          <span>📝 급수별 모의시험</span>
-          <span class="feature-tag" id="mockExamCountTag">실전</span>
-        </button>
-        <button class="feature-btn stats" onclick="openStatsModal()">
-          <span>📊 정답률·암기율</span>
-          <span class="feature-tag">통계</span>
-        </button>
+      <div class="hss-pill acc">
+        <span class="hss-dot"></span>
+        <span>정답</span>
+        <b id="totalAccPct">—</b>
+        <span style="font-size:10.5px;color:var(--text-muted)"><span id="totalAccCorrect">0</span>/<span id="totalAccAnswered">0</span></span>
       </div>
-
-      <div class="quick-decks">
-        <button class="quick-deck-btn weak" onclick="startSpecialDeck('weak')">
-          <span>🔥 취약 복습</span>
-          <span class="pill-count" id="weakTotalCount">0</span>
-        </button>
-        <button class="quick-deck-btn fav" onclick="startSpecialDeck('fav')">
-          <span>★ 즐겨찾기</span>
-          <span class="pill-count" id="favTotalCount">0</span>
-        </button>
-      </div>
-    </section>
-
-    <div class="cat-section-label">📚 카테고리 선택 · 눌러서 학습 챕터 열기</div>
-    <div class="cat-grid" id="catGrid"></div>
-
-    <div class="search-wrap">
-      <span class="search-icon">🔍</span>
-      <input class="search-input" id="searchInput" type="search" placeholder="전체 19,000단어 검색 (한자·히라가나·뜻)..." oninput="onSearchInput()">
-      <button class="search-clear" id="searchClear" onclick="clearSearch()">✕</button>
+      <span class="hss-more">통계 ›</span>
     </div>
 
-    <div class="search-results" id="searchResults" style="display:none"></div>
+    <div class="focus-deck-wrap" id="focusDeckWrap">
+      <div class="focus-card" id="focusCard">
+        <div class="focus-watermark" id="fcWatermark">初</div>
+        <div class="fc-head">
+          <span class="fc-level-pill" id="fcLevelPill">🌱 N5 · 1/7</span>
+          <div class="fc-nav-arrows">
+            <button class="fc-arrow-btn" onclick="event.stopPropagation();stepFocusCourse(-1)" aria-label="이전 과정">‹</button>
+            <button class="fc-arrow-btn" onclick="event.stopPropagation();stepFocusCourse(1)" aria-label="다음 과정">›</button>
+          </div>
+        </div>
+
+        <div class="fc-main-row" onclick="openFocusedChapter()">
+          <div style="min-width:0">
+            <div class="fc-big-title" id="fcBigTitle">N5</div>
+            <div class="fc-desc" id="fcDesc">기초 필수 · 800단어 · 16스테이지</div>
+            <div class="fc-sub-stats">
+              <span class="fc-mini-badge" id="fcLoopBadge">0회독</span>
+              <span class="fc-mini-badge acc" id="fcAccBadge">정답 —</span>
+            </div>
+          </div>
+          <div class="fc-ring">
+            <svg viewBox="0 0 74 74">
+              <circle class="ring-bg" cx="37" cy="37" r="30"/>
+              <circle class="ring-fg" id="fcRingFg" cx="37" cy="37" r="30" stroke-dasharray="188.5" stroke-dashoffset="188.5"/>
+            </svg>
+            <span class="fc-ring-pct" id="fcRingPct">0%</span>
+          </div>
+        </div>
+
+        <div class="fc-cta-row">
+          <button class="fc-open-btn" id="fcOpenBtn" onclick="openFocusedChapter()">학습 챕터 열기 →</button>
+          <button class="fc-mock-btn" id="fcMockBtn" onclick="openFocusedMock()">📝 모의시험</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="focus-jump-strip" id="focusJumpStrip"></div>
+
+    <div class="compact-dock">
+      <button class="cdock-btn weak" onclick="startSpecialDeck('weak')">
+        <span>🔥 취약</span>
+        <b id="weakTotalCount">0</b>
+      </button>
+      <button class="cdock-btn fav" onclick="startSpecialDeck('fav')">
+        <span>★ 즐겨찾기</span>
+        <b id="favTotalCount">0</b>
+      </button>
+      <button class="cdock-btn" onclick="openMockSetup()">
+        <span>📝 모의</span>
+        <b id="mockExamCountTag">실전</b>
+      </button>
+      <button class="cdock-btn" id="searchToggleBtn" onclick="toggleSearchDrawer()">
+        <span>🔍 검색</span>
+        <b>19K</b>
+      </button>
+    </div>
+
+    <div class="hub-search-drawer" id="hubSearchDrawer">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input class="search-input" id="searchInput" type="search" placeholder="전체 19,000단어 검색 (한자·히라가나·뜻)..." oninput="onSearchInput()">
+        <button class="search-clear" id="searchClear" onclick="clearSearch()">✕</button>
+      </div>
+      <div class="search-results" id="searchResults" style="display:none"></div>
+    </div>
   </main>
 
   <!-- CHAPTER VIEW (Shown only after tapping N5, N4, N3, N2, N1, 의성어·의태어, 복합동사) -->
@@ -2466,7 +2628,9 @@ const SFX_MAP = {
   mock_retry:       () => { playNote(680, { dur: 0.05, type: "sine", vol: 0.05, glideTo: 480 }); playNote(760, { dur: 0.08, delay: 0.055, type: "sine", vol: 0.055 }); },
   stat_cat_mock:    () => { playNote(587, { dur: 0.05, type: "triangle", vol: 0.055 }); playNote(880, { dur: 0.085, delay: 0.045, type: "sine", vol: 0.055 }); },
   chapter_back:     () => { playNote(560, { dur: 0.045, type: "triangle", vol: 0.05 }); playNote(410, { dur: 0.08, delay: 0.045, type: "sine", vol: 0.055 }); },
-  chapter_mock:     () => { playNote(494, { dur: 0.05, type: "triangle", vol: 0.055 }); playNote(740, { dur: 0.05, delay: 0.045, type: "triangle", vol: 0.055 }); playNote(988, { dur: 0.09, delay: 0.09, type: "sine", vol: 0.06 }); }
+  chapter_mock:     () => { playNote(494, { dur: 0.05, type: "triangle", vol: 0.055 }); playNote(740, { dur: 0.05, delay: 0.045, type: "triangle", vol: 0.055 }); playNote(988, { dur: 0.09, delay: 0.09, type: "sine", vol: 0.06 }); },
+  carousel_step:    () => { playNote(600, { dur: 0.045, type: "triangle", vol: 0.05, glideTo: 720 }); },
+  search_toggle:    () => { playNote(540, { dur: 0.05, type: "sine", vol: 0.05, glideTo: 690 }); }
 };
 
 function playSfx(name, arg) {
@@ -2835,13 +2999,13 @@ function fallbackCopy(text) {
 
 // Categories Configuration (Existing indices 0..12999 preserved 100%, N5 appended at 13000..13799)
 const CATEGORIES = [
-  { id: "n5",   name: "N5",           short: "N5",     icon: "🌱", startStage: 260, stageCount: 16,  desc: "기초 필수",   color: "#10B981" },
-  { id: "n4",   name: "N4",           short: "N4",     icon: "📘", startStage: 276, stageCount: 14,  desc: "초급 핵심",   color: "#3B82F6" },
-  { id: "n3",   name: "N3",           short: "N3",     icon: "📒", startStage: 290, stageCount: 45,  desc: "중급 필수",   color: "#EAB308" },
-  { id: "n2",   name: "N2",           short: "N2",     icon: "📙", startStage: 335, stageCount: 45,  desc: "중상급 핵심", color: "#F97316" },
-  { id: "n1",   name: "N1",           short: "N1",     icon: "🔥", startStage: 0,   stageCount: 200, desc: "고급 어휘",   color: "#F43F5E" },
-  { id: "ono",  name: "의성어·의태어", short: "의성어",  icon: "💬", startStage: 200, stageCount: 20,  desc: "오노마토페",  color: "#EC4899" },
-  { id: "comp", name: "복합동사",      short: "복합동사", icon: "🔗", startStage: 220, stageCount: 40,  desc: "2단어 동사",  color: "#8B5CF6" }
+  { id: "n5",   name: "N5",           short: "N5",     chip: "N5",   kanji: "初", icon: "🌱", startStage: 260, stageCount: 16,  desc: "기초 필수",   color: "#10B981", grad: "linear-gradient(135deg,#059669,#34D399)", glow: "rgba(16,185,129,0.34)", on: "#fff" },
+  { id: "n4",   name: "N4",           short: "N4",     chip: "N4",   kanji: "基", icon: "📘", startStage: 276, stageCount: 14,  desc: "초급 핵심",   color: "#3B82F6", grad: "linear-gradient(135deg,#2563EB,#60A5FA)", glow: "rgba(59,130,246,0.34)", on: "#fff" },
+  { id: "n3",   name: "N3",           short: "N3",     chip: "N3",   kanji: "中", icon: "📒", startStage: 290, stageCount: 45,  desc: "중급 필수",   color: "#EAB308", grad: "linear-gradient(135deg,#CA8A04,#FACC15)", glow: "rgba(234,179,8,0.34)",  on: "#0F172A" },
+  { id: "n2",   name: "N2",           short: "N2",     chip: "N2",   kanji: "上", icon: "📙", startStage: 335, stageCount: 45,  desc: "중상급 핵심", color: "#F97316", grad: "linear-gradient(135deg,#EA580C,#FB923C)", glow: "rgba(249,115,22,0.34)", on: "#fff" },
+  { id: "n1",   name: "N1",           short: "N1",     chip: "N1",   kanji: "極", icon: "🔥", startStage: 0,   stageCount: 200, desc: "고급 어휘",   color: "#F43F5E", grad: "linear-gradient(135deg,#E11D48,#FB7185)", glow: "rgba(244,63,94,0.34)",  on: "#fff" },
+  { id: "ono",  name: "의성어·의태어", short: "의성어",  chip: "의성", kanji: "擬", icon: "💬", startStage: 200, stageCount: 20,  desc: "오노마토페",  color: "#EC4899", grad: "linear-gradient(135deg,#DB2777,#F472B6)", glow: "rgba(236,72,153,0.34)", on: "#fff" },
+  { id: "comp", name: "복합동사",      short: "복합동사", chip: "복합", kanji: "連", icon: "🔗", startStage: 220, stageCount: 40,  desc: "2단어 동사",  color: "#8B5CF6", grad: "linear-gradient(135deg,#7C3AED,#A78BFA)", glow: "rgba(139,92,246,0.34)", on: "#fff" }
 ];
 
 function getActiveCategory() {
@@ -2897,7 +3061,6 @@ function renderHub() {
   document.getElementById("totalWordsNum").textContent = total.toLocaleString();
   document.getElementById("brandSub").textContent = `${total.toLocaleString()} 단어 · ${CATEGORIES.length} 카테고리`;
   document.getElementById("totalPct").textContent = pct + "%";
-  document.getElementById("totalProgFill").style.width = pct + "%";
 
   const ans = state.stats.totalAnswered || 0;
   const cor = state.stats.totalCorrect || 0;
@@ -2905,7 +3068,6 @@ function renderHub() {
   document.getElementById("totalAccCorrect").textContent = cor.toLocaleString();
   document.getElementById("totalAccAnswered").textContent = ans.toLocaleString();
   document.getElementById("totalAccPct").textContent = ans > 0 ? accNum.toFixed(1) + "%" : "—";
-  document.getElementById("totalAccFill").style.width = (ans > 0 ? accNum : 0).toFixed(1) + "%";
 
   const examTag = document.getElementById("mockExamCountTag");
   if (examTag) {
@@ -2929,36 +3091,107 @@ function showScreen(name) {
 }
 
 function renderCategoryGrid() {
-  const grid = document.getElementById("catGrid");
-  if (!grid) return;
+  renderFocusCarousel();
+}
+
+function renderFocusCarousel() {
+  const wrap = document.getElementById("focusDeckWrap");
+  if (!wrap) return;
   ensureStatsShape();
-  grid.innerHTML = CATEGORIES.map(c => {
-    const startIdx = c.startStage * STAGE_SIZE;
-    const endIdx = Math.min((c.startStage + c.stageCount) * STAGE_SIZE, RAW_WORDS.length);
-    const totalWords = endIdx - startIdx;
-    let mCnt = 0;
-    for (let i = startIdx; i < endIdx; i++) {
-      if (state.mastered[i]) mCnt++;
-    }
-    const pct = totalWords > 0 ? Math.round((mCnt / totalWords) * 100) : 0;
-    const cs = state.stats.byCat[c.id];
-    const rightCue = (cs && cs.a > 0)
-      ? `<span class="cat-acc-tag">정답 ${Math.round((cs.c / cs.a) * 100)}% ›</span>`
-      : `<span class="cat-go-cue">열기 ›</span>`;
-    return `
-      <button class="cat-btn cat-${c.id}" onclick="selectCategory('${c.id}')">
-        <div class="cat-top">
-          <span class="cat-name">${c.icon} ${c.name}</span>
-          <span class="cat-pct">암기 ${pct}%</span>
-        </div>
-        <div class="cat-subrow">
-          <span class="cat-meta">${totalWords.toLocaleString()}단어 · ${c.stageCount}ST</span>
-          ${rightCue}
-        </div>
-        <div class="cat-bar"><div class="cat-bar-fill" style="width:${pct}%"></div></div>
-      </button>
-    `;
+
+  const idx = Math.max(0, CATEGORIES.findIndex(c => c.id === state.activeCat));
+  const c = CATEGORIES[idx];
+  const startIdx = c.startStage * STAGE_SIZE;
+  const endIdx = Math.min((c.startStage + c.stageCount) * STAGE_SIZE, RAW_WORDS.length);
+  const totalWords = endIdx - startIdx;
+  let mCnt = 0;
+  for (let i = startIdx; i < endIdx; i++) if (state.mastered[i]) mCnt++;
+  let loopSum = 0;
+  for (let s = c.startStage; s < c.startStage + c.stageCount; s++) loopSum += (Number(state.loops[s]) || 0);
+  const pct = totalWords > 0 ? Math.round((mCnt / totalWords) * 100) : 0;
+  const cs = state.stats.byCat[c.id];
+  const accText = (cs && cs.a > 0) ? `정답 ${Math.round((cs.c / cs.a) * 100)}% (${cs.c}/${cs.a})` : "정답 —";
+
+  wrap.className = "focus-deck-wrap" + (c.id === "n3" ? " is-n3" : "");
+  wrap.style.setProperty("--focus-color", c.color);
+  wrap.style.setProperty("--focus-grad", c.grad);
+  wrap.style.setProperty("--focus-glow", c.glow);
+  wrap.style.setProperty("--focus-on", c.on);
+
+  document.getElementById("fcWatermark").textContent = c.kanji;
+  document.getElementById("fcLevelPill").textContent = `${c.icon} ${c.name} · ${idx + 1}/${CATEGORIES.length}`;
+  document.getElementById("fcBigTitle").textContent = c.name;
+  document.getElementById("fcDesc").textContent = `${c.desc} · ${totalWords.toLocaleString()}단어 · ${c.stageCount}스테이지`;
+  document.getElementById("fcLoopBadge").textContent = `${loopSum}회독 · 암기 ${mCnt.toLocaleString()}`;
+  document.getElementById("fcAccBadge").textContent = accText;
+
+  const circ = 2 * Math.PI * 30;
+  const ring = document.getElementById("fcRingFg");
+  ring.setAttribute("stroke-dasharray", circ.toFixed(1));
+  ring.setAttribute("stroke-dashoffset", (circ * (1 - pct / 100)).toFixed(1));
+  document.getElementById("fcRingPct").textContent = `${pct}%`;
+
+  document.getElementById("fcOpenBtn").textContent = `${c.short} 학습 챕터 열기 →`;
+  document.getElementById("fcMockBtn").textContent = `📝 ${c.short} 시험`;
+
+  const strip = document.getElementById("focusJumpStrip");
+  strip.innerHTML = CATEGORIES.map((item, i) => {
+    const active = i === idx ? "active" : "";
+    return `<button class="fjump-chip ${active}" style="--jc-color:${item.color};--jc-on:${item.on}" onclick="jumpFocusCourse('${item.id}')">${item.chip}</button>`;
   }).join("");
+}
+
+function animateFocusStep(dir) {
+  const card = document.getElementById("focusCard");
+  if (!card) return;
+  card.classList.remove("anim-left", "anim-right");
+  void card.offsetWidth;
+  card.classList.add(dir < 0 ? "anim-right" : "anim-left");
+  setTimeout(() => card.classList.remove("anim-left", "anim-right"), 190);
+}
+
+function stepFocusCourse(dir) {
+  const cur = Math.max(0, CATEGORIES.findIndex(c => c.id === state.activeCat));
+  const next = (cur + dir + CATEGORIES.length) % CATEGORIES.length;
+  state.activeCat = CATEGORIES[next].id;
+  activeGroup = 0;
+  saveState();
+  playSfx("cat_" + state.activeCat);
+  animateFocusStep(dir);
+  renderFocusCarousel();
+}
+
+function jumpFocusCourse(catId) {
+  const changed = state.activeCat !== catId;
+  const dir = changed ? 1 : 0;
+  state.activeCat = catId;
+  if (changed) activeGroup = 0;
+  saveState();
+  playSfx("cat_" + catId);
+  if (dir) animateFocusStep(dir);
+  renderFocusCarousel();
+}
+
+function openFocusedChapter() {
+  selectCategory(getActiveCategory().id);
+}
+
+function openFocusedMock() {
+  playSfx("chapter_mock");
+  mockRun.returnTo = "hub";
+  openMockSetup(getActiveCategory().id, true);
+}
+
+function toggleSearchDrawer() {
+  playSfx("search_toggle");
+  const drawer = document.getElementById("hubSearchDrawer");
+  const btn = document.getElementById("searchToggleBtn");
+  const open = !drawer.classList.contains("open");
+  drawer.classList.toggle("open", open);
+  btn.classList.toggle("active", open);
+  if (open) {
+    setTimeout(() => document.getElementById("searchInput").focus(), 60);
+  }
 }
 
 function selectCategory(catId) {
@@ -4494,6 +4727,23 @@ function resetProgress() {
   closeModal("settingsModal");
   goHome();
   showToast("학습 기록이 초기화되었습니다.");
+}
+
+// Touch Swipe on Focus Course Card
+const fcDeckEl = document.getElementById("focusCard");
+if (fcDeckEl) {
+  let ftx = 0, fty = 0;
+  fcDeckEl.addEventListener("touchstart", e => {
+    ftx = e.changedTouches[0].clientX;
+    fty = e.changedTouches[0].clientY;
+  }, { passive: true });
+  fcDeckEl.addEventListener("touchend", e => {
+    const dx = e.changedTouches[0].clientX - ftx;
+    const dy = e.changedTouches[0].clientY - fty;
+    if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+      stepFocusCourse(dx < 0 ? 1 : -1);
+    }
+  }, { passive: true });
 }
 
 // Touch Swipe & Keyboard Navigation
