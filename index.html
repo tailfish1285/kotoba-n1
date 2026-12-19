@@ -971,6 +971,18 @@
     color: var(--text-sub);
   }
   .toggle-pill.on { background: var(--accent); color: #fff; }
+  .voice-select {
+    width: 100%;
+    margin-top: 8px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    outline: none;
+  }
 
   .toast {
     position: fixed;
@@ -1193,12 +1205,33 @@
       <button class="toggle-pill" id="setAutoTTS" onclick="toggleAutoTTS()">OFF</button>
     </div>
 
+    <div class="set-row" style="flex-direction:column;align-items:stretch;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <div>
+          <div class="set-label">일본어 목소리 선택</div>
+          <div class="set-sub" id="voiceHint">자연스러운 여성 음성 자동 우선 적용</div>
+        </div>
+        <button class="tiny-btn on" onclick="testVoice()">🔊 미리듣기</button>
+      </div>
+      <select class="voice-select" id="voiceSelect" onchange="onVoiceChange(this.value)">
+        <option value="auto">자동 추천 (부드러운 여성 음성)</option>
+      </select>
+    </div>
+
     <div class="set-row">
       <div>
         <div class="set-label">발음 재생 속도</div>
-        <div class="set-sub">일본어 음성 합성 속도 조절</div>
+        <div class="set-sub">0.9x로 설정하면 더 부드럽게 들립니다</div>
       </div>
-      <button class="toggle-pill on" id="setRate" onclick="cycleRate()">1.0x</button>
+      <button class="toggle-pill on" id="setRate" onclick="cycleRate()">0.95x</button>
+    </div>
+
+    <div class="set-row">
+      <div>
+        <div class="set-label">목소리 톤 (높낮이)</div>
+        <div class="set-sub">자연스러움(1.0) · 부드럽게(1.08) · 차분하게(0.94)</div>
+      </div>
+      <button class="toggle-pill on" id="setPitch" onclick="cyclePitch()">1.00</button>
     </div>
 
     <div class="set-row">
@@ -1252,7 +1285,9 @@ const STORAGE_KEY = "kotoba_flow_n1_2900_v1";
 let state = {
   theme: "dark",
   autoTTS: false,
-  ttsRate: 1.0,
+  ttsRate: 0.95,
+  ttsPitch: 1.0,
+  ttsVoice: "auto",
   sfx: true,
   mask: "kanji",
   loops: {},       // stageIdx -> count
@@ -1329,24 +1364,100 @@ function toggleTheme() {
   saveState();
 }
 
-// TTS (Japanese)
+// TTS (Japanese - Smart Soft Female Voice Selector)
+let cachedJaVoices = [];
+
+function scoreJaVoice(v) {
+  const n = (v.name || "").toLowerCase();
+  const uri = (v.voiceURI || "").toLowerCase();
+  const full = n + " " + uri;
+  let score = 0;
+
+  // Strongly prefer Neural / Natural / Premium / Enhanced voices
+  if (full.includes("premium") || full.includes("siri")) score += 120;
+  if (full.includes("enhanced") || full.includes("natural") || full.includes("neural") || full.includes("online")) score += 100;
+
+  // Prefer soft, clear female Japanese voices across iOS, Edge, Chrome, Windows, macOS
+  if (full.includes("nanami")) score += 90;       // Edge Natural female (very smooth)
+  if (full.includes("mayu") || full.includes("shiori") || full.includes("aoi")) score += 75;
+  if (full.includes("google") && (full.includes("日本") || full.includes("ja"))) score += 70;
+  if (full.includes("o-ren") || full.includes("oren")) score += 55; // iOS softer female
+  if (full.includes("kyoko")) score += 50;        // iOS standard/enhanced female
+  if (full.includes("sayaka") || full.includes("ayumi")) score += 35;
+  if (full.includes("haruka")) score += 20;
+
+  // Deprioritize male voices & compact low-quality fallback
+  if (full.includes("otoya") || full.includes("hattori") || full.includes("keita") || full.includes("ichiro") || full.includes("daichi") || full.includes("naoki")) {
+    score -= 100;
+  }
+  if (full.includes("compact")) score -= 25;
+  return score;
+}
+
+function refreshVoiceList() {
+  if (!("speechSynthesis" in window)) return;
+  const all = window.speechSynthesis.getVoices() || [];
+  cachedJaVoices = all
+    .filter(v => v.lang && v.lang.toLowerCase().startsWith("ja"))
+    .sort((a, b) => scoreJaVoice(b) - scoreJaVoice(a));
+
+  const sel = document.getElementById("voiceSelect");
+  if (!sel) return;
+  const best = cachedJaVoices[0];
+  const autoLabel = best ? `자동 추천 (${best.name})` : "자동 추천 (부드러운 여성 음성)";
+  let htmlOpts = `<option value="auto">${autoLabel}</option>`;
+  cachedJaVoices.forEach(v => {
+    const tag = (v.voiceURI || "").toLowerCase().includes("enhanced") || (v.name || "").toLowerCase().includes("natural") ? " ✨고품질" : "";
+    htmlOpts += `<option value="${v.voiceURI.replace(/"/g, "&quot;")}">${v.name}${tag}</option>`;
+  });
+  sel.innerHTML = htmlOpts;
+  sel.value = state.ttsVoice || "auto";
+  if (sel.value !== (state.ttsVoice || "auto")) sel.value = "auto";
+}
+
+function getSelectedJaVoice() {
+  if (cachedJaVoices.length === 0) refreshVoiceList();
+  if (cachedJaVoices.length === 0) return null;
+  if (state.ttsVoice && state.ttsVoice !== "auto") {
+    const found = cachedJaVoices.find(v => v.voiceURI === state.ttsVoice || v.name === state.ttsVoice);
+    if (found) return found;
+  }
+  return cachedJaVoices[0];
+}
+
+if ("speechSynthesis" in window) {
+  window.speechSynthesis.onvoiceschanged = refreshVoiceList;
+  setTimeout(refreshVoiceList, 200);
+}
+
 function speakWord(text) {
   if (!("speechSynthesis" in window)) return;
   try {
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "ja-JP";
-    u.rate = state.ttsRate || 1.0;
-    const voices = window.speechSynthesis.getVoices();
-    const ja = voices.find(v => v.lang && v.lang.startsWith("ja"));
+    u.rate = state.ttsRate || 0.95;
+    u.pitch = state.ttsPitch || 1.0;
+    const ja = getSelectedJaVoice();
     if (ja) u.voice = ja;
     window.speechSynthesis.speak(u);
   } catch (e) {}
 }
+
 function speakCurrent() {
   const idx = session.indices[session.pos];
   if (idx === undefined) return;
   speakWord(RAW_WORDS[idx][1]); // speak hiragana for 100% accurate reading
+}
+
+function testVoice() {
+  speakWord("おはようございます。きょうもがんばりましょう。");
+}
+
+function onVoiceChange(val) {
+  state.ttsVoice = val;
+  saveState();
+  testVoice();
 }
 
 // Hub Rendering
@@ -1965,6 +2076,7 @@ function jumpFromWordlist(stageIdx, wordIdx, pos) {
 
 // Settings & Backup
 function openSettings() {
+  refreshVoiceList();
   syncSettingsUI();
   document.getElementById("settingsModal").classList.add("open");
 }
@@ -1977,7 +2089,12 @@ function syncSettingsUI() {
   autoEl.classList.toggle("on", state.autoTTS);
   document.getElementById("btnAutoTTS").classList.toggle("on", state.autoTTS);
 
-  document.getElementById("setRate").textContent = state.ttsRate.toFixed(1) + "x";
+  const rateVal = state.ttsRate || 0.95;
+  document.getElementById("setRate").textContent = rateVal.toFixed(2).replace(/0$/, "") + "x";
+
+  const pitchVal = state.ttsPitch || 1.0;
+  const pitchEl = document.getElementById("setPitch");
+  if (pitchEl) pitchEl.textContent = pitchVal.toFixed(2);
 
   const sfxEl = document.getElementById("setSfx");
   sfxEl.textContent = state.sfx ? "ON" : "OFF";
@@ -1990,11 +2107,20 @@ function toggleAutoTTS() {
   showToast(state.autoTTS ? "🔊 자동 발음 켜짐" : "자동 발음 꺼짐");
 }
 function cycleRate() {
-  const rates = [0.8, 1.0, 1.2];
-  const next = rates[(rates.indexOf(state.ttsRate) + 1) % rates.length];
-  state.ttsRate = next;
+  const rates = [0.85, 0.95, 1.05, 1.15];
+  const idx = rates.indexOf(state.ttsRate);
+  state.ttsRate = rates[(idx + 1) % rates.length];
   saveState();
   syncSettingsUI();
+  testVoice();
+}
+function cyclePitch() {
+  const pitches = [1.0, 1.08, 0.94];
+  const idx = pitches.indexOf(state.ttsPitch);
+  state.ttsPitch = pitches[(idx + 1) % pitches.length];
+  saveState();
+  syncSettingsUI();
+  testVoice();
 }
 function toggleSfx() {
   state.sfx = !state.sfx;
