@@ -782,37 +782,104 @@
   }
   .hub-search-drawer.open { display: flex; }
 
-  /* Dedicated Chapter View Screen */
+  /* =====================================================================
+     Per-Level Signature Color Palette (N5 초록 -> 복합동사 보라 + 취약/즐겨찾기)
+     ===================================================================== */
+  .cat-n5   { --cat-color: #10B981; --cat-ink: #34D399; --cat-grad: linear-gradient(135deg, #059669 0%, #34D399 100%); --cat-glow: rgba(16, 185, 129, 0.38);  --cat-on-text: #FFFFFF; }
+  .cat-n4   { --cat-color: #3B82F6; --cat-ink: #60A5FA; --cat-grad: linear-gradient(135deg, #2563EB 0%, #60A5FA 100%); --cat-glow: rgba(59, 130, 246, 0.38);  --cat-on-text: #FFFFFF; }
+  .cat-n3   { --cat-color: #EAB308; --cat-ink: #FACC15; --cat-grad: linear-gradient(135deg, #CA8A04 0%, #FACC15 100%); --cat-glow: rgba(234, 179, 8, 0.42);   --cat-on-text: #0F172A; }
+  .cat-n2   { --cat-color: #F97316; --cat-ink: #FB923C; --cat-grad: linear-gradient(135deg, #EA580C 0%, #FB923C 100%); --cat-glow: rgba(249, 115, 22, 0.38);  --cat-on-text: #FFFFFF; }
+  .cat-n1   { --cat-color: #F43F5E; --cat-ink: #FB7185; --cat-grad: linear-gradient(135deg, #E11D48 0%, #FB7185 100%); --cat-glow: rgba(244, 63, 94, 0.38);   --cat-on-text: #FFFFFF; }
+  .cat-ono  { --cat-color: #EC4899; --cat-ink: #F472B6; --cat-grad: linear-gradient(135deg, #DB2777 0%, #F472B6 100%); --cat-glow: rgba(236, 72, 153, 0.38);  --cat-on-text: #FFFFFF; }
+  .cat-comp { --cat-color: #8B5CF6; --cat-ink: #A78BFA; --cat-grad: linear-gradient(135deg, #7C3AED 0%, #A78BFA 100%); --cat-glow: rgba(139, 92, 246, 0.38);  --cat-on-text: #FFFFFF; }
+  .cat-weak { --cat-color: #F43F5E; --cat-ink: #FB7185; --cat-grad: linear-gradient(135deg, #E11D48 0%, #FB7185 100%); --cat-glow: rgba(244, 63, 94, 0.38);   --cat-on-text: #FFFFFF; }
+  .cat-fav  { --cat-color: #F59E0B; --cat-ink: #FBBF24; --cat-grad: linear-gradient(135deg, #D97706 0%, #FBBF24 100%); --cat-glow: rgba(245, 158, 11, 0.38);  --cat-on-text: #0F172A; }
+  .cat-all  { --cat-color: #6366F1; --cat-ink: #818CF8; --cat-grad: linear-gradient(135deg, #4F46E5 0%, #06B6D4 100%); --cat-glow: rgba(99, 102, 241, 0.36);  --cat-on-text: #FFFFFF; }
+
+  [data-theme="light"] .cat-n5   { --cat-ink: #047857; }
+  [data-theme="light"] .cat-n4   { --cat-ink: #1D4ED8; }
+  [data-theme="light"] .cat-n3   { --cat-ink: #A16207; }
+  [data-theme="light"] .cat-n2   { --cat-ink: #C2410C; }
+  [data-theme="light"] .cat-n1   { --cat-ink: #BE123C; }
+  [data-theme="light"] .cat-ono  { --cat-ink: #BE185D; }
+  [data-theme="light"] .cat-comp { --cat-ink: #6D28D9; }
+  [data-theme="light"] .cat-weak { --cat-ink: #BE123C; }
+  [data-theme="light"] .cat-fav  { --cat-ink: #B45309; }
+  [data-theme="light"] .cat-all  { --cat-ink: #4338CA; }
+
+  /* Subtle Topbar Level Tint when inside Chapter / Study / Mock */
+  .topbar.level-tinted {
+    border-bottom: 1.5px solid color-mix(in srgb, var(--cat-color) 55%, var(--border));
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--cat-color) 14%, var(--bg)) 0%, color-mix(in srgb, var(--bg) 90%, transparent) 100%);
+  }
+  .topbar.level-tinted .brand-logo {
+    background: var(--cat-grad);
+    color: var(--cat-on-text);
+    box-shadow: 0 4px 14px var(--cat-glow);
+  }
+
+  .cat-bar {
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--cat-color) 18%, var(--border));
+    overflow: hidden;
+  }
+  .cat-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--cat-grad);
+    transition: width .35s ease;
+  }
+
+  /* Dedicated Chapter View Screen (Full Level-Color Immersion) */
   .chapter-view {
     display: none;
     flex: 1;
     flex-direction: column;
     padding: 12px 16px 26px;
     gap: 12px;
+    background:
+      radial-gradient(ellipse 100% 340px at 50% 0%, color-mix(in srgb, var(--cat-color) 17%, transparent), transparent 72%);
     animation: viewSlideIn .18s ease;
+  }
+  [data-theme="light"] .chapter-view {
+    background:
+      radial-gradient(ellipse 100% 320px at 50% 0%, color-mix(in srgb, var(--cat-color) 13%, transparent), transparent 72%);
   }
   .chapter-view.active { display: flex; }
   @keyframes viewSlideIn {
     from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: translateY(0); }
   }
+
+  .chapter-view .back-btn {
+    background: color-mix(in srgb, var(--cat-color) 12%, var(--bg-card));
+    border: 1.5px solid color-mix(in srgb, var(--cat-color) 48%, var(--border));
+    color: var(--cat-ink);
+  }
+  .chapter-view .stc-main {
+    color: var(--cat-ink);
+  }
   .chapter-mock-btn {
     padding: 8px 11px;
     border-radius: 11px;
     background: color-mix(in srgb, var(--cat-color) 18%, var(--bg-card));
-    border: 1px solid color-mix(in srgb, var(--cat-color) 48%, var(--border));
-    color: var(--cat-color);
+    border: 1.5px solid color-mix(in srgb, var(--cat-color) 56%, var(--border));
+    color: var(--cat-ink);
     font-size: 12px;
     font-weight: 800;
     white-space: nowrap;
     transition: transform .12s;
   }
   .chapter-mock-btn:active { transform: scale(0.94); }
-  [data-theme="light"] .chapter-view.cat-n3 .chapter-mock-btn { color: #A16207; }
 
   .chapter-hero {
-    background: color-mix(in srgb, var(--cat-color) 11%, var(--bg-card));
-    border: 1.5px solid color-mix(in srgb, var(--cat-color) 40%, var(--border));
+    background:
+      radial-gradient(circle at 90% 15%, color-mix(in srgb, var(--cat-color) 24%, transparent), transparent 60%),
+      color-mix(in srgb, var(--cat-color) 13%, var(--bg-card));
+    border: 1.8px solid color-mix(in srgb, var(--cat-color) 62%, var(--border));
     border-radius: 18px;
     padding: 14px 15px;
     display: flex;
@@ -820,10 +887,12 @@
     gap: 10px;
     position: relative;
     overflow: hidden;
-    box-shadow: var(--shadow);
+    box-shadow: 0 12px 28px -14px var(--cat-glow), var(--shadow);
   }
   [data-theme="light"] .chapter-hero {
-    background: color-mix(in srgb, var(--cat-color) 8%, #ffffff);
+    background:
+      radial-gradient(circle at 90% 15%, color-mix(in srgb, var(--cat-color) 16%, transparent), transparent 60%),
+      color-mix(in srgb, var(--cat-color) 9%, #ffffff);
   }
   .chapter-hero::before {
     content: "";
@@ -842,9 +911,8 @@
     font-size: 17px;
     font-weight: 900;
     letter-spacing: -0.02em;
-    color: var(--cat-color);
+    color: var(--cat-ink);
   }
-  [data-theme="light"] .chapter-view.cat-n3 .ch-name { color: #A16207; }
   .ch-meta {
     font-size: 12px;
     font-weight: 600;
@@ -863,8 +931,9 @@
     font-weight: 900;
     padding: 3px 9px;
     border-radius: 999px;
-    background: var(--cat-color);
+    background: var(--cat-grad);
     color: var(--cat-on-text);
+    box-shadow: 0 3px 10px var(--cat-glow);
   }
   .ch-acc-pill {
     font-size: 10.5px;
@@ -872,26 +941,220 @@
     color: var(--ok);
   }
 
-  /* Match chapter screen elements to selected category color */
+  /* Match ALL Chapter Screen Tabs & Stage Cards to the Selected Level Color */
+  .chapter-view .jump-chip {
+    background: color-mix(in srgb, var(--cat-color) 11%, var(--bg-card));
+    border: 1.5px solid color-mix(in srgb, var(--cat-color) 52%, var(--border));
+    color: var(--cat-ink);
+    font-weight: 800;
+  }
+  [data-theme="light"] .chapter-view .jump-chip {
+    background: color-mix(in srgb, var(--cat-color) 10%, #ffffff);
+  }
   .chapter-view .jump-chip.active {
-    background: var(--cat-color);
+    background: var(--cat-grad);
     border-color: var(--cat-color);
     color: var(--cat-on-text);
+    box-shadow: 0 4px 14px var(--cat-glow);
   }
+
   .chapter-view .stage-card {
-    border-color: color-mix(in srgb, var(--cat-color) 18%, var(--border));
+    background: color-mix(in srgb, var(--cat-color) 8%, var(--bg-card));
+    border: 1.5px solid color-mix(in srgb, var(--cat-color) 50%, var(--border));
+    border-left: 4.5px solid var(--cat-color);
+    box-shadow: 0 6px 18px -12px var(--cat-glow);
+  }
+  [data-theme="light"] .chapter-view .stage-card {
+    background: color-mix(in srgb, var(--cat-color) 7%, #ffffff);
+    border-color: color-mix(in srgb, var(--cat-color) 52%, rgba(15, 23, 42, 0.08));
+    border-left: 4.5px solid var(--cat-color);
+  }
+  .chapter-view .stage-card.completed {
+    background: color-mix(in srgb, var(--cat-color) 14%, var(--bg-card));
+    border-color: color-mix(in srgb, var(--cat-color) 72%, var(--border));
+    border-left: 4.5px solid var(--cat-color);
+  }
+  .chapter-view .ring-bg {
+    stroke: color-mix(in srgb, var(--cat-color) 24%, var(--border-strong));
   }
   .chapter-view .ring-fg {
     stroke: var(--cat-color);
   }
   .chapter-view .stage-badge {
-    color: var(--cat-color);
+    color: var(--cat-ink);
   }
-  [data-theme="light"] .chapter-view.cat-n3 .stage-badge { color: #A16207; }
+  .chapter-view .loop-pill {
+    background: color-mix(in srgb, var(--cat-color) 18%, var(--bg-elev));
+    border: 1px solid color-mix(in srgb, var(--cat-color) 40%, transparent);
+    color: var(--cat-ink);
+  }
+  .chapter-view .loop-pill.done {
+    background: var(--ok-soft);
+    border-color: rgba(16, 185, 129, 0.35);
+    color: var(--ok);
+  }
+  .chapter-view .mini-list-btn {
+    background: color-mix(in srgb, var(--cat-color) 12%, var(--bg-elev));
+    border: 1.2px solid color-mix(in srgb, var(--cat-color) 46%, var(--border));
+    color: var(--cat-ink);
+  }
   .chapter-view .go-arrow-btn {
     background: var(--cat-grad);
     color: var(--cat-on-text);
-    box-shadow: 0 4px 12px var(--cat-glow);
+    box-shadow: 0 4px 14px var(--cat-glow);
+  }
+
+  /* Match Study View (Flashcards & 4-Choice Quiz) to Active Level Color */
+  .study-view.has-cat {
+    background:
+      radial-gradient(ellipse 100% 340px at 50% 0%, color-mix(in srgb, var(--cat-color) 15%, transparent), transparent 72%);
+  }
+  .study-view.has-cat .back-btn {
+    background: color-mix(in srgb, var(--cat-color) 12%, var(--bg-card));
+    border: 1.5px solid color-mix(in srgb, var(--cat-color) 48%, var(--border));
+    color: var(--cat-ink);
+  }
+  .study-view.has-cat .stc-main {
+    color: var(--cat-ink);
+  }
+  .study-view.has-cat .next-stage-mini {
+    background: color-mix(in srgb, var(--cat-color) 18%, var(--bg-card));
+    border: 1.5px solid color-mix(in srgb, var(--cat-color) 52%, var(--border));
+    color: var(--cat-ink);
+  }
+  .study-view.has-cat .mode-tabs {
+    background: color-mix(in srgb, var(--cat-color) 8%, var(--bg-card));
+    border: 1.5px solid color-mix(in srgb, var(--cat-color) 44%, var(--border));
+  }
+  .study-view.has-cat .mode-tab.active {
+    background: var(--cat-grad);
+    color: var(--cat-on-text);
+    box-shadow: 0 3px 10px var(--cat-glow);
+  }
+  .study-view.has-cat .mask-chip {
+    background: color-mix(in srgb, var(--cat-color) 8%, var(--bg-card));
+    border: 1.3px solid color-mix(in srgb, var(--cat-color) 36%, var(--border));
+  }
+  .study-view.has-cat .mask-chip.active {
+    border-color: var(--cat-color);
+    background: color-mix(in srgb, var(--cat-color) 22%, var(--bg-card));
+    color: var(--cat-ink);
+  }
+  .study-view.has-cat .study-prog-fill {
+    background: var(--cat-grad);
+  }
+  .study-view.has-cat .flashcard,
+  .study-view.has-cat .quiz-q-card {
+    background:
+      radial-gradient(circle at 86% 12%, color-mix(in srgb, var(--cat-color) 20%, transparent), transparent 58%),
+      color-mix(in srgb, var(--cat-color) 6%, var(--bg-card));
+    border: 1.8px solid color-mix(in srgb, var(--cat-color) 56%, var(--border));
+    box-shadow: 0 14px 34px -14px var(--cat-glow), var(--shadow);
+  }
+  [data-theme="light"] .study-view.has-cat .flashcard,
+  [data-theme="light"] .study-view.has-cat .quiz-q-card {
+    background:
+      radial-gradient(circle at 86% 12%, color-mix(in srgb, var(--cat-color) 14%, transparent), transparent 58%),
+      color-mix(in srgb, var(--cat-color) 5%, #ffffff);
+  }
+  .study-view.has-cat .flashcard.is-weak {
+    border-color: rgba(244, 63, 94, 0.72);
+  }
+  .study-view.has-cat .word-num-tag {
+    background: color-mix(in srgb, var(--cat-color) 16%, var(--bg-elev));
+    border-color: color-mix(in srgb, var(--cat-color) 46%, var(--border));
+    color: var(--cat-ink);
+  }
+  .study-view.has-cat .fc-reading,
+  .study-view.has-cat .quiz-read {
+    color: var(--cat-ink);
+  }
+  .study-view.has-cat .tiny-btn {
+    border-color: color-mix(in srgb, var(--cat-color) 36%, var(--border));
+  }
+  .study-view.has-cat .tiny-btn.on {
+    border-color: var(--cat-color);
+    background: color-mix(in srgb, var(--cat-color) 20%, var(--bg-card));
+    color: var(--cat-ink);
+  }
+  .study-view.has-cat .dock-prev {
+    border: 1.5px solid color-mix(in srgb, var(--cat-color) 44%, var(--border-strong));
+  }
+  .study-view.has-cat .dock-reveal {
+    border: 1.5px solid color-mix(in srgb, var(--cat-color) 60%, var(--border));
+    color: var(--cat-ink);
+    background: color-mix(in srgb, var(--cat-color) 10%, var(--bg-card));
+  }
+  .study-view.has-cat .dock-next {
+    background: var(--cat-grad);
+    color: var(--cat-on-text);
+    box-shadow: 0 8px 20px var(--cat-glow);
+  }
+  .study-view.has-cat .quiz-opt {
+    border-color: color-mix(in srgb, var(--cat-color) 34%, var(--border-strong));
+  }
+  .study-view.has-cat .quiz-opt.correct { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+  .study-view.has-cat .quiz-opt.wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+
+  /* Match Mock Exam View to Selected Level Color */
+  .mock-view.has-cat {
+    background:
+      radial-gradient(ellipse 100% 340px at 50% 0%, color-mix(in srgb, var(--cat-color) 15%, transparent), transparent 72%);
+  }
+  .mock-view.has-cat .stc-main { color: var(--cat-ink); }
+  .mock-view.has-cat .study-prog-fill { background: var(--cat-grad); }
+  .mock-view.has-cat .mock-q-chip {
+    border-color: color-mix(in srgb, var(--cat-color) 32%, var(--border));
+  }
+  .mock-view.has-cat .mock-q-chip.answered {
+    background: color-mix(in srgb, var(--cat-color) 18%, var(--bg-card));
+    border-color: color-mix(in srgb, var(--cat-color) 55%, var(--border));
+    color: var(--cat-ink);
+  }
+  .mock-view.has-cat .mock-q-chip.current {
+    background: var(--cat-grad);
+    border-color: var(--cat-color);
+    color: var(--cat-on-text);
+  }
+  .mock-view.has-cat .mock-q-card {
+    background:
+      radial-gradient(circle at 86% 12%, color-mix(in srgb, var(--cat-color) 18%, transparent), transparent 58%),
+      color-mix(in srgb, var(--cat-color) 6%, var(--bg-card));
+    border: 1.8px solid color-mix(in srgb, var(--cat-color) 54%, var(--border));
+  }
+  .mock-view.has-cat .mock-type-badge {
+    background: color-mix(in srgb, var(--cat-color) 20%, var(--bg-elev));
+    color: var(--cat-ink);
+  }
+  .mock-view.has-cat .mock-opt.selected {
+    background: color-mix(in srgb, var(--cat-color) 18%, var(--bg-card));
+    border-color: var(--cat-color);
+  }
+  .mock-view.has-cat .mock-opt.selected .quiz-opt-num {
+    background: var(--cat-grad);
+    border-color: var(--cat-color);
+    color: var(--cat-on-text);
+  }
+  .mock-view.has-cat .dock-next {
+    background: var(--cat-grad);
+    color: var(--cat-on-text);
+    box-shadow: 0 8px 20px var(--cat-glow);
+  }
+
+  /* Match Wordlist Modal to Active Level Color */
+  .modal-backdrop.has-cat .modal-sheet {
+    border: 1.8px solid color-mix(in srgb, var(--cat-color) 58%, var(--border-strong));
+  }
+  .modal-backdrop.has-cat .modal-title {
+    color: var(--cat-ink);
+  }
+  .modal-backdrop.has-cat .wl-row {
+    background: color-mix(in srgb, var(--cat-color) 6%, var(--bg-card));
+    border: 1.2px solid color-mix(in srgb, var(--cat-color) 36%, var(--border));
+    border-left: 3.5px solid var(--cat-color);
+  }
+  .modal-backdrop.has-cat .wl-r {
+    color: var(--cat-ink);
   }
 
   /* Search & Jump */
@@ -3777,11 +4040,22 @@ function renderHub() {
   }
 }
 
+function setTopbarLevelAccent(catId) {
+  const bar = document.querySelector(".topbar");
+  if (!bar) return;
+  bar.className = catId ? `topbar level-tinted cat-${catId}` : "topbar";
+}
+
 function showScreen(name) {
   document.getElementById("hubView").classList.toggle("hidden", name !== "hub");
   document.getElementById("chapterView").classList.toggle("active", name === "chapters");
   document.getElementById("studyView").classList.toggle("active", name === "study");
   document.getElementById("mockView").classList.toggle("active", name === "mock");
+  if (name === "hub") {
+    setTopbarLevelAccent(null);
+  } else if (name === "chapters") {
+    setTopbarLevelAccent(getActiveCategory().id);
+  }
 }
 
 function renderCategoryGrid() {
@@ -4112,6 +4386,7 @@ function renderChapterView() {
   const cat = getActiveCategory();
   const cv = document.getElementById("chapterView");
   cv.className = `chapter-view cat-${cat.id}` + (cv.classList.contains("active") ? " active" : "");
+  if (cv.classList.contains("active")) setTopbarLevelAccent(cat.id);
 
   const startIdx = cat.startStage * STAGE_SIZE;
   const endIdx = Math.min((cat.startStage + cat.stageCount) * STAGE_SIZE, RAW_WORDS.length);
@@ -4329,9 +4604,29 @@ function startSpecialDeck(type) {
   enterStudyView();
 }
 
+function getSessionThemeCatId() {
+  if ((session.type === "stage" || session.type === "stage-weak") && session.stageIdx >= 0) {
+    return getCategoryByStage(session.stageIdx).cat.id;
+  }
+  if (session.type === "weak") return "weak";
+  if (session.type === "fav") return "fav";
+  return getActiveCategory().id;
+}
+
+function applyStudyTheme() {
+  const catId = getSessionThemeCatId();
+  const sv = document.getElementById("studyView");
+  if (sv) {
+    const isAct = sv.classList.contains("active");
+    sv.className = `study-view has-cat cat-${catId}` + (isAct ? " active" : "");
+  }
+  setTopbarLevelAccent(catId);
+}
+
 function enterStudyView() {
   stopMockTimer();
   showScreen("study");
+  applyStudyTheme();
   const backBtn = document.getElementById("studyBackBtn");
   if (backBtn) backBtn.textContent = session.returnTo === "chapters" ? "← 챕터" : "← 홈";
   document.getElementById("btnShuffle").classList.toggle("on", session.shuffled);
@@ -4758,6 +5053,11 @@ function openCurrentWordlist() {
 }
 
 function renderWordlistModal(title, indices, stageIdx) {
+  const wlModal = document.getElementById("wordlistModal");
+  if (wlModal) {
+    const wlCatId = stageIdx >= 0 ? getCategoryByStage(stageIdx).cat.id : getSessionThemeCatId();
+    wlModal.className = `modal-backdrop has-cat cat-${wlCatId}` + (wlModal.classList.contains("open") ? " open" : "");
+  }
   document.getElementById("wlTitle").textContent = title;
   const el = document.getElementById("wlList");
   el.innerHTML = indices.map((idx, pos) => {
@@ -5030,7 +5330,11 @@ function startMockExam() {
     returnTo: prevReturnTo
   };
 
+  const mockThemeId = mockCfg.catId || "all";
+  const mv = document.getElementById("mockView");
+  if (mv) mv.className = `mock-view has-cat cat-${mockThemeId}`;
   showScreen("mock");
+  setTopbarLevelAccent(mockThemeId);
   document.getElementById("mockTitle").textContent = `${pool.label} 모의시험`;
   document.getElementById("mockSub").textContent = `${getMockTypeLabel(mockCfg.qType)} · ${questions.length}문항`;
   syncMockAutoAdvUI();
