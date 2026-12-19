@@ -1163,6 +1163,452 @@
     margin-top: 2px;
   }
 
+  /* Hero Dual KPI (암기율 & 누적 정답률) */
+  .hero-kpi-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .hero-kpi {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    cursor: pointer;
+    transition: transform .12s, border-color .15s;
+  }
+  .hero-kpi:active { transform: scale(0.97); }
+  .hero-kpi-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .hero-kpi-label {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--text-sub);
+  }
+  .hero-kpi-pct {
+    font-size: 12px;
+    font-weight: 900;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+  .hero-kpi.mem .hero-kpi-pct {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  [data-theme="dark"] .hero-kpi.mem .hero-kpi-pct { color: #A5B4FC; }
+  .hero-kpi.acc .hero-kpi-pct {
+    background: var(--ok-soft);
+    color: var(--ok);
+  }
+  .hero-kpi-val {
+    font-size: 19px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+  .hero-kpi-val span {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-sub);
+  }
+  .hero-kpi-track {
+    width: 100%;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--border);
+    overflow: hidden;
+  }
+  .hero-kpi-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width .35s ease;
+  }
+  .hero-kpi.mem .hero-kpi-fill { background: var(--accent-grad); }
+  .hero-kpi.acc .hero-kpi-fill { background: linear-gradient(135deg, #10B981 0%, #06B6D4 100%); }
+
+  .feature-decks {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .feature-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 13px;
+    border-radius: 14px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #fff;
+    transition: transform .12s, filter .15s;
+  }
+  .feature-btn:active { transform: scale(0.97); }
+  .feature-btn.mock {
+    background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+    box-shadow: 0 5px 14px rgba(99, 102, 241, 0.30);
+  }
+  .feature-btn.stats {
+    background: linear-gradient(135deg, #059669 0%, #0891B2 100%);
+    box-shadow: 0 5px 14px rgba(6, 182, 212, 0.28);
+  }
+  .feature-tag {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.22);
+    color: #fff;
+  }
+
+  /* Category accuracy sub-pill */
+  .cat-subrow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .cat-acc-tag {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--ok);
+    white-space: nowrap;
+  }
+
+  /* Mock Exam View */
+  .mock-view {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    padding: 10px 16px 14px;
+    gap: 11px;
+  }
+  .mock-view.active { display: flex; }
+  .mock-timer {
+    padding: 7px 11px;
+    border-radius: 11px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-strong);
+    font-size: 13px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent-2);
+    white-space: nowrap;
+  }
+  .mock-timer.warn {
+    background: var(--warn-soft);
+    border-color: var(--warn);
+    color: var(--warn);
+  }
+  .mock-timer.danger {
+    background: var(--danger-soft);
+    border-color: var(--danger);
+    color: var(--danger);
+    animation: pulseTimer 1s infinite;
+  }
+  @keyframes pulseTimer {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+  }
+  .mock-nav-strip {
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 2px 0;
+  }
+  .mock-nav-strip::-webkit-scrollbar { display: none; }
+  .mock-q-chip {
+    flex: 0 0 auto;
+    min-width: 30px;
+    height: 30px;
+    padding: 0 7px;
+    border-radius: 9px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--text-sub);
+    display: grid;
+    place-items: center;
+  }
+  .mock-q-chip.answered {
+    background: var(--accent-soft);
+    border-color: rgba(99, 102, 241, 0.45);
+    color: var(--accent);
+  }
+  [data-theme="dark"] .mock-q-chip.answered { color: #A5B4FC; }
+  .mock-q-chip.current {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .mock-q-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 22px 18px 24px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .mock-type-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  [data-theme="dark"] .mock-type-badge { color: #A5B4FC; }
+  .mock-prompt {
+    font-size: clamp(28px, 8.8vw, 42px);
+    font-weight: 900;
+    line-height: 1.25;
+    margin: 14px 0 6px;
+    word-break: keep-all;
+  }
+  .mock-prompt.is-meaning {
+    font-size: clamp(20px, 6vw, 27px);
+    line-height: 1.4;
+  }
+  .mock-prompt-sub {
+    font-size: 12.5px;
+    color: var(--text-sub);
+    font-weight: 600;
+    min-height: 18px;
+  }
+  .mock-opt {
+    width: 100%;
+    text-align: left;
+    padding: 14px 15px;
+    border-radius: 15px;
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-strong);
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: transform .1s, background .15s, border-color .15s;
+  }
+  .mock-opt:active { transform: scale(0.985); }
+  .mock-opt.selected {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--text);
+  }
+  .mock-opt.selected .quiz-opt-num {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .mock-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  /* Mock Setup Sheet */
+  .setup-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .setup-label {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text-sub);
+  }
+  .chip-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .opt-chip {
+    padding: 8px 12px;
+    border-radius: 11px;
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--text-sub);
+    transition: all .12s;
+  }
+  .opt-chip:active { transform: scale(0.96); }
+  .opt-chip.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--text);
+  }
+  .opt-chip.mc-n5.active   { border-color: #10B981; background: rgba(16,185,129,0.2); color: #10B981; }
+  .opt-chip.mc-n4.active   { border-color: #3B82F6; background: rgba(59,130,246,0.2); color: #3B82F6; }
+  .opt-chip.mc-n3.active   { border-color: #EAB308; background: rgba(234,179,8,0.2);  color: #EAB308; }
+  .opt-chip.mc-n2.active   { border-color: #F97316; background: rgba(249,115,22,0.2); color: #F97316; }
+  .opt-chip.mc-n1.active   { border-color: #F43F5E; background: rgba(244,63,94,0.2);  color: #F43F5E; }
+  .opt-chip.mc-ono.active  { border-color: #EC4899; background: rgba(236,72,153,0.2); color: #EC4899; }
+  .opt-chip.mc-comp.active { border-color: #8B5CF6; background: rgba(139,92,246,0.2); color: #8B5CF6; }
+  [data-theme="light"] .opt-chip.mc-n3.active { color: #A16207; }
+
+  /* Stats Dashboard & Exam Result Cards */
+  .kpi-grid-4 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .kpi-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 12px 13px;
+  }
+  .kpi-box-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-sub);
+    margin-bottom: 4px;
+  }
+  .kpi-box-val {
+    font-size: 21px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+  }
+  .kpi-box-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-top: 2px;
+  }
+  .stat-cat-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .stat-cat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--sc-color, var(--accent));
+    border-radius: 14px;
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .stat-cat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .stat-cat-name {
+    font-size: 14px;
+    font-weight: 900;
+  }
+  .stat-mini-mock {
+    padding: 4px 9px;
+    border-radius: 8px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border-strong);
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--text-sub);
+  }
+  .stat-bar-row {
+    display: grid;
+    grid-template-columns: 62px 1fr 84px;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+  }
+  .stat-bar-lbl {
+    font-weight: 700;
+    color: var(--text-sub);
+  }
+  .stat-bar-track {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--border);
+    overflow: hidden;
+  }
+  .stat-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+  }
+  .stat-bar-num {
+    text-align: right;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .hist-row {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .pass-pill {
+    font-size: 10.5px;
+    font-weight: 900;
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+  .pass-pill.ok { background: var(--ok-soft); color: var(--ok); }
+  .pass-pill.fail { background: var(--danger-soft); color: var(--danger); }
+
+  .res-filter-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .res-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    max-height: 260px;
+    overflow-y: auto;
+  }
+  .res-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .res-item.wrong { border-color: rgba(244, 63, 94, 0.38); }
+  .res-item.correct { border-color: rgba(16, 185, 129, 0.30); }
+  .res-item-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .res-ans-line {
+    font-size: 12px;
+    color: var(--text-sub);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
   .toast {
     position: fixed;
     left: 50%;
@@ -1213,14 +1659,36 @@
   <!-- HUB VIEW -->
   <main class="hub" id="hubView">
     <section class="hero-bento">
-      <div class="hero-top">
-        <div>
-          <div style="font-size:12px;color:var(--text-sub);font-weight:700;margin-bottom:4px;">전체 암기 달성</div>
-          <div class="hero-metric"><b id="totalMastered">0</b> <span>/ <span id="totalWordsNum">19,000</span></span></div>
+      <div class="hero-kpi-grid">
+        <div class="hero-kpi mem" onclick="openStatsModal()">
+          <div class="hero-kpi-head">
+            <span class="hero-kpi-label">전체 암기율</span>
+            <span class="hero-kpi-pct" id="totalPct">0.0%</span>
+          </div>
+          <div class="hero-kpi-val"><b id="totalMastered">0</b> <span>/ <span id="totalWordsNum">19,000</span></span></div>
+          <div class="hero-kpi-track"><div class="hero-kpi-fill" id="totalProgFill" style="width:0%"></div></div>
         </div>
-        <div class="hero-pct" id="totalPct">0.0%</div>
+        <div class="hero-kpi acc" onclick="openStatsModal()">
+          <div class="hero-kpi-head">
+            <span class="hero-kpi-label">누적 정답률</span>
+            <span class="hero-kpi-pct" id="totalAccPct">—</span>
+          </div>
+          <div class="hero-kpi-val"><b id="totalAccCorrect">0</b> <span>/ <span id="totalAccAnswered">0</span> 문제</span></div>
+          <div class="hero-kpi-track"><div class="hero-kpi-fill" id="totalAccFill" style="width:0%"></div></div>
+        </div>
       </div>
-      <div class="progress-track"><div class="progress-fill" id="totalProgFill" style="width:0%"></div></div>
+
+      <div class="feature-decks">
+        <button class="feature-btn mock" onclick="openMockSetup()">
+          <span>📝 급수별 모의시험</span>
+          <span class="feature-tag" id="mockExamCountTag">실전</span>
+        </button>
+        <button class="feature-btn stats" onclick="openStatsModal()">
+          <span>📊 정답률·암기율</span>
+          <span class="feature-tag">통계</span>
+        </button>
+      </div>
+
       <div class="quick-decks">
         <button class="quick-deck-btn weak" onclick="startSpecialDeck('weak')">
           <span>🔥 취약 복습</span>
@@ -1329,6 +1797,181 @@
       </div>
     </div>
   </section>
+
+  <!-- MOCK EXAM VIEW -->
+  <section class="mock-view" id="mockView">
+    <div class="study-nav">
+      <button class="back-btn" onclick="exitMockExam()">✕ 종료</button>
+      <div class="stage-title-center">
+        <div class="stc-main" id="mockTitle">📒 N3 모의시험</div>
+        <div class="stc-sub" id="mockSub">혼합 실전 · 20문항</div>
+      </div>
+      <div class="mock-timer" id="mockTimer">⏱ 05:00</div>
+    </div>
+
+    <div class="study-prog-wrap">
+      <div class="study-prog-track"><div class="study-prog-fill" id="mockProgFill" style="width:0%"></div></div>
+      <div class="study-prog-text" id="mockProgText">1 / 20</div>
+    </div>
+
+    <div class="mock-nav-strip" id="mockNavStrip"></div>
+
+    <div class="mock-q-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span class="mock-type-badge" id="mockTypeBadge">의미 고르기</span>
+        <button class="tag-btn" id="mockSpeakBtn" onclick="speakMockCurrent()">🔊 발음</button>
+      </div>
+      <div class="mock-prompt" id="mockPrompt">相変わらず</div>
+      <div class="mock-prompt-sub" id="mockPromptSub">알맞은 한국어 뜻을 고르세요</div>
+    </div>
+
+    <div class="quiz-options" id="mockOptions"></div>
+
+    <div class="mock-toolbar">
+      <button class="tiny-btn on" id="btnMockAutoAdv" onclick="toggleMockAutoAdv()">⚡ 선택 시 자동 넘김 ON</button>
+      <button class="tiny-btn" onclick="confirmSubmitMock()" style="border-color:rgba(16,185,129,0.45);color:var(--ok)">✓ 지금 채점</button>
+    </div>
+
+    <div class="arrow-dock" style="grid-template-columns:1fr 1.5fr;margin-top:auto;">
+      <button class="dock-btn dock-prev" id="btnMockPrev" onclick="prevMockQ()">← 이전</button>
+      <button class="dock-btn dock-next" id="btnMockNext" onclick="nextMockQ()">다음 문제 →</button>
+    </div>
+  </section>
+</div>
+
+<!-- Mock Exam Setup Modal -->
+<div class="modal-backdrop" id="mockSetupModal" onclick="if(event.target===this){playSfx('mock_setup_close');closeModal('mockSetupModal');}">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <div class="modal-title">📝 급수별 모의시험 설정</div>
+      <button class="close-btn" onclick="playSfx('mock_setup_close');closeModal('mockSetupModal')">✕</button>
+    </div>
+
+    <div class="setup-group">
+      <div class="setup-label">1. 시험 급수 / 카테고리</div>
+      <div class="chip-grid" id="mockCatChips"></div>
+    </div>
+
+    <div class="setup-group">
+      <div class="setup-label">2. 문항 수</div>
+      <div class="chip-grid" id="mockCountChips">
+        <button class="opt-chip" data-val="10" onclick="setMockCfg('count', 10)">10문항 (빠른 점검)</button>
+        <button class="opt-chip active" data-val="20" onclick="setMockCfg('count', 20)">20문항 (표준)</button>
+        <button class="opt-chip" data-val="30" onclick="setMockCfg('count', 30)">30문항 (실전)</button>
+        <button class="opt-chip" data-val="50" onclick="setMockCfg('count', 50)">50문항 (풀 모의)</button>
+      </div>
+    </div>
+
+    <div class="setup-group">
+      <div class="setup-label">3. 출제 유형</div>
+      <div class="chip-grid" id="mockTypeChips">
+        <button class="opt-chip active" data-val="mixed" onclick="setMockCfg('qType', 'mixed')">🎯 혼합 실전</button>
+        <button class="opt-chip" data-val="meaning" onclick="setMockCfg('qType', 'meaning')">한자 → 뜻</button>
+        <button class="opt-chip" data-val="reading" onclick="setMockCfg('qType', 'reading')">한자 → 읽기</button>
+        <button class="opt-chip" data-val="word" onclick="setMockCfg('qType', 'word')">뜻 → 일본어</button>
+      </div>
+    </div>
+
+    <div class="setup-group">
+      <div class="setup-label">4. 제한 시간</div>
+      <div class="chip-grid" id="mockTimerChips">
+        <button class="opt-chip active" data-val="15" onclick="setMockCfg('secPerQ', 15)">⏱ 실전 (문항당 15초)</button>
+        <button class="opt-chip" data-val="30" onclick="setMockCfg('secPerQ', 30)">🕒 여유 (문항당 30초)</button>
+        <button class="opt-chip" data-val="0" onclick="setMockCfg('secPerQ', 0)">∞ 시간 제한 없음</button>
+      </div>
+    </div>
+
+    <div class="setup-group">
+      <div class="setup-label">5. 출제 범위</div>
+      <div class="chip-grid" id="mockScopeChips">
+        <button class="opt-chip active" data-val="random" onclick="setMockCfg('scope', 'random')">🎲 전체 랜덤 출제</button>
+        <button class="opt-chip" data-val="smart" onclick="setMockCfg('scope', 'smart')">🔥 미암기·취약 우선</button>
+      </div>
+    </div>
+
+    <div id="mockSetupSummary" style="font-size:12px;color:var(--text-sub);background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:10px 12px;line-height:1.5;">
+      합격 기준: 정답률 70% 이상 · 오답은 자동으로 취약 단어장에 추가됩니다.
+    </div>
+
+    <button class="primary-full" onclick="startMockExam()">📝 모의시험 시작하기 →</button>
+  </div>
+</div>
+
+<!-- Mock Exam Result Modal -->
+<div class="modal-backdrop" id="mockResultModal">
+  <div class="modal-sheet">
+    <div class="complete-hero">
+      <div class="complete-badge" id="mrBadge">🎉 합격! (PASS)</div>
+      <div class="complete-h" id="mrScore">18 / 20 (90.0%)</div>
+      <div class="complete-p" id="mrSub">📒 N3 모의시험 · 소요시간 02:15</div>
+    </div>
+
+    <div class="complete-stats">
+      <div class="cstat">
+        <div class="cstat-v" id="mrGrade" style="color:var(--ok)">S</div>
+        <div class="cstat-l">성적 등급</div>
+      </div>
+      <div class="cstat">
+        <div class="cstat-v" id="mrCatAcc" style="color:var(--accent-2)">0%</div>
+        <div class="cstat-l">급수 누적정답률</div>
+      </div>
+      <div class="cstat">
+        <div class="cstat-v" id="mrCatMem" style="color:var(--accent)">0%</div>
+        <div class="cstat-l">급수 암기율</div>
+      </div>
+    </div>
+
+    <div class="res-filter-bar">
+      <button class="opt-chip active" id="mrFilterWrong" onclick="setMockResFilter('wrong')">❌ 오답만 (0)</button>
+      <button class="opt-chip" id="mrFilterAll" onclick="setMockResFilter('all')">📋 전체 문항 (0)</button>
+    </div>
+
+    <div class="res-list" id="mrList"></div>
+
+    <button class="primary-full" id="mrReviewWrongBtn" onclick="reviewMockWrongWords()">🔥 이번 시험 오답만 바로 복습</button>
+    <button class="secondary-full" onclick="retrySameMockExam()">↻ 같은 조건으로 새 모의시험 재도전</button>
+    <button class="secondary-full" onclick="openStatsFromResult()">📊 전체 누적 정답률·암기율 보기</button>
+    <button class="secondary-full" onclick="closeMockResultHome()">허브로 돌아가기</button>
+  </div>
+</div>
+
+<!-- Cumulative Accuracy & Memorization Stats Modal -->
+<div class="modal-backdrop" id="statsModal" onclick="if(event.target===this){playSfx('stats_close');closeModal('statsModal');}">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <div class="modal-title">📊 누적 정답률 & 암기율</div>
+      <button class="close-btn" onclick="playSfx('stats_close');closeModal('statsModal')">✕</button>
+    </div>
+
+    <div class="kpi-grid-4">
+      <div class="kpi-box">
+        <div class="kpi-box-label">전체 암기율</div>
+        <div class="kpi-box-val" id="stMemPct" style="color:var(--accent)">0.0%</div>
+        <div class="kpi-box-sub" id="stMemSub">0 / 19,000 단어</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-box-label">누적 정답률</div>
+        <div class="kpi-box-val" id="stAccPct" style="color:var(--ok)">—</div>
+        <div class="kpi-box-sub" id="stAccSub">0 / 0 문제</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-box-label">모의시험 기록</div>
+        <div class="kpi-box-val" id="stExamCnt" style="color:var(--accent-2)">0회</div>
+        <div class="kpi-box-sub" id="stExamPass">합격 0회 (—)</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-box-label">취약 · 즐겨찾기</div>
+        <div class="kpi-box-val" id="stWeakFav">🔥0 ★0</div>
+        <div class="kpi-box-sub" id="stLoopTotal">총 0회독 완료</div>
+      </div>
+    </div>
+
+    <div class="setup-label">급수·카테고리별 암기율 & 누적 정답률</div>
+    <div class="stat-cat-list" id="stCatList"></div>
+
+    <div class="setup-label" style="margin-top:4px;">최근 모의시험 기록</div>
+    <div class="history-list" id="stHistoryList"></div>
+  </div>
 </div>
 
 <!-- Stage Complete Modal -->
@@ -1488,10 +2131,17 @@ let state = {
   sfx: true,
   mask: "kanji",
   activeCat: "n5",
+  mockAutoAdv: true,
   loops: {},       // stageIdx -> count
   mastered: {},    // wordIdx -> 1
   weak: {},        // wordIdx -> 1
-  fav: {}          // wordIdx -> 1
+  fav: {},         // wordIdx -> 1
+  stats: {         // Cumulative quiz + mock exam accuracy
+    totalAnswered: 0,
+    totalCorrect: 0,
+    byCat: {}      // catId -> { a: answered, c: correct }
+  },
+  examHistory: []  // Latest mock exam results
 };
 
 // Runtime Study Session
@@ -1632,7 +2282,35 @@ const SFX_MAP = {
   set_export:     () => { playNote(440, { dur: 0.05, type: "sine", vol: 0.05 }); playNote(554, { dur: 0.05, delay: 0.045, type: "sine", vol: 0.05 }); playNote(659, { dur: 0.085, delay: 0.09, type: "sine", vol: 0.055 }); },
   set_import:     () => { playNote(659, { dur: 0.05, type: "triangle", vol: 0.05 }); playNote(523, { dur: 0.075, delay: 0.045, type: "sine", vol: 0.05 }); },
   set_csv:        () => { playNote(494, { dur: 0.05, type: "triangle", vol: 0.05 }); playNote(622, { dur: 0.05, delay: 0.045, type: "triangle", vol: 0.05 }); playNote(740, { dur: 0.085, delay: 0.09, type: "sine", vol: 0.055 }); },
-  set_reset:      () => { playNote(310, { dur: 0.08, type: "sawtooth", vol: 0.038 }); playNote(210, { dur: 0.12, delay: 0.075, type: "sawtooth", vol: 0.038 }); }
+  set_reset:      () => { playNote(310, { dur: 0.08, type: "sawtooth", vol: 0.038 }); playNote(210, { dur: 0.12, delay: 0.075, type: "sawtooth", vol: 0.038 }); },
+
+  // Mock Exam & Stats Dashboard Unique Sounds
+  open_mock_setup:  () => { playNote(440, { dur: 0.055, type: "triangle", vol: 0.055 }); playNote(587, { dur: 0.055, delay: 0.045, type: "triangle", vol: 0.055 }); playNote(880, { dur: 0.09, delay: 0.09, type: "sine", vol: 0.06 }); },
+  mock_setup_close: () => { playNote(520, { dur: 0.05, type: "sine", vol: 0.045, glideTo: 310 }); },
+  open_stats:       () => { playNote(523, { dur: 0.05, type: "sine", vol: 0.05 }); playNote(784, { dur: 0.05, delay: 0.04, type: "sine", vol: 0.05 }); playNote(1046, { dur: 0.09, delay: 0.08, type: "triangle", vol: 0.05 }); },
+  stats_close:      () => { playNote(660, { dur: 0.05, type: "triangle", vol: 0.045 }); playNote(440, { dur: 0.07, delay: 0.045, type: "sine", vol: 0.045 }); },
+  mock_cat_all:     () => { playNote(523, { dur: 0.05, type: "sine", vol: 0.055 }); playNote(659, { dur: 0.05, delay: 0.04, type: "triangle", vol: 0.055 }); playNote(784, { dur: 0.05, delay: 0.08, type: "sine", vol: 0.055 }); playNote(1046, { dur: 0.09, delay: 0.12, type: "sine", vol: 0.055 }); },
+  mock_count:       (n = 20) => { const f = n === 10 ? 540 : n === 20 ? 640 : n === 30 ? 760 : 880; playNote(f, { dur: 0.06, type: "triangle", vol: 0.055 }); },
+  mock_type:        (t = "mixed") => { const map = { mixed: 680, meaning: 560, reading: 780, word: 860 }; playNote(map[t] || 660, { dur: 0.065, type: "sine", vol: 0.055, glideTo: (map[t] || 660) * 1.15 }); },
+  mock_timer:       (s = 15) => { const f = s === 15 ? 820 : s === 30 ? 620 : 460; playNote(f, { dur: 0.05, type: "square", vol: 0.022 }); playNote(f * 1.2, { dur: 0.05, delay: 0.045, type: "sine", vol: 0.045 }); },
+  mock_scope:       (sc = "random") => { playNote(sc === "smart" ? 420 : 620, { dur: 0.055, type: "triangle", vol: 0.055, glideTo: sc === "smart" ? 720 : 820 }); },
+  mock_start:       () => { playNote(440, { dur: 0.06, type: "triangle", vol: 0.06 }); playNote(554, { dur: 0.06, delay: 0.06, type: "triangle", vol: 0.06 }); playNote(659, { dur: 0.06, delay: 0.12, type: "sine", vol: 0.06 }); playNote(880, { dur: 0.14, delay: 0.18, type: "sine", vol: 0.065 }); },
+  mock_exit:        () => { playNote(420, { dur: 0.065, type: "triangle", vol: 0.05, glideTo: 240 }); },
+  mock_opt:         (idx = 0) => { const f = [523, 587, 659, 784][idx % 4]; playNote(f, { dur: 0.06, type: "sine", vol: 0.055 }); },
+  mock_nav_chip:    (i = 0) => { const f = 500 + (i % 10) * 45; playNote(f, { dur: 0.045, type: "triangle", vol: 0.045 }); },
+  mock_prev:        () => { playNote(390, { dur: 0.05, type: "triangle", vol: 0.05, glideTo: 300 }); },
+  mock_next:        () => { playNote(560, { dur: 0.05, type: "sine", vol: 0.05, glideTo: 700 }); },
+  mock_auto_adv_on: () => { playNote(620, { dur: 0.05, type: "sine", vol: 0.05 }); playNote(930, { dur: 0.075, delay: 0.04, type: "sine", vol: 0.05 }); },
+  mock_auto_adv_off:() => { playNote(620, { dur: 0.05, type: "sine", vol: 0.045 }); playNote(410, { dur: 0.075, delay: 0.04, type: "sine", vol: 0.045 }); },
+  mock_speak:       () => { playNote(900, { dur: 0.025, type: "sine", vol: 0.024 }); },
+  mock_submit:      () => { playNote(523, { dur: 0.055, type: "triangle", vol: 0.055 }); playNote(784, { dur: 0.08, delay: 0.05, type: "sine", vol: 0.06 }); },
+  mock_pass:        () => { playNote(523, { dur: 0.075, type: "sine", vol: 0.06 }); playNote(659, { dur: 0.075, delay: 0.075, type: "sine", vol: 0.06 }); playNote(784, { dur: 0.08, delay: 0.15, type: "sine", vol: 0.06 }); playNote(1046, { dur: 0.22, delay: 0.23, type: "triangle", vol: 0.068 }); },
+  mock_fail:        () => { playNote(392, { dur: 0.09, type: "triangle", vol: 0.055 }); playNote(349, { dur: 0.09, delay: 0.09, type: "triangle", vol: 0.055 }); playNote(294, { dur: 0.18, delay: 0.18, type: "sine", vol: 0.055 }); },
+  mock_filter_wrong:() => { playNote(420, { dur: 0.055, type: "triangle", vol: 0.05 }); },
+  mock_filter_all:  () => { playNote(640, { dur: 0.055, type: "sine", vol: 0.05 }); },
+  mock_review_wrong:() => { playNote(440, { dur: 0.055, type: "sawtooth", vol: 0.028 }); playNote(659, { dur: 0.09, delay: 0.05, type: "sine", vol: 0.055 }); },
+  mock_retry:       () => { playNote(680, { dur: 0.05, type: "sine", vol: 0.05, glideTo: 480 }); playNote(760, { dur: 0.08, delay: 0.055, type: "sine", vol: 0.055 }); },
+  stat_cat_mock:    () => { playNote(587, { dur: 0.05, type: "triangle", vol: 0.055 }); playNote(880, { dur: 0.085, delay: 0.045, type: "sine", vol: 0.055 }); }
 };
 
 function playSfx(name, arg) {
@@ -1641,11 +2319,33 @@ function playSfx(name, arg) {
   if (fn) fn(arg);
 }
 
+function ensureStatsShape() {
+  if (!state.stats || typeof state.stats !== "object") {
+    state.stats = { totalAnswered: 0, totalCorrect: 0, byCat: {} };
+  }
+  if (typeof state.stats.totalAnswered !== "number") state.stats.totalAnswered = 0;
+  if (typeof state.stats.totalCorrect !== "number") state.stats.totalCorrect = 0;
+  if (!state.stats.byCat || typeof state.stats.byCat !== "object") state.stats.byCat = {};
+  if (!Array.isArray(state.examHistory)) state.examHistory = [];
+  if (typeof state.mockAutoAdv !== "boolean") state.mockAutoAdv = true;
+}
+
+function recordAnswerStat(wordIdx, isCorrect) {
+  ensureStatsShape();
+  const catId = getCategoryByStage(Math.floor(wordIdx / STAGE_SIZE)).cat.id;
+  state.stats.totalAnswered++;
+  if (isCorrect) state.stats.totalCorrect++;
+  if (!state.stats.byCat[catId]) state.stats.byCat[catId] = { a: 0, c: 0 };
+  state.stats.byCat[catId].a++;
+  if (isCorrect) state.stats.byCat[catId].c++;
+}
+
 function loadState() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (saved) state = Object.assign(state, saved);
   } catch (e) {}
+  ensureStatsShape();
   applyTheme();
   syncSettingsUI();
 }
@@ -1979,13 +2679,13 @@ function fallbackCopy(text) {
 
 // Categories Configuration (Existing indices 0..12999 preserved 100%, N5 appended at 13000..13799)
 const CATEGORIES = [
-  { id: "n5",   name: "N5",           short: "N5",     icon: "🌱", startStage: 260, stageCount: 16,  desc: "기초 필수" },
-  { id: "n4",   name: "N4",           short: "N4",     icon: "📘", startStage: 276, stageCount: 14,  desc: "초급 핵심" },
-  { id: "n3",   name: "N3",           short: "N3",     icon: "📒", startStage: 290, stageCount: 45,  desc: "중급 필수" },
-  { id: "n2",   name: "N2",           short: "N2",     icon: "📙", startStage: 335, stageCount: 45,  desc: "중상급 핵심" },
-  { id: "n1",   name: "N1",           short: "N1",     icon: "🔥", startStage: 0,   stageCount: 200, desc: "고급 어휘" },
-  { id: "ono",  name: "의성어·의태어", short: "의성어",  icon: "💬", startStage: 200, stageCount: 20,  desc: "오노마토페" },
-  { id: "comp", name: "복합동사",      short: "복합동사", icon: "🔗", startStage: 220, stageCount: 40,  desc: "2단어 동사" }
+  { id: "n5",   name: "N5",           short: "N5",     icon: "🌱", startStage: 260, stageCount: 16,  desc: "기초 필수",   color: "#10B981" },
+  { id: "n4",   name: "N4",           short: "N4",     icon: "📘", startStage: 276, stageCount: 14,  desc: "초급 핵심",   color: "#3B82F6" },
+  { id: "n3",   name: "N3",           short: "N3",     icon: "📒", startStage: 290, stageCount: 45,  desc: "중급 필수",   color: "#EAB308" },
+  { id: "n2",   name: "N2",           short: "N2",     icon: "📙", startStage: 335, stageCount: 45,  desc: "중상급 핵심", color: "#F97316" },
+  { id: "n1",   name: "N1",           short: "N1",     icon: "🔥", startStage: 0,   stageCount: 200, desc: "고급 어휘",   color: "#F43F5E" },
+  { id: "ono",  name: "의성어·의태어", short: "의성어",  icon: "💬", startStage: 200, stageCount: 20,  desc: "오노마토페",  color: "#EC4899" },
+  { id: "comp", name: "복합동사",      short: "복합동사", icon: "🔗", startStage: 220, stageCount: 40,  desc: "2단어 동사",  color: "#8B5CF6" }
 ];
 
 function getActiveCategory() {
@@ -2030,6 +2730,7 @@ function getCategoryJumpGroups(cat) {
 
 // Hub Rendering
 function renderHub() {
+  ensureStatsShape();
   const total = RAW_WORDS.length;
   const masteredCnt = Object.keys(state.mastered).length;
   const weakCnt = Object.keys(state.weak).length;
@@ -2041,6 +2742,20 @@ function renderHub() {
   document.getElementById("brandSub").textContent = `${total.toLocaleString()} 단어 · ${CATEGORIES.length} 카테고리`;
   document.getElementById("totalPct").textContent = pct + "%";
   document.getElementById("totalProgFill").style.width = pct + "%";
+
+  const ans = state.stats.totalAnswered || 0;
+  const cor = state.stats.totalCorrect || 0;
+  const accNum = ans > 0 ? (cor / ans) * 100 : 0;
+  document.getElementById("totalAccCorrect").textContent = cor.toLocaleString();
+  document.getElementById("totalAccAnswered").textContent = ans.toLocaleString();
+  document.getElementById("totalAccPct").textContent = ans > 0 ? accNum.toFixed(1) + "%" : "—";
+  document.getElementById("totalAccFill").style.width = (ans > 0 ? accNum : 0).toFixed(1) + "%";
+
+  const examTag = document.getElementById("mockExamCountTag");
+  if (examTag) {
+    examTag.textContent = state.examHistory.length > 0 ? `${state.examHistory.length}회 응시` : "실전";
+  }
+
   document.getElementById("weakTotalCount").textContent = weakCnt.toLocaleString();
   document.getElementById("favTotalCount").textContent = favCnt.toLocaleString();
 
@@ -2052,6 +2767,7 @@ function renderHub() {
 function renderCategoryGrid() {
   const grid = document.getElementById("catGrid");
   if (!grid) return;
+  ensureStatsShape();
   const curCat = getActiveCategory();
   grid.innerHTML = CATEGORIES.map(c => {
     const startIdx = c.startStage * STAGE_SIZE;
@@ -2062,14 +2778,19 @@ function renderCategoryGrid() {
       if (state.mastered[i]) mCnt++;
     }
     const pct = totalWords > 0 ? Math.round((mCnt / totalWords) * 100) : 0;
+    const cs = state.stats.byCat[c.id];
+    const accTag = (cs && cs.a > 0) ? `<span class="cat-acc-tag">정답 ${Math.round((cs.c / cs.a) * 100)}%</span>` : "";
     const isActive = curCat.id === c.id;
     return `
       <button class="cat-btn cat-${c.id} ${isActive ? "active" : ""}" onclick="selectCategory('${c.id}')">
         <div class="cat-top">
           <span class="cat-name">${c.icon} ${c.name}</span>
-          <span class="cat-pct">${pct}%</span>
+          <span class="cat-pct">암기 ${pct}%</span>
         </div>
-        <div class="cat-meta">${totalWords.toLocaleString()} 단어 · ${c.stageCount} 스테이지</div>
+        <div class="cat-subrow">
+          <span class="cat-meta">${totalWords.toLocaleString()}단어 · ${c.stageCount}ST</span>
+          ${accTag}
+        </div>
         <div class="cat-bar"><div class="cat-bar-fill" style="width:${pct}%"></div></div>
       </button>
     `;
@@ -2269,6 +2990,8 @@ function startSpecialDeck(type) {
 }
 
 function enterStudyView() {
+  stopMockTimer();
+  document.getElementById("mockView").classList.remove("active");
   document.getElementById("hubView").classList.add("hidden");
   document.getElementById("studyView").classList.add("active");
   document.getElementById("btnShuffle").classList.toggle("on", session.shuffled);
@@ -2278,9 +3001,14 @@ function enterStudyView() {
 }
 
 function goHome(silent = false) {
+  stopMockTimer();
+  document.getElementById("mockView").classList.remove("active");
   document.getElementById("studyView").classList.remove("active");
   document.getElementById("hubView").classList.remove("hidden");
   closeModal("completeModal");
+  closeModal("mockResultModal");
+  closeModal("mockSetupModal");
+  closeModal("statsModal");
   renderHub();
 }
 
@@ -2547,6 +3275,7 @@ function answerQuiz(btn, isCorrect, wordIdx) {
     if (b.dataset.correct === "1") b.classList.add("correct");
   });
 
+  recordAnswerStat(wordIdx, isCorrect);
   if (isCorrect) {
     session.quizScore++;
     state.mastered[wordIdx] = 1;
@@ -2709,6 +3438,700 @@ function jumpFromWordlist(stageIdx, wordIdx, pos) {
   }
 }
 
+
+// =========================================================================
+// 급수별 모의시험 (Mock Exam Engine) & 누적 정답률·암기율 대시보드
+// =========================================================================
+const HAS_KANJI_RE = /[\u4E00-\u9FFF]/;
+
+let mockCfg = {
+  catId: "n5",
+  count: 20,
+  qType: "mixed",  // 'mixed' | 'meaning' | 'reading' | 'word'
+  secPerQ: 15,     // 15 | 30 | 0 (unlimited)
+  scope: "random"  // 'random' | 'smart'
+};
+
+let mockRun = {
+  active: false,
+  catId: "n5",
+  catLabel: "🌱 N5",
+  qType: "mixed",
+  questions: [],
+  pos: 0,
+  totalSec: 0,
+  remainSec: 0,
+  elapsedSec: 0,
+  timerId: null,
+  resFilter: "wrong",
+  lastResult: null
+};
+
+function getPoolRange(catId) {
+  if (catId === "all") return { start: 0, end: RAW_WORDS.length, label: "🌐 전체 통합", short: "전체" };
+  const c = CATEGORIES.find(x => x.id === catId) || CATEGORIES[0];
+  return {
+    start: c.startStage * STAGE_SIZE,
+    end: Math.min((c.startStage + c.stageCount) * STAGE_SIZE, RAW_WORDS.length),
+    label: `${c.icon} ${c.name}`,
+    short: c.short
+  };
+}
+
+function getMockTypeLabel(t) {
+  return t === "mixed" ? "혼합 실전" : t === "meaning" ? "한자 → 뜻" : t === "reading" ? "한자 → 읽기" : "뜻 → 일본어";
+}
+
+function openMockSetup(presetCatId) {
+  playSfx("open_mock_setup");
+  mockCfg.catId = presetCatId || state.activeCat || "n5";
+  renderMockSetupUI();
+  document.getElementById("mockSetupModal").classList.add("open");
+}
+
+function renderMockSetupUI() {
+  const catBox = document.getElementById("mockCatChips");
+  const catChips = CATEGORIES.map(c => `
+    <button class="opt-chip mc-${c.id} ${mockCfg.catId === c.id ? "active" : ""}" onclick="setMockCfg('catId', '${c.id}')">${c.icon} ${c.name}</button>
+  `).join("") + `
+    <button class="opt-chip ${mockCfg.catId === "all" ? "active" : ""}" onclick="setMockCfg('catId', 'all')">🌐 전체 통합</button>
+  `;
+  catBox.innerHTML = catChips;
+
+  document.querySelectorAll("#mockCountChips .opt-chip").forEach(el => {
+    el.classList.toggle("active", Number(el.dataset.val) === mockCfg.count);
+  });
+  document.querySelectorAll("#mockTypeChips .opt-chip").forEach(el => {
+    el.classList.toggle("active", el.dataset.val === mockCfg.qType);
+  });
+  document.querySelectorAll("#mockTimerChips .opt-chip").forEach(el => {
+    el.classList.toggle("active", Number(el.dataset.val) === mockCfg.secPerQ);
+  });
+  document.querySelectorAll("#mockScopeChips .opt-chip").forEach(el => {
+    el.classList.toggle("active", el.dataset.val === mockCfg.scope);
+  });
+
+  const pool = getPoolRange(mockCfg.catId);
+  const totalTimeSec = mockCfg.secPerQ > 0 ? mockCfg.count * mockCfg.secPerQ : 0;
+  const timeTxt = totalTimeSec > 0 ? formatMMSS(totalTimeSec) : "무제한";
+  const passNum = Math.ceil(mockCfg.count * 0.7);
+  document.getElementById("mockSetupSummary").innerHTML =
+    `<b>${pool.label}</b> (${(pool.end - pool.start).toLocaleString()}단어) · <b>${mockCfg.count}문항</b> · ${getMockTypeLabel(mockCfg.qType)} · 제한시간 <b>${timeTxt}</b><br>` +
+    `합격 기준: <b>70% (${passNum}/${mockCfg.count})</b> 이상 · 오답은 자동으로 🔥 취약 단어장에 등록됩니다.`;
+}
+
+function setMockCfg(key, val) {
+  mockCfg[key] = val;
+  if (key === "catId") {
+    playSfx(val === "all" ? "mock_cat_all" : "cat_" + val);
+  } else if (key === "count") {
+    playSfx("mock_count", val);
+  } else if (key === "qType") {
+    playSfx("mock_type", val);
+  } else if (key === "secPerQ") {
+    playSfx("mock_timer", val);
+  } else if (key === "scope") {
+    playSfx("mock_scope", val);
+  }
+  renderMockSetupUI();
+}
+
+function shuffleArr(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function formatMMSS(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+}
+
+function buildMockQuestion(wordIdx, qType, poolStart, poolEnd) {
+  const [w, r, m] = RAW_WORDS[wordIdx];
+  let actualType = qType;
+  if (actualType === "reading" && !HAS_KANJI_RE.test(w)) {
+    actualType = "meaning";
+  }
+
+  const opts = [];
+  const used = new Set();
+  let prompt = w;
+  let sub = "알맞은 한국어 뜻을 고르세요";
+  let badge = "의미 고르기";
+
+  if (actualType === "meaning") {
+    opts.push({ text: m, correct: true });
+    used.add(m);
+  } else if (actualType === "reading") {
+    badge = "읽기 고르기";
+    sub = "한자의 올바른 히라가나 읽기를 고르세요";
+    opts.push({ text: r, correct: true });
+    used.add(r);
+  } else {
+    badge = "단어 고르기";
+    prompt = m;
+    sub = "뜻에 해당하는 일본어 단어를 고르세요";
+    const label = HAS_KANJI_RE.test(w) ? `${w} (${r})` : w;
+    opts.push({ text: label, correct: true });
+    used.add(w);
+    used.add(m);
+  }
+
+  const span = poolEnd - poolStart;
+  let guard = 0;
+  while (opts.length < 4 && guard < 240) {
+    guard++;
+    const rIdx = poolStart + Math.floor(Math.random() * span);
+    if (rIdx === wordIdx) continue;
+    const [rw, rr, rm] = RAW_WORDS[rIdx];
+    if (actualType === "meaning") {
+      if (!used.has(rm) && rw !== w) {
+        used.add(rm);
+        opts.push({ text: rm, correct: false });
+      }
+    } else if (actualType === "reading") {
+      if (!used.has(rr) && rr !== r) {
+        used.add(rr);
+        opts.push({ text: rr, correct: false });
+      }
+    } else {
+      if (!used.has(rw) && !used.has(rm)) {
+        used.add(rw);
+        used.add(rm);
+        const label = HAS_KANJI_RE.test(rw) ? `${rw} (${rr})` : rw;
+        opts.push({ text: label, correct: false });
+      }
+    }
+  }
+
+  shuffleArr(opts);
+  return {
+    wordIdx,
+    qType: actualType,
+    badge,
+    prompt,
+    sub,
+    options: opts,
+    chosen: -1
+  };
+}
+
+function startMockExam() {
+  playSfx("mock_start");
+  closeModal("mockSetupModal");
+  closeModal("mockResultModal");
+  closeModal("statsModal");
+
+  const pool = getPoolRange(mockCfg.catId);
+  const allIndices = [];
+  for (let i = pool.start; i < pool.end; i++) allIndices.push(i);
+
+  let picked = [];
+  if (mockCfg.scope === "smart") {
+    const priority = allIndices.filter(i => state.weak[i] || !state.mastered[i]);
+    const rest = allIndices.filter(i => !state.weak[i] && state.mastered[i]);
+    shuffleArr(priority);
+    shuffleArr(rest);
+    picked = priority.concat(rest).slice(0, mockCfg.count);
+  } else {
+    shuffleArr(allIndices);
+    picked = allIndices.slice(0, mockCfg.count);
+  }
+
+  const mixedTypes = ["meaning", "reading", "word"];
+  const questions = picked.map((wIdx, idx) => {
+    let qt = mockCfg.qType;
+    if (qt === "mixed") {
+      qt = mixedTypes[idx % mixedTypes.length];
+    }
+    return buildMockQuestion(wIdx, qt, pool.start, pool.end);
+  });
+
+  const totalSec = mockCfg.secPerQ > 0 ? questions.length * mockCfg.secPerQ : 0;
+  stopMockTimer();
+  mockRun = {
+    active: true,
+    catId: mockCfg.catId,
+    catLabel: pool.label,
+    qType: mockCfg.qType,
+    questions,
+    pos: 0,
+    totalSec,
+    remainSec: totalSec,
+    elapsedSec: 0,
+    timerId: null,
+    resFilter: "wrong",
+    lastResult: null
+  };
+
+  document.getElementById("hubView").classList.add("hidden");
+  document.getElementById("studyView").classList.remove("active");
+  document.getElementById("mockView").classList.add("active");
+  document.getElementById("mockTitle").textContent = `${pool.label} 모의시험`;
+  document.getElementById("mockSub").textContent = `${getMockTypeLabel(mockCfg.qType)} · ${questions.length}문항`;
+  syncMockAutoAdvUI();
+  updateMockTimerUI();
+
+  mockRun.timerId = setInterval(() => {
+    if (!mockRun.active) return;
+    mockRun.elapsedSec++;
+    if (mockRun.totalSec > 0) {
+      mockRun.remainSec--;
+      updateMockTimerUI();
+      if (mockRun.remainSec <= 0) {
+        stopMockTimer();
+        showToast("⏰ 제한 시간이 종료되어 자동 채점합니다!");
+        submitMockExam();
+      }
+    } else {
+      updateMockTimerUI();
+    }
+  }, 1000);
+
+  renderMockQuestion();
+  window.scrollTo(0, 0);
+}
+
+function stopMockTimer() {
+  if (mockRun.timerId) {
+    clearInterval(mockRun.timerId);
+    mockRun.timerId = null;
+  }
+}
+
+function updateMockTimerUI() {
+  const el = document.getElementById("mockTimer");
+  if (!el) return;
+  el.classList.remove("warn", "danger");
+  if (mockRun.totalSec > 0) {
+    el.textContent = "⏱ " + formatMMSS(mockRun.remainSec);
+    if (mockRun.remainSec <= 20) el.classList.add("danger");
+    else if (mockRun.remainSec <= 60) el.classList.add("warn");
+  } else {
+    el.textContent = "⏱ " + formatMMSS(mockRun.elapsedSec);
+  }
+}
+
+function syncMockAutoAdvUI() {
+  const btn = document.getElementById("btnMockAutoAdv");
+  if (!btn) return;
+  btn.classList.toggle("on", state.mockAutoAdv);
+  btn.textContent = state.mockAutoAdv ? "⚡ 선택 시 자동 넘김 ON" : "⚡ 선택 시 자동 넘김 OFF";
+}
+
+function toggleMockAutoAdv() {
+  state.mockAutoAdv = !state.mockAutoAdv;
+  playSfx(state.mockAutoAdv ? "mock_auto_adv_on" : "mock_auto_adv_off");
+  saveState();
+  syncMockAutoAdvUI();
+}
+
+function renderMockQuestion() {
+  const total = mockRun.questions.length;
+  const q = mockRun.questions[mockRun.pos];
+  if (!q) return;
+
+  const answeredCnt = mockRun.questions.filter(x => x.chosen >= 0).length;
+  document.getElementById("mockProgFill").style.width = ((answeredCnt / total) * 100) + "%";
+  document.getElementById("mockProgText").textContent = `${mockRun.pos + 1} / ${total}`;
+
+  const strip = document.getElementById("mockNavStrip");
+  strip.innerHTML = mockRun.questions.map((item, idx) => {
+    const cls = idx === mockRun.pos ? "current" : (item.chosen >= 0 ? "answered" : "");
+    return `<button class="mock-q-chip ${cls}" onclick="jumpMockQ(${idx})">${idx + 1}</button>`;
+  }).join("");
+  const activeChip = strip.querySelector(".current");
+  if (activeChip && activeChip.scrollIntoView) {
+    activeChip.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  }
+
+  document.getElementById("mockTypeBadge").textContent = `Q${mockRun.pos + 1} · ${q.badge}`;
+  const promptEl = document.getElementById("mockPrompt");
+  promptEl.textContent = q.prompt;
+  promptEl.classList.toggle("is-meaning", q.qType === "word");
+  document.getElementById("mockPromptSub").textContent = q.sub;
+
+  const spBtn = document.getElementById("mockSpeakBtn");
+  spBtn.style.visibility = q.qType === "meaning" ? "visible" : "hidden";
+
+  const optBox = document.getElementById("mockOptions");
+  optBox.innerHTML = q.options.map((o, idx) => `
+    <button class="mock-opt ${q.chosen === idx ? "selected" : ""}" onclick="selectMockOption(${idx})">
+      <span class="quiz-opt-num">${idx + 1}</span>
+      <span>${escapeHtml(o.text)}</span>
+    </button>
+  `).join("");
+
+  document.getElementById("btnMockPrev").disabled = mockRun.pos === 0;
+  const isLast = mockRun.pos === total - 1;
+  document.getElementById("btnMockNext").textContent = isLast ? "✓ 최종 채점하기" : "다음 문제 →";
+}
+
+function speakMockCurrent() {
+  const q = mockRun.questions[mockRun.pos];
+  if (!q || q.qType !== "meaning") return;
+  playSfx("mock_speak");
+  speakWord(RAW_WORDS[q.wordIdx][1]);
+}
+
+let mockAdvTimer = null;
+function selectMockOption(optIdx) {
+  if (!mockRun.active) return;
+  const q = mockRun.questions[mockRun.pos];
+  q.chosen = optIdx;
+  playSfx("mock_opt", optIdx);
+  renderMockQuestion();
+
+  clearTimeout(mockAdvTimer);
+  if (state.mockAutoAdv && mockRun.pos < mockRun.questions.length - 1) {
+    mockAdvTimer = setTimeout(() => {
+      if (mockRun.active && mockRun.pos < mockRun.questions.length - 1) {
+        mockRun.pos++;
+        renderMockQuestion();
+      }
+    }, 240);
+  }
+}
+
+function jumpMockQ(idx) {
+  clearTimeout(mockAdvTimer);
+  playSfx("mock_nav_chip", idx);
+  mockRun.pos = idx;
+  renderMockQuestion();
+}
+
+function prevMockQ() {
+  if (mockRun.pos <= 0) return;
+  clearTimeout(mockAdvTimer);
+  playSfx("mock_prev");
+  mockRun.pos--;
+  renderMockQuestion();
+}
+
+function nextMockQ() {
+  clearTimeout(mockAdvTimer);
+  if (mockRun.pos < mockRun.questions.length - 1) {
+    playSfx("mock_next");
+    mockRun.pos++;
+    renderMockQuestion();
+  } else {
+    confirmSubmitMock();
+  }
+}
+
+function exitMockExam() {
+  playSfx("mock_exit");
+  const answered = mockRun.questions.filter(x => x.chosen >= 0).length;
+  if (answered > 0 && !confirm("진행 중인 모의시험을 종료할까요? 현재 풀이는 저장되지 않습니다.")) return;
+  clearTimeout(mockAdvTimer);
+  mockRun.active = false;
+  stopMockTimer();
+  goHome(true);
+}
+
+function confirmSubmitMock() {
+  clearTimeout(mockAdvTimer);
+  const unanswered = mockRun.questions.filter(x => x.chosen < 0).length;
+  if (unanswered > 0) {
+    if (!confirm(`아직 풀지 않은 문항이 ${unanswered}개 있습니다. 이대로 채점할까요?`)) return;
+  }
+  playSfx("mock_submit");
+  submitMockExam();
+}
+
+function submitMockExam() {
+  if (!mockRun.active) return;
+  clearTimeout(mockAdvTimer);
+  mockRun.active = false;
+  stopMockTimer();
+
+  let correctCnt = 0;
+  const wrongWordIndices = [];
+  const details = mockRun.questions.map((q, idx) => {
+    const chosenOpt = q.chosen >= 0 ? q.options[q.chosen] : null;
+    const correctOpt = q.options.find(o => o.correct);
+    const isCorrect = !!(chosenOpt && chosenOpt.correct);
+    recordAnswerStat(q.wordIdx, isCorrect);
+    if (isCorrect) {
+      correctCnt++;
+      state.mastered[q.wordIdx] = 1;
+      delete state.weak[q.wordIdx];
+    } else {
+      wrongWordIndices.push(q.wordIdx);
+      state.weak[q.wordIdx] = 1;
+      delete state.mastered[q.wordIdx];
+    }
+    return {
+      no: idx + 1,
+      wordIdx: q.wordIdx,
+      badge: q.badge,
+      isCorrect,
+      chosenText: chosenOpt ? chosenOpt.text : "(미응답)",
+      correctText: correctOpt ? correctOpt.text : ""
+    };
+  });
+
+  const total = mockRun.questions.length;
+  const pct = total > 0 ? Number(((correctCnt / total) * 100).toFixed(1)) : 0;
+  const passed = pct >= 70;
+  const grade = pct >= 95 ? "S" : pct >= 85 ? "A" : pct >= 70 ? "B" : pct >= 50 ? "C" : "F";
+
+  const now = new Date();
+  const dateStr = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  const rec = {
+    catId: mockRun.catId,
+    catLabel: mockRun.catLabel,
+    qType: mockRun.qType,
+    correct: correctCnt,
+    total,
+    pct,
+    passed,
+    grade,
+    elapsedSec: mockRun.elapsedSec,
+    date: dateStr
+  };
+
+  ensureStatsShape();
+  state.examHistory.unshift(rec);
+  if (state.examHistory.length > 50) state.examHistory.length = 50;
+  saveState();
+
+  mockRun.lastResult = { rec, details, wrongWordIndices };
+  mockRun.resFilter = wrongWordIndices.length > 0 ? "wrong" : "all";
+
+  setTimeout(() => playSfx(passed ? "mock_pass" : "mock_fail"), 80);
+  renderMockResultModal();
+  document.getElementById("mockResultModal").classList.add("open");
+}
+
+function getCatStatsSummary(catId) {
+  ensureStatsShape();
+  if (catId === "all") {
+    const totalW = RAW_WORDS.length;
+    const mCnt = Object.keys(state.mastered).length;
+    const a = state.stats.totalAnswered || 0;
+    const c = state.stats.totalCorrect || 0;
+    return {
+      memPct: totalW > 0 ? (mCnt / totalW) * 100 : 0,
+      accPct: a > 0 ? (c / a) * 100 : null,
+      mCnt, totalW, a, c
+    };
+  }
+  const cat = CATEGORIES.find(x => x.id === catId) || CATEGORIES[0];
+  const sIdx = cat.startStage * STAGE_SIZE;
+  const eIdx = Math.min((cat.startStage + cat.stageCount) * STAGE_SIZE, RAW_WORDS.length);
+  const totalW = eIdx - sIdx;
+  let mCnt = 0;
+  for (let i = sIdx; i < eIdx; i++) if (state.mastered[i]) mCnt++;
+  const cs = state.stats.byCat[cat.id] || { a: 0, c: 0 };
+  return {
+    memPct: totalW > 0 ? (mCnt / totalW) * 100 : 0,
+    accPct: cs.a > 0 ? (cs.c / cs.a) * 100 : null,
+    mCnt, totalW, a: cs.a, c: cs.c
+  };
+}
+
+function renderMockResultModal() {
+  const res = mockRun.lastResult;
+  if (!res) return;
+  const { rec, details, wrongWordIndices } = res;
+
+  const badgeEl = document.getElementById("mrBadge");
+  badgeEl.textContent = rec.passed ? "🎉 합격! (PASS)" : "💪 불합격 · 오답 복습 추천";
+  badgeEl.style.background = rec.passed ? "var(--ok-soft)" : "var(--danger-soft)";
+  badgeEl.style.color = rec.passed ? "var(--ok)" : "var(--danger)";
+
+  document.getElementById("mrScore").textContent = `${rec.correct} / ${rec.total} (${rec.pct.toFixed(1)}%)`;
+  document.getElementById("mrSub").textContent = `${rec.catLabel} · ${getMockTypeLabel(rec.qType)} · 소요시간 ${formatMMSS(rec.elapsedSec)}`;
+
+  const gradeEl = document.getElementById("mrGrade");
+  gradeEl.textContent = rec.grade;
+  gradeEl.style.color = rec.passed ? "var(--ok)" : "var(--danger)";
+
+  const sum = getCatStatsSummary(rec.catId);
+  document.getElementById("mrCatAcc").textContent = sum.accPct !== null ? sum.accPct.toFixed(1) + "%" : "—";
+  document.getElementById("mrCatMem").textContent = sum.memPct.toFixed(1) + "%";
+
+  const fWrong = document.getElementById("mrFilterWrong");
+  const fAll = document.getElementById("mrFilterAll");
+  fWrong.textContent = `❌ 오답만 (${wrongWordIndices.length})`;
+  fAll.textContent = `📋 전체 문항 (${details.length})`;
+  fWrong.classList.toggle("active", mockRun.resFilter === "wrong");
+  fAll.classList.toggle("active", mockRun.resFilter === "all");
+
+  const shown = mockRun.resFilter === "wrong" ? details.filter(d => !d.isCorrect) : details;
+  const listEl = document.getElementById("mrList");
+  if (shown.length === 0) {
+    listEl.innerHTML = `<div style="text-align:center;padding:24px 10px;color:var(--ok);font-weight:800;font-size:14px;">🎉 만점입니다! 틀린 문항이 없습니다.</div>`;
+  } else {
+    listEl.innerHTML = shown.map(d => {
+      const [w, r, m] = RAW_WORDS[d.wordIdx];
+      return `
+        <div class="res-item ${d.isCorrect ? "correct" : "wrong"}">
+          <div class="res-item-top">
+            <div style="min-width:0">
+              <span style="font-size:11px;font-weight:800;color:${d.isCorrect ? "var(--ok)" : "var(--danger)"}">${d.isCorrect ? "⭕" : "❌"} Q${d.no}</span>
+              <span class="wl-w" style="margin-left:5px">${escapeHtml(w)}</span>
+              <span class="wl-r">${escapeHtml(r)}</span>
+            </div>
+            <button class="tag-btn" style="padding:4px 8px;font-size:12px" onclick="playSfx('wl_speak');speakWord('${r.replace(/'/g, "")}')">🔊</button>
+          </div>
+          <div style="font-size:12.5px;font-weight:700;color:var(--text)">${escapeHtml(m)}</div>
+          <div class="res-ans-line">
+            ${d.isCorrect
+              ? `<span style="color:var(--ok);font-weight:700">정답: ${escapeHtml(d.correctText)}</span>`
+              : `<span style="color:var(--danger);font-weight:700">내 답: ${escapeHtml(d.chosenText)}</span><span style="color:var(--ok);font-weight:700">정답: ${escapeHtml(d.correctText)}</span>`
+            }
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  const revBtn = document.getElementById("mrReviewWrongBtn");
+  if (wrongWordIndices.length > 0) {
+    revBtn.style.display = "block";
+    revBtn.textContent = `🔥 이번 시험 오답 ${wrongWordIndices.length}개 바로 복습 →`;
+  } else {
+    revBtn.style.display = "none";
+  }
+}
+
+function setMockResFilter(mode) {
+  mockRun.resFilter = mode;
+  playSfx(mode === "wrong" ? "mock_filter_wrong" : "mock_filter_all");
+  renderMockResultModal();
+}
+
+function reviewMockWrongWords() {
+  if (!mockRun.lastResult || mockRun.lastResult.wrongWordIndices.length === 0) return;
+  playSfx("mock_review_wrong");
+  const uniqueWrong = Array.from(new Set(mockRun.lastResult.wrongWordIndices));
+  closeModal("mockResultModal");
+  session = {
+    type: "weak",
+    stageIdx: -1,
+    indices: uniqueWrong,
+    pos: 0,
+    revealed: false,
+    shuffled: false,
+    mode: "card",
+    quizAnswered: false,
+    quizScore: 0
+  };
+  enterStudyView();
+  showToast(`🔥 오답 ${uniqueWrong.length}단어 집중 복습 시작!`);
+}
+
+function retrySameMockExam() {
+  playSfx("mock_retry");
+  closeModal("mockResultModal");
+  startMockExam();
+}
+
+function openStatsFromResult() {
+  closeModal("mockResultModal");
+  goHome(true);
+  openStatsModal();
+}
+
+function closeMockResultHome() {
+  playSfx("cmp_home");
+  closeModal("mockResultModal");
+  goHome(true);
+}
+
+// =========================================================================
+// 누적 정답률 & 암기율 대시보드 (Stats Modal)
+// =========================================================================
+function openStatsModal() {
+  playSfx("open_stats");
+  renderStatsModal();
+  document.getElementById("statsModal").classList.add("open");
+}
+
+function renderStatsModal() {
+  ensureStatsShape();
+  const totalWords = RAW_WORDS.length;
+  const masteredCnt = Object.keys(state.mastered).length;
+  const weakCnt = Object.keys(state.weak).length;
+  const favCnt = Object.keys(state.fav).length;
+  const memPct = (masteredCnt / totalWords) * 100;
+
+  const totalAns = state.stats.totalAnswered || 0;
+  const totalCor = state.stats.totalCorrect || 0;
+  const accPct = totalAns > 0 ? (totalCor / totalAns) * 100 : null;
+
+  const examTotal = state.examHistory.length;
+  const examPass = state.examHistory.filter(x => x.passed).length;
+  const examPassRate = examTotal > 0 ? Math.round((examPass / examTotal) * 100) + "%" : "—";
+  const totalLoops = Object.values(state.loops).reduce((acc, v) => acc + (Number(v) || 0), 0);
+
+  document.getElementById("stMemPct").textContent = memPct.toFixed(1) + "%";
+  document.getElementById("stMemSub").textContent = `${masteredCnt.toLocaleString()} / ${totalWords.toLocaleString()} 단어`;
+
+  document.getElementById("stAccPct").textContent = accPct !== null ? accPct.toFixed(1) + "%" : "—";
+  document.getElementById("stAccSub").textContent = totalAns > 0 ? `${totalCor.toLocaleString()} / ${totalAns.toLocaleString()} 정답` : "퀴즈·모의시험 미응시";
+
+  document.getElementById("stExamCnt").textContent = `${examTotal}회`;
+  document.getElementById("stExamPass").textContent = `합격 ${examPass}회 (${examPassRate})`;
+
+  document.getElementById("stWeakFav").textContent = `🔥${weakCnt} ★${favCnt}`;
+  document.getElementById("stLoopTotal").textContent = `누적 ${totalLoops}회독 완료`;
+
+  const catList = document.getElementById("stCatList");
+  catList.innerHTML = CATEGORIES.map(c => {
+    const s = getCatStatsSummary(c.id);
+    const accWidth = s.accPct !== null ? s.accPct.toFixed(1) : "0";
+    const accLabel = s.accPct !== null ? `${s.accPct.toFixed(1)}%` : "미응시";
+    const accSub = s.a > 0 ? ` (${s.c}/${s.a})` : "";
+    return `
+      <div class="stat-cat-card" style="--sc-color:${c.color}">
+        <div class="stat-cat-top">
+          <span class="stat-cat-name">${c.icon} ${c.name} <span style="font-size:11px;font-weight:600;color:var(--text-muted)">(${s.mCnt.toLocaleString()}/${s.totalW.toLocaleString()})</span></span>
+          <button class="stat-mini-mock" onclick="startMockFromStats('${c.id}')">모의시험 →</button>
+        </div>
+        <div class="stat-bar-row">
+          <span class="stat-bar-lbl">암기율</span>
+          <div class="stat-bar-track"><div class="stat-bar-fill" style="width:${s.memPct.toFixed(1)}%;background:${c.color}"></div></div>
+          <span class="stat-bar-num" style="color:${c.color}">${s.memPct.toFixed(1)}%</span>
+        </div>
+        <div class="stat-bar-row">
+          <span class="stat-bar-lbl">누적 정답률</span>
+          <div class="stat-bar-track"><div class="stat-bar-fill" style="width:${accWidth}%;background:linear-gradient(135deg,#10B981,#06B6D4)"></div></div>
+          <span class="stat-bar-num" style="color:${s.accPct !== null ? "var(--ok)" : "var(--text-muted)"}">${accLabel}<span style="font-size:10px;font-weight:600;color:var(--text-muted)">${accSub}</span></span>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  const hEl = document.getElementById("stHistoryList");
+  if (state.examHistory.length === 0) {
+    hEl.innerHTML = `<div style="text-align:center;padding:18px 10px;color:var(--text-muted);font-size:12.5px;background:var(--bg-card);border:1px solid var(--border);border-radius:13px;">아직 응시한 모의시험이 없습니다. 위에서 급수별 모의시험에 도전해 보세요!</div>`;
+  } else {
+    hEl.innerHTML = state.examHistory.slice(0, 15).map(h => `
+      <div class="hist-row">
+        <div style="min-width:0">
+          <div style="font-size:13px;font-weight:800">${escapeHtml(h.catLabel)} · ${h.correct}/${h.total} (${h.pct.toFixed(1)}%)</div>
+          <div style="font-size:11px;color:var(--text-sub);margin-top:2px">${h.date} · ${getMockTypeLabel(h.qType)} · ${formatMMSS(h.elapsedSec)}</div>
+        </div>
+        <span class="pass-pill ${h.passed ? "ok" : "fail"}">${h.passed ? `합격 ${h.grade}` : `불합격 ${h.grade}`}</span>
+      </div>
+    `).join("");
+  }
+}
+
+function startMockFromStats(catId) {
+  playSfx("stat_cat_mock");
+  closeModal("statsModal");
+  openMockSetup(catId);
+}
+
 // Settings & Backup
 function openSettings() {
   playSfx("settings_open");
@@ -2794,6 +4217,7 @@ function importBackup(e) {
     try {
       const parsed = JSON.parse(reader.result);
       state = Object.assign(state, parsed);
+      ensureStatsShape();
       saveState();
       applyTheme();
       syncSettingsUI();
@@ -2821,11 +4245,13 @@ function exportWordsCSV() {
 
 function resetProgress() {
   playSfx("set_reset");
-  if (!confirm("모든 회독 기록, 암기 표시, 취약/즐겨찾기를 초기화할까요?")) return;
+  if (!confirm("모든 회독 기록, 암기 표시, 취약/즐겨찾기, 누적 정답률과 모의시험 기록을 초기화할까요?")) return;
   state.loops = {};
   state.mastered = {};
   state.weak = {};
   state.fav = {};
+  state.stats = { totalAnswered: 0, totalCorrect: 0, byCat: {} };
+  state.examHistory = [];
   saveState();
   closeModal("settingsModal");
   goHome();
@@ -2849,8 +4275,14 @@ fcEl.addEventListener("touchend", e => {
 }, { passive: true });
 
 document.addEventListener("keydown", e => {
-  if (!document.getElementById("studyView").classList.contains("active")) return;
   if (document.querySelector(".modal-backdrop.open")) return;
+  if (document.getElementById("mockView").classList.contains("active")) {
+    if (e.key === "ArrowRight") { e.preventDefault(); nextMockQ(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); prevMockQ(); }
+    else if (["1", "2", "3", "4"].includes(e.key)) { e.preventDefault(); selectMockOption(Number(e.key) - 1); }
+    return;
+  }
+  if (!document.getElementById("studyView").classList.contains("active")) return;
   if (e.key === "ArrowRight") { e.preventDefault(); nextCard(); }
   else if (e.key === "ArrowLeft") { e.preventDefault(); prevCard(); }
   else if (e.key === " " && session.mode === "card") { e.preventDefault(); toggleReveal(); }
