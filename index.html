@@ -254,7 +254,7 @@
   .fav .pill-count { background: var(--warn-soft); color: var(--warn); }
 
 
-  /* Category Button Grid */
+  /* Category Button Grid (7 Distinct Colors: N5 -> 복합동사) */
   .cat-section-label {
     font-size: 12px;
     font-weight: 800;
@@ -272,8 +272,12 @@
     grid-column: 1 / -1;
   }
   .cat-btn {
-    background: var(--bg-card);
-    border: 1.5px solid var(--border);
+    --cat-color: var(--accent);
+    --cat-grad: var(--accent-grad);
+    --cat-glow: rgba(99, 102, 241, 0.28);
+    --cat-on-text: #ffffff;
+    background: color-mix(in srgb, var(--cat-color) 10%, var(--bg-card));
+    border: 1.5px solid color-mix(in srgb, var(--cat-color) 42%, var(--border));
     border-radius: 16px;
     padding: 13px 14px;
     text-align: left;
@@ -284,18 +288,31 @@
     overflow: hidden;
     transition: transform .12s, border-color .15s, background .15s, box-shadow .15s;
   }
-  .cat-btn:active { transform: scale(0.97); }
-  .cat-btn.active {
-    border-color: var(--accent);
-    background: color-mix(in srgb, var(--accent) 13%, var(--bg-card));
-    box-shadow: 0 6px 18px rgba(99, 102, 241, 0.22);
+  [data-theme="light"] .cat-btn {
+    background: color-mix(in srgb, var(--cat-color) 8%, #ffffff);
+    border-color: color-mix(in srgb, var(--cat-color) 38%, rgba(15, 23, 42, 0.08));
   }
-  .cat-btn.active::before {
+  .cat-btn::before {
     content: "";
     position: absolute;
     inset: 0 0 auto 0;
-    height: 3px;
-    background: var(--accent-grad);
+    height: 3.5px;
+    background: var(--cat-grad);
+    opacity: 0.78;
+    transition: height .15s, opacity .15s;
+  }
+  .cat-btn:active { transform: scale(0.96); }
+  .cat-btn.active {
+    border-color: var(--cat-color);
+    background: color-mix(in srgb, var(--cat-color) 22%, var(--bg-card));
+    box-shadow: 0 6px 20px var(--cat-glow);
+  }
+  [data-theme="light"] .cat-btn.active {
+    background: color-mix(in srgb, var(--cat-color) 16%, #ffffff);
+  }
+  .cat-btn.active::before {
+    height: 4.5px;
+    opacity: 1;
   }
   .cat-top {
     display: flex;
@@ -309,17 +326,26 @@
     letter-spacing: -0.01em;
     color: var(--text);
   }
+  .cat-btn.active .cat-name {
+    color: var(--cat-color);
+  }
+  [data-theme="light"] .cat-btn.cat-n3.active .cat-name {
+    color: #A16207;
+  }
   .cat-pct {
     font-size: 11px;
     font-weight: 800;
-    padding: 2px 7px;
+    padding: 2px 8px;
     border-radius: 999px;
-    background: var(--bg-elev);
-    color: var(--text-sub);
+    background: color-mix(in srgb, var(--cat-color) 18%, var(--bg-elev));
+    color: var(--cat-color);
+  }
+  [data-theme="light"] .cat-btn.cat-n3 .cat-pct {
+    color: #A16207;
   }
   .cat-btn.active .cat-pct {
-    background: var(--accent);
-    color: #fff;
+    background: var(--cat-color);
+    color: var(--cat-on-text);
   }
   .cat-meta {
     font-size: 11.5px;
@@ -328,18 +354,27 @@
   }
   .cat-bar {
     width: 100%;
-    height: 4px;
+    height: 4.5px;
     border-radius: 999px;
-    background: var(--border);
+    background: color-mix(in srgb, var(--cat-color) 18%, var(--border));
     overflow: hidden;
     margin-top: 2px;
   }
   .cat-bar-fill {
     height: 100%;
     border-radius: 999px;
-    background: var(--accent-grad);
+    background: var(--cat-grad);
     transition: width .3s ease;
   }
+
+  /* 7 Unique Category Palettes */
+  .cat-btn.cat-n5   { --cat-color: #10B981; --cat-grad: linear-gradient(135deg, #059669 0%, #34D399 100%); --cat-glow: rgba(16, 185, 129, 0.30); }
+  .cat-btn.cat-n4   { --cat-color: #3B82F6; --cat-grad: linear-gradient(135deg, #2563EB 0%, #60A5FA 100%); --cat-glow: rgba(59, 130, 246, 0.30); }
+  .cat-btn.cat-n3   { --cat-color: #EAB308; --cat-grad: linear-gradient(135deg, #CA8A04 0%, #FACC15 100%); --cat-glow: rgba(234, 179, 8, 0.30);  --cat-on-text: #0F172A; }
+  .cat-btn.cat-n2   { --cat-color: #F97316; --cat-grad: linear-gradient(135deg, #EA580C 0%, #FB923C 100%); --cat-glow: rgba(249, 115, 22, 0.30); }
+  .cat-btn.cat-n1   { --cat-color: #F43F5E; --cat-grad: linear-gradient(135deg, #E11D48 0%, #FB7185 100%); --cat-glow: rgba(244, 63, 94, 0.30); }
+  .cat-btn.cat-ono  { --cat-color: #EC4899; --cat-grad: linear-gradient(135deg, #DB2777 0%, #F472B6 100%); --cat-glow: rgba(236, 72, 153, 0.30); }
+  .cat-btn.cat-comp { --cat-color: #8B5CF6; --cat-grad: linear-gradient(135deg, #7C3AED 0%, #A78BFA 100%); --cat-glow: rgba(139, 92, 246, 0.30); }
 
   /* Search & Jump */
   .search-wrap {
@@ -1162,7 +1197,7 @@
 <div class="app">
   <!-- Top Bar -->
   <header class="topbar">
-    <div class="brand" onclick="goHome()" style="cursor:pointer">
+    <div class="brand" onclick="playSfx('brand_home');goHome(true)" style="cursor:pointer">
       <div class="brand-logo">→</div>
       <div>
         <div class="brand-title">KOTOBA FLOW</div>
@@ -1216,7 +1251,7 @@
   <!-- STUDY VIEW -->
   <section class="study-view" id="studyView">
     <div class="study-nav">
-      <button class="back-btn" onclick="goHome()">← 목록</button>
+      <button class="back-btn" onclick="playSfx('nav_back');goHome(true)">← 목록</button>
       <div class="stage-title-center">
         <div class="stc-main" id="studyTitle">STAGE 01</div>
         <div class="stc-sub" id="studySub">No. 1–50 · 0회독</div>
@@ -1248,7 +1283,7 @@
           <div class="card-top-row">
             <span class="word-num-tag" id="fcWordNo">No. 0001</span>
             <div class="card-tools">
-              <button class="tag-btn" id="btnSpeak" onclick="speakCurrent()">🔊</button>
+              <button class="tag-btn" id="btnSpeak" onclick="playSfx('speak_btn');speakCurrent()">🔊</button>
               <button class="tag-btn" id="btnFav" onclick="toggleFavCurrent()">★</button>
               <button class="tag-btn" id="btnWeak" onclick="toggleWeakCurrent()">🔥 취약</button>
             </div>
@@ -1282,7 +1317,7 @@
       <div class="quiz-q-card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
           <span class="word-num-tag" id="qzWordNo">No. 0001</span>
-          <button class="tag-btn" onclick="speakCurrent()">🔊 듣기</button>
+          <button class="tag-btn" onclick="playSfx('quiz_speak');speakCurrent()">🔊 듣기</button>
         </div>
         <div class="quiz-word" id="qzWord">相変わらず</div>
         <div class="quiz-read" id="qzRead"></div>
@@ -1330,7 +1365,7 @@
   <div class="modal-sheet">
     <div class="modal-head">
       <div class="modal-title" id="wlTitle">STAGE 01 단어 목록</div>
-      <button class="close-btn" onclick="closeModal('wordlistModal')">✕</button>
+      <button class="close-btn" onclick="playSfx('modal_close');closeModal('wordlistModal')">✕</button>
     </div>
     <div class="wl-list" id="wlList"></div>
   </div>
@@ -1341,7 +1376,7 @@
   <div class="modal-sheet">
     <div class="modal-head">
       <div class="modal-title">⚙️ 설정 & 데이터 관리</div>
-      <button class="close-btn" onclick="closeModal('settingsModal')">✕</button>
+      <button class="close-btn" onclick="playSfx('settings_close');closeModal('settingsModal')">✕</button>
     </div>
 
     <div class="set-row">
@@ -1358,7 +1393,7 @@
           <div class="set-label">일본어 목소리 선택</div>
           <div class="set-sub" id="voiceHint">자연스러운 여성 음성 자동 우선 적용</div>
         </div>
-        <button class="tiny-btn on" onclick="testVoice()">🔊 미리듣기</button>
+        <button class="tiny-btn on" onclick="playSfx('set_test_voice');testVoice()">🔊 미리듣기</button>
       </div>
       <select class="voice-select" id="voiceSelect" onchange="onVoiceChange(this.value)">
         <option value="auto">✨ 자동 추천 (부드러운 여성 음성)</option>
@@ -1366,7 +1401,7 @@
       </select>
       <div class="voice-actions">
         <button class="tiny-btn" onclick="reloadVoicesManual()">🔄 목록 갱신</button>
-        <button class="tiny-btn" onclick="testSystemVoice()">📱 시스템 기본 테스트</button>
+        <button class="tiny-btn" onclick="playSfx('set_sys_test');testSystemVoice()">📱 시스템 기본 테스트</button>
         <button class="tiny-btn" id="btnVoiceDiag" onclick="toggleVoiceDiag()">🩺 음성 진단</button>
       </div>
       <div class="diag-box" id="voiceDiagBox">
@@ -1411,7 +1446,7 @@
       </div>
       <div style="display:flex;gap:6px;">
         <button class="tiny-btn" onclick="exportBackup()">내보내기</button>
-        <button class="tiny-btn" onclick="document.getElementById('backupFile').click()">불러오기</button>
+        <button class="tiny-btn" onclick="playSfx('set_import');document.getElementById('backupFile').click()">불러오기</button>
         <input type="file" id="backupFile" accept=".json" style="display:none" onchange="importBackup(event)">
       </div>
     </div>
@@ -1473,24 +1508,137 @@ let session = {
   quizScore: 0
 };
 
-// Audio Context for subtle feedback
+// Audio Context & Unique Multi-Button Sound Engine
 let audioCtx = null;
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+
+function playNote(freq, { dur = 0.06, delay = 0, type = "sine", vol = 0.055, glideTo = null } = {}) {
+  try {
+    const ctx = getAudioCtx();
+    const t0 = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(Math.max(60, freq), t0);
+    if (glideTo) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(60, glideTo), t0 + dur);
+    }
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.linearRampToValueAtTime(vol, t0 + Math.min(0.008, dur * 0.25));
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.015);
+  } catch (e) {}
+}
+
 function playTone(freq, dur = 0.06, type = "sine", vol = 0.05) {
   if (!state.sfx) return;
-  try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === "suspended") audioCtx.resume();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + dur);
-  } catch (e) {}
+  playNote(freq, { dur, type, vol });
+}
+
+// Every interactive button across the app has its own distinct sound signature
+const SFX_MAP = {
+  // Top Bar
+  brand_home:     () => { playNote(784, { dur: 0.06, type: "sine", vol: 0.05 }); playNote(523, { dur: 0.09, delay: 0.055, type: "sine", vol: 0.055 }); },
+  theme_light:    () => { playNote(520, { dur: 0.08, type: "sine", vol: 0.055, glideTo: 880 }); playNote(1046, { dur: 0.07, delay: 0.05, type: "triangle", vol: 0.04 }); },
+  theme_dark:     () => { playNote(780, { dur: 0.09, type: "sine", vol: 0.055, glideTo: 390 }); playNote(330, { dur: 0.08, delay: 0.05, type: "triangle", vol: 0.04 }); },
+  settings_open:  () => { playNote(340, { dur: 0.045, type: "triangle", vol: 0.06 }); playNote(510, { dur: 0.06, delay: 0.045, type: "triangle", vol: 0.055 }); },
+  settings_close: () => { playNote(490, { dur: 0.045, type: "triangle", vol: 0.05 }); playNote(310, { dur: 0.06, delay: 0.04, type: "sine", vol: 0.05 }); },
+
+  // Hub Quick Decks
+  deck_weak:      () => { playNote(330, { dur: 0.06, type: "sawtooth", vol: 0.032, glideTo: 440 }); playNote(554, { dur: 0.08, delay: 0.055, type: "triangle", vol: 0.055 }); },
+  deck_fav:       () => { playNote(880, { dur: 0.065, type: "sine", vol: 0.05 }); playNote(1318, { dur: 0.11, delay: 0.055, type: "sine", vol: 0.05 }); },
+  deck_empty:     () => { playNote(260, { dur: 0.08, type: "triangle", vol: 0.05, glideTo: 190 }); },
+
+  // 7 Distinct Category Sounds (N5 -> 복합동사)
+  cat_n5:         () => { playNote(523.25, { dur: 0.07, type: "sine", vol: 0.06 }); playNote(659.25, { dur: 0.09, delay: 0.05, type: "sine", vol: 0.055 }); },
+  cat_n4:         () => { playNote(587.33, { dur: 0.07, type: "triangle", vol: 0.065 }); playNote(739.99, { dur: 0.09, delay: 0.05, type: "triangle", vol: 0.06 }); },
+  cat_n3:         () => { playNote(659.25, { dur: 0.075, type: "sine", vol: 0.055 }); playNote(987.77, { dur: 0.095, delay: 0.045, type: "triangle", vol: 0.045 }); },
+  cat_n2:         () => { playNote(698.46, { dur: 0.065, type: "triangle", vol: 0.065 }); playNote(880.00, { dur: 0.09, delay: 0.05, type: "sine", vol: 0.06 }); },
+  cat_n1:         () => { playNote(440, { dur: 0.055, type: "sawtooth", vol: 0.03 }); playNote(659.25, { dur: 0.06, delay: 0.04, type: "triangle", vol: 0.055 }); playNote(880, { dur: 0.10, delay: 0.085, type: "sine", vol: 0.06 }); },
+  cat_ono:        () => { playNote(420, { dur: 0.065, type: "sine", vol: 0.06, glideTo: 920 }); playNote(760, { dur: 0.06, delay: 0.06, type: "sine", vol: 0.05, glideTo: 1120 }); },
+  cat_comp:       () => { playNote(493.88, { dur: 0.055, type: "square", vol: 0.025 }); playNote(739.99, { dur: 0.055, delay: 0.045, type: "triangle", vol: 0.055 }); playNote(987.77, { dur: 0.095, delay: 0.09, type: "sine", vol: 0.055 }); },
+
+  // Hub Search, Jump Bar & Stage Cards
+  search_clear:   () => { playNote(620, { dur: 0.07, type: "sine", vol: 0.045, glideTo: 270 }); },
+  search_pick:    () => { playNote(640, { dur: 0.05, type: "sine", vol: 0.05 }); playNote(960, { dur: 0.08, delay: 0.045, type: "sine", vol: 0.055 }); },
+  jump_chip:      (i = 0) => { const scale = [523, 587, 659, 740, 784, 880, 988, 1046, 1175, 1318, 1480]; const f = scale[i % scale.length]; playNote(f, { dur: 0.055, type: "triangle", vol: 0.05 }); },
+  stage_card:     () => { playNote(494, { dur: 0.055, type: "sine", vol: 0.05 }); playNote(659, { dur: 0.08, delay: 0.045, type: "sine", vol: 0.055 }); },
+  stage_go:       () => { playNote(523, { dur: 0.05, type: "triangle", vol: 0.06 }); playNote(784, { dur: 0.09, delay: 0.045, type: "sine", vol: 0.06 }); },
+  stage_list:     () => { playNote(740, { dur: 0.04, type: "triangle", vol: 0.05 }); playNote(554, { dur: 0.05, delay: 0.04, type: "triangle", vol: 0.045 }); },
+
+  // Study Navigation & Mode Tabs
+  nav_back:       () => { playNote(520, { dur: 0.05, type: "sine", vol: 0.05 }); playNote(380, { dur: 0.075, delay: 0.045, type: "sine", vol: 0.05 }); },
+  nav_next_stage: () => { playNote(587, { dur: 0.055, type: "triangle", vol: 0.055 }); playNote(880, { dur: 0.09, delay: 0.05, type: "sine", vol: 0.06 }); },
+  tab_card:       () => { playNote(560, { dur: 0.045, type: "sine", vol: 0.05, glideTo: 720 }); },
+  tab_quiz:       () => { playNote(480, { dur: 0.05, type: "triangle", vol: 0.055 }); playNote(720, { dur: 0.07, delay: 0.045, type: "square", vol: 0.025 }); },
+
+  // 4 Distinct Mask Chips
+  mask_kanji:     () => { playNote(460, { dur: 0.055, type: "triangle", vol: 0.06 }); },
+  mask_reading:   () => { playNote(600, { dur: 0.055, type: "sine", vol: 0.055 }); },
+  mask_meaning:   () => { playNote(720, { dur: 0.05, type: "triangle", vol: 0.05 }); playNote(840, { dur: 0.045, delay: 0.035, type: "sine", vol: 0.04 }); },
+  mask_fast:      () => { playNote(760, { dur: 0.065, type: "sine", vol: 0.05, glideTo: 1140 }); },
+
+  // Flashcard Controls
+  speak_btn:      () => { playNote(920, { dur: 0.028, type: "sine", vol: 0.025 }); },
+  quiz_speak:     () => { playNote(840, { dur: 0.028, type: "triangle", vol: 0.025 }); },
+  fav_on:         () => { playNote(784, { dur: 0.055, type: "sine", vol: 0.055 }); playNote(1175, { dur: 0.095, delay: 0.045, type: "sine", vol: 0.055 }); },
+  fav_off:        () => { playNote(520, { dur: 0.055, type: "sine", vol: 0.045, glideTo: 390 }); },
+  weak_on:        () => { playNote(340, { dur: 0.065, type: "sawtooth", vol: 0.032, glideTo: 260 }); },
+  weak_off:       () => { playNote(420, { dur: 0.06, type: "sine", vol: 0.05, glideTo: 560 }); },
+  reveal_open:    () => { playNote(440, { dur: 0.06, type: "sine", vol: 0.055, glideTo: 660 }); },
+  reveal_hide:    () => { playNote(580, { dur: 0.06, type: "sine", vol: 0.048, glideTo: 390 }); },
+  card_prev:      () => { playNote(410, { dur: 0.055, type: "triangle", vol: 0.055, glideTo: 320 }); },
+  card_next:      () => { playNote(540, { dur: 0.055, type: "sine", vol: 0.055, glideTo: 680 }); },
+  shuffle_on:     () => { playNote(420, { dur: 0.035, type: "triangle", vol: 0.05 }); playNote(580, { dur: 0.035, delay: 0.035, type: "triangle", vol: 0.05 }); playNote(760, { dur: 0.05, delay: 0.07, type: "sine", vol: 0.055 }); },
+  shuffle_off:    () => { playNote(720, { dur: 0.035, type: "triangle", vol: 0.045 }); playNote(540, { dur: 0.05, delay: 0.04, type: "sine", vol: 0.05 }); },
+  auto_tts_on:    () => { playNote(587, { dur: 0.05, type: "sine", vol: 0.05 }); playNote(880, { dur: 0.075, delay: 0.045, type: "sine", vol: 0.055 }); },
+  auto_tts_off:   () => { playNote(587, { dur: 0.05, type: "sine", vol: 0.045 }); playNote(392, { dur: 0.075, delay: 0.045, type: "sine", vol: 0.045 }); },
+  wordlist_open:  () => { playNote(430, { dur: 0.045, type: "triangle", vol: 0.055 }); playNote(580, { dur: 0.065, delay: 0.045, type: "sine", vol: 0.05 }); },
+
+  // Quiz Answers & Stage Completion
+  quiz_correct:   () => { playNote(659, { dur: 0.06, type: "sine", vol: 0.06 }); playNote(880, { dur: 0.06, delay: 0.05, type: "sine", vol: 0.06 }); playNote(1046, { dur: 0.11, delay: 0.10, type: "sine", vol: 0.06 }); },
+  quiz_wrong:     () => { playNote(245, { dur: 0.09, type: "sawtooth", vol: 0.042 }); playNote(185, { dur: 0.14, delay: 0.08, type: "sawtooth", vol: 0.04 }); },
+  stage_complete: () => { playNote(523, { dur: 0.08, type: "sine", vol: 0.06 }); playNote(659, { dur: 0.08, delay: 0.08, type: "sine", vol: 0.06 }); playNote(784, { dur: 0.09, delay: 0.16, type: "sine", vol: 0.06 }); playNote(1046, { dur: 0.18, delay: 0.25, type: "triangle", vol: 0.065 }); },
+  cmp_next:       () => { playNote(587, { dur: 0.06, type: "sine", vol: 0.06 }); playNote(880, { dur: 0.09, delay: 0.055, type: "triangle", vol: 0.06 }); },
+  cmp_weak:       () => { playNote(392, { dur: 0.06, type: "triangle", vol: 0.055 }); playNote(587, { dur: 0.08, delay: 0.055, type: "triangle", vol: 0.055 }); },
+  cmp_restart:    () => { playNote(700, { dur: 0.05, type: "sine", vol: 0.05, glideTo: 420 }); playNote(600, { dur: 0.07, delay: 0.055, type: "sine", vol: 0.055 }); },
+  cmp_home:       () => { playNote(587, { dur: 0.06, type: "sine", vol: 0.05 }); playNote(440, { dur: 0.09, delay: 0.055, type: "sine", vol: 0.05 }); },
+
+  // Wordlist Modal
+  modal_close:    () => { playNote(460, { dur: 0.055, type: "sine", vol: 0.045, glideTo: 300 }); },
+  wl_jump:        () => { playNote(520, { dur: 0.045, type: "sine", vol: 0.05 }); playNote(780, { dur: 0.075, delay: 0.04, type: "sine", vol: 0.055 }); },
+  wl_speak:       () => { playNote(960, { dur: 0.025, type: "sine", vol: 0.022 }); },
+
+  // Settings Modal Controls
+  set_voice_pick: () => { playNote(600, { dur: 0.045, type: "sine", vol: 0.04 }); },
+  set_test_voice: () => { playNote(820, { dur: 0.03, type: "sine", vol: 0.028 }); },
+  set_reload:     () => { playNote(420, { dur: 0.045, type: "triangle", vol: 0.05 }); playNote(620, { dur: 0.045, delay: 0.045, type: "triangle", vol: 0.05 }); playNote(820, { dur: 0.065, delay: 0.09, type: "sine", vol: 0.055 }); },
+  set_sys_test:   () => { playNote(700, { dur: 0.035, type: "sine", vol: 0.03 }); playNote(940, { dur: 0.045, delay: 0.035, type: "sine", vol: 0.03 }); },
+  set_diag_open:  () => { playNote(640, { dur: 0.045, type: "square", vol: 0.022 }); playNote(480, { dur: 0.045, delay: 0.045, type: "triangle", vol: 0.045 }); playNote(760, { dur: 0.07, delay: 0.09, type: "sine", vol: 0.05 }); },
+  set_diag_close: () => { playNote(620, { dur: 0.05, type: "sine", vol: 0.045, glideTo: 400 }); },
+  set_sys_apply:  () => { playNote(523, { dur: 0.05, type: "sine", vol: 0.05 }); playNote(784, { dur: 0.08, delay: 0.045, type: "sine", vol: 0.055 }); },
+  set_copy:       () => { playNote(880, { dur: 0.04, type: "triangle", vol: 0.05 }); playNote(1175, { dur: 0.06, delay: 0.04, type: "sine", vol: 0.05 }); },
+  set_rate:       (r = 0.95) => { const f = Math.round(460 + (r - 0.8) * 900); playNote(f, { dur: 0.055, type: "triangle", vol: 0.05 }); },
+  set_pitch:      (p = 1.0) => { const f = Math.round(580 * p); playNote(f, { dur: 0.065, type: "sine", vol: 0.05 }); },
+  sfx_on:         () => { playNote(660, { dur: 0.05, type: "sine", vol: 0.055 }); playNote(990, { dur: 0.085, delay: 0.045, type: "sine", vol: 0.06 }); },
+  sfx_off:        () => { playNote(520, { dur: 0.06, type: "sine", vol: 0.045, glideTo: 260 }); },
+  set_export:     () => { playNote(440, { dur: 0.05, type: "sine", vol: 0.05 }); playNote(554, { dur: 0.05, delay: 0.045, type: "sine", vol: 0.05 }); playNote(659, { dur: 0.085, delay: 0.09, type: "sine", vol: 0.055 }); },
+  set_import:     () => { playNote(659, { dur: 0.05, type: "triangle", vol: 0.05 }); playNote(523, { dur: 0.075, delay: 0.045, type: "sine", vol: 0.05 }); },
+  set_csv:        () => { playNote(494, { dur: 0.05, type: "triangle", vol: 0.05 }); playNote(622, { dur: 0.05, delay: 0.045, type: "triangle", vol: 0.05 }); playNote(740, { dur: 0.085, delay: 0.09, type: "sine", vol: 0.055 }); },
+  set_reset:      () => { playNote(310, { dur: 0.08, type: "sawtooth", vol: 0.038 }); playNote(210, { dur: 0.12, delay: 0.075, type: "sawtooth", vol: 0.038 }); }
+};
+
+function playSfx(name, arg) {
+  if (!state.sfx && name !== "sfx_off") return;
+  const fn = SFX_MAP[name];
+  if (fn) fn(arg);
 }
 
 function loadState() {
@@ -1523,6 +1671,7 @@ function applyTheme() {
 }
 function toggleTheme() {
   state.theme = state.theme === "dark" ? "light" : "dark";
+  playSfx(state.theme === "light" ? "theme_light" : "theme_dark");
   applyTheme();
   saveState();
 }
@@ -1680,6 +1829,7 @@ function testSystemVoice() {
 }
 
 function onVoiceChange(val) {
+  playSfx("set_voice_pick");
   state.ttsVoice = val;
   saveState();
   updateVoiceHint();
@@ -1691,12 +1841,14 @@ function onVoiceChange(val) {
 }
 
 function reloadVoicesManual() {
+  playSfx("set_reload");
   refreshVoiceList();
   setTimeout(refreshVoiceList, 300);
   showToast(`🔄 일본어 음성 ${cachedJaVoices.length}개 다시 불러옴`);
 }
 
 function applySystemVoiceMode() {
+  playSfx("set_sys_apply");
   state.ttsVoice = "system";
   saveState();
   const sel = document.getElementById("voiceSelect");
@@ -1711,6 +1863,7 @@ function toggleVoiceDiag() {
   const btn = document.getElementById("btnVoiceDiag");
   if (!box) return;
   const opening = !box.classList.contains("open");
+  playSfx(opening ? "set_diag_open" : "set_diag_close");
   box.classList.toggle("open", opening);
   if (btn) btn.classList.toggle("on", opening);
   if (opening) {
@@ -1797,6 +1950,7 @@ function renderVoiceDiag() {
 }
 
 function copyVoiceDiag() {
+  playSfx("set_copy");
   const report = buildVoiceDiagReport();
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(report)
@@ -1827,7 +1981,7 @@ function fallbackCopy(text) {
 const CATEGORIES = [
   { id: "n5",   name: "N5",           short: "N5",     icon: "🌱", startStage: 260, stageCount: 16,  desc: "기초 필수" },
   { id: "n4",   name: "N4",           short: "N4",     icon: "📘", startStage: 276, stageCount: 14,  desc: "초급 핵심" },
-  { id: "n3",   name: "N3",           short: "N3",     icon: "📗", startStage: 290, stageCount: 45,  desc: "중급 필수" },
+  { id: "n3",   name: "N3",           short: "N3",     icon: "📒", startStage: 290, stageCount: 45,  desc: "중급 필수" },
   { id: "n2",   name: "N2",           short: "N2",     icon: "📙", startStage: 335, stageCount: 45,  desc: "중상급 핵심" },
   { id: "n1",   name: "N1",           short: "N1",     icon: "🔥", startStage: 0,   stageCount: 200, desc: "고급 어휘" },
   { id: "ono",  name: "의성어·의태어", short: "의성어",  icon: "💬", startStage: 200, stageCount: 20,  desc: "오노마토페" },
@@ -1910,7 +2064,7 @@ function renderCategoryGrid() {
     const pct = totalWords > 0 ? Math.round((mCnt / totalWords) * 100) : 0;
     const isActive = curCat.id === c.id;
     return `
-      <button class="cat-btn ${isActive ? "active" : ""}" onclick="selectCategory('${c.id}')">
+      <button class="cat-btn cat-${c.id} ${isActive ? "active" : ""}" onclick="selectCategory('${c.id}')">
         <div class="cat-top">
           <span class="cat-name">${c.icon} ${c.name}</span>
           <span class="cat-pct">${pct}%</span>
@@ -1923,11 +2077,11 @@ function renderCategoryGrid() {
 }
 
 function selectCategory(catId) {
+  playSfx("cat_" + catId);
   if (state.activeCat === catId) return;
   state.activeCat = catId;
   activeGroup = 0;
   saveState();
-  playTone(540, 0.045);
   renderCategoryGrid();
   renderJumpBar();
   renderStages();
@@ -1944,6 +2098,7 @@ function renderJumpBar() {
 }
 
 function selectGroup(i) {
+  playSfx("jump_chip", i);
   activeGroup = i;
   renderJumpBar();
   renderStages();
@@ -1980,14 +2135,14 @@ function renderStages() {
 
     html += `
       <div class="stage-card ${loops > 0 ? "completed" : ""}">
-        <div class="ring-wrap" onclick="startStage(${s})" style="cursor:pointer">
+        <div class="ring-wrap" onclick="playSfx('stage_card');startStage(${s})" style="cursor:pointer">
           <svg viewBox="0 0 48 48">
             <circle class="ring-bg" cx="24" cy="24" r="${r}"/>
             <circle class="ring-fg" cx="24" cy="24" r="${r}" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"/>
           </svg>
           <span class="ring-label">${pct}%</span>
         </div>
-        <div class="stage-info" onclick="startStage(${s})" style="cursor:pointer">
+        <div class="stage-info" onclick="playSfx('stage_card');startStage(${s})" style="cursor:pointer">
           <div class="stage-head">
             <span class="stage-badge">${cat.short} · STAGE ${stNum}</span>
             <span class="stage-range">No.${localStartNo}–${localEndNo}</span>
@@ -2000,8 +2155,8 @@ function renderStages() {
           </div>
         </div>
         <div class="stage-actions">
-          <button class="mini-list-btn" onclick="openStageWordlist(${s})">목록</button>
-          <button class="go-arrow-btn" onclick="startStage(${s})" aria-label="${cat.short} STAGE ${stNum} 시작">→</button>
+          <button class="mini-list-btn" onclick="playSfx('stage_list');openStageWordlist(${s})">목록</button>
+          <button class="go-arrow-btn" onclick="playSfx('stage_go');startStage(${s})" aria-label="${cat.short} STAGE ${stNum} 시작">→</button>
         </div>
       </div>
     `;
@@ -2047,7 +2202,7 @@ function onSearchInput() {
     const s = Math.floor(i / STAGE_SIZE);
     const { cat, localStage } = getCategoryByStage(s);
     return `
-      <div class="search-item" onclick="startStageAtWord(${s}, ${i})" style="cursor:pointer">
+      <div class="search-item" onclick="playSfx('search_pick');startStageAtWord(${s}, ${i})" style="cursor:pointer">
         <div style="min-width:0">
           <div><span class="si-word">${w}</span><span class="si-read">${r}</span></div>
           <div class="si-mean">${m}</div>
@@ -2058,7 +2213,8 @@ function onSearchInput() {
   }).join("");
 }
 
-function clearSearch() {
+function clearSearch(silent = false) {
+  if (!silent) playSfx("search_clear");
   document.getElementById("searchInput").value = "";
   onSearchInput();
 }
@@ -2085,7 +2241,7 @@ function startStage(stageIdx, startAtWordIdx = -1) {
 }
 
 function startStageAtWord(stageIdx, wordIdx) {
-  clearSearch();
+  clearSearch(true);
   startStage(stageIdx, wordIdx);
 }
 
@@ -2093,9 +2249,11 @@ function startSpecialDeck(type) {
   const map = type === "weak" ? state.weak : state.fav;
   const indices = Object.keys(map).map(Number).filter(i => i >= 0 && i < RAW_WORDS.length).sort((a,b) => a - b);
   if (indices.length === 0) {
+    playSfx("deck_empty");
     showToast(type === "weak" ? "아직 표시된 취약 단어가 없습니다." : "아직 즐겨찾기한 단어가 없습니다.");
     return;
   }
+  playSfx(type === "weak" ? "deck_weak" : "deck_fav");
   session = {
     type,
     stageIdx: -1,
@@ -2119,7 +2277,7 @@ function enterStudyView() {
   window.scrollTo(0, 0);
 }
 
-function goHome() {
+function goHome(silent = false) {
   document.getElementById("studyView").classList.remove("active");
   document.getElementById("hubView").classList.remove("hidden");
   closeModal("completeModal");
@@ -2172,7 +2330,7 @@ function jumpToNextStage() {
   if (hasNextInCategory(session.stageIdx)) {
     const nextIdx = session.stageIdx + 1;
     const { cat, localStage } = getCategoryByStage(nextIdx);
-    playTone(620, 0.07);
+    playSfx("nav_next_stage");
     startStage(nextIdx);
     showToast(`${cat.short} STAGE ${String(localStage).padStart(2, "0")} 시작!`);
   }
@@ -2185,11 +2343,12 @@ function setStudyMode(mode, silent = false) {
   document.getElementById("maskBar").style.display = mode === "card" ? "flex" : "none";
   document.getElementById("flashcardSection").style.display = mode === "card" ? "flex" : "none";
   document.getElementById("quizSection").classList.toggle("active", mode === "quiz");
-  if (!silent) playTone(520, 0.04);
+  if (!silent) playSfx(mode === "card" ? "tab_card" : "tab_quiz");
   renderCurrentItem();
 }
 
 function setMask(m) {
+  playSfx("mask_" + m);
   state.mask = m;
   saveState();
   session.revealed = false;
@@ -2260,7 +2419,7 @@ function renderFlashcard(idx, w, r, m) {
 function toggleReveal() {
   if (state.mask === "fast") return;
   session.revealed = !session.revealed;
-  playTone(session.revealed ? 580 : 440, 0.04);
+  playSfx(session.revealed ? "reveal_open" : "reveal_hide");
   renderCurrentItem();
 }
 
@@ -2269,7 +2428,7 @@ function prevCard() {
   session.pos--;
   session.revealed = false;
   session.quizAnswered = false;
-  playTone(400, 0.04);
+  playSfx("card_prev");
   renderCurrentItem();
 }
 
@@ -2285,7 +2444,7 @@ function nextCard() {
     session.pos++;
     session.revealed = false;
     session.quizAnswered = false;
-    playTone(560, 0.045);
+    playSfx("card_next");
     renderCurrentItem();
   } else {
     finishSession();
@@ -2294,30 +2453,33 @@ function nextCard() {
 
 function toggleFavCurrent() {
   const idx = session.indices[session.pos];
-  if (state.fav[idx]) delete state.fav[idx];
-  else state.fav[idx] = 1;
+  const turningOn = !state.fav[idx];
+  if (turningOn) state.fav[idx] = 1;
+  else delete state.fav[idx];
   saveState();
-  playTone(680, 0.05);
+  playSfx(turningOn ? "fav_on" : "fav_off");
   renderCurrentItem();
 }
 
 function toggleWeakCurrent() {
   const idx = session.indices[session.pos];
-  if (state.weak[idx]) {
-    delete state.weak[idx];
-    showToast("취약 표시 해제");
-  } else {
+  const turningOn = !state.weak[idx];
+  if (turningOn) {
     state.weak[idx] = 1;
     delete state.mastered[idx];
     showToast("🔥 취약 단어에 추가됨");
+  } else {
+    delete state.weak[idx];
+    showToast("취약 표시 해제");
   }
   saveState();
-  playTone(340, 0.06, "triangle");
+  playSfx(turningOn ? "weak_on" : "weak_off");
   renderCurrentItem();
 }
 
 function toggleShuffle() {
   session.shuffled = !session.shuffled;
+  playSfx(session.shuffled ? "shuffle_on" : "shuffle_off");
   document.getElementById("btnShuffle").classList.toggle("on", session.shuffled);
   if (session.shuffled) {
     for (let i = session.indices.length - 1; i > 0; i--) {
@@ -2389,21 +2551,19 @@ function answerQuiz(btn, isCorrect, wordIdx) {
     session.quizScore++;
     state.mastered[wordIdx] = 1;
     delete state.weak[wordIdx];
-    playTone(740, 0.08, "sine", 0.06);
+    playSfx("quiz_correct");
   } else {
     btn.classList.add("wrong");
     state.weak[wordIdx] = 1;
     delete state.mastered[wordIdx];
-    playTone(230, 0.14, "sawtooth", 0.05);
+    playSfx("quiz_wrong");
   }
   saveState();
 }
 
 // Complete Stage
 function finishSession() {
-  playTone(523, 0.08);
-  setTimeout(() => playTone(659, 0.08), 80);
-  setTimeout(() => playTone(784, 0.14), 160);
+  playSfx("stage_complete");
 
   let loops = 0;
   if (session.type === "stage") {
@@ -2452,6 +2612,7 @@ function finishSession() {
 }
 
 function completeGoNextStage() {
+  playSfx("cmp_next");
   closeModal("completeModal");
   if (hasNextInCategory(session.stageIdx)) {
     startStage(session.stageIdx + 1);
@@ -2459,6 +2620,7 @@ function completeGoNextStage() {
 }
 
 function completeReviewWeak() {
+  playSfx("cmp_weak");
   const weakList = session.indices.filter(i => state.weak[i]);
   closeModal("completeModal");
   if (weakList.length === 0) return;
@@ -2477,6 +2639,7 @@ function completeReviewWeak() {
 }
 
 function completeRestart() {
+  playSfx("cmp_restart");
   closeModal("completeModal");
   session.pos = 0;
   session.revealed = false;
@@ -2487,8 +2650,9 @@ function completeRestart() {
 }
 
 function closeCompleteAndHome() {
+  playSfx("cmp_home");
   closeModal("completeModal");
-  goHome();
+  goHome(true);
 }
 
 // Wordlist Modal
@@ -2504,6 +2668,7 @@ function openStageWordlist(stageIdx) {
 }
 
 function openCurrentWordlist() {
+  playSfx("wordlist_open");
   const title = document.getElementById("studyTitle").textContent + " 목록";
   renderWordlistModal(title, session.indices, session.stageIdx);
 }
@@ -2524,7 +2689,7 @@ function renderWordlistModal(title, indices, stageIdx) {
         <div class="wl-right">
           ${isWeak ? `<span style="font-size:13px">🔥</span>` : ""}
           ${isFav ? `<span style="font-size:13px;color:var(--warn)">★</span>` : ""}
-          <button class="tag-btn" style="padding:5px 8px;font-size:12px" onclick="speakWord('${r.replace(/'/g,"")}')">🔊</button>
+          <button class="tag-btn" style="padding:5px 8px;font-size:12px" onclick="playSfx('wl_speak');speakWord('${r.replace(/'/g,"")}')">🔊</button>
         </div>
       </div>
     `;
@@ -2533,6 +2698,7 @@ function renderWordlistModal(title, indices, stageIdx) {
 }
 
 function jumpFromWordlist(stageIdx, wordIdx, pos) {
+  playSfx("wl_jump");
   closeModal("wordlistModal");
   if (document.getElementById("studyView").classList.contains("active")) {
     session.pos = pos;
@@ -2545,6 +2711,7 @@ function jumpFromWordlist(stageIdx, wordIdx, pos) {
 
 // Settings & Backup
 function openSettings() {
+  playSfx("settings_open");
   refreshVoiceList();
   syncSettingsUI();
   document.getElementById("settingsModal").classList.add("open");
@@ -2572,6 +2739,7 @@ function syncSettingsUI() {
 }
 function toggleAutoTTS() {
   state.autoTTS = !state.autoTTS;
+  playSfx(state.autoTTS ? "auto_tts_on" : "auto_tts_off");
   saveState();
   syncSettingsUI();
   showToast(state.autoTTS ? "🔊 자동 발음 켜짐" : "자동 발음 꺼짐");
@@ -2580,6 +2748,7 @@ function cycleRate() {
   const rates = [0.85, 0.95, 1.05, 1.15];
   const idx = rates.indexOf(state.ttsRate);
   state.ttsRate = rates[(idx + 1) % rates.length];
+  playSfx("set_rate", state.ttsRate);
   saveState();
   syncSettingsUI();
   testVoice();
@@ -2588,12 +2757,16 @@ function cyclePitch() {
   const pitches = [1.0, 1.08, 0.94];
   const idx = pitches.indexOf(state.ttsPitch);
   state.ttsPitch = pitches[(idx + 1) % pitches.length];
+  playSfx("set_pitch", state.ttsPitch);
   saveState();
   syncSettingsUI();
   testVoice();
 }
 function toggleSfx() {
-  state.sfx = !state.sfx;
+  const next = !state.sfx;
+  if (!next) playSfx("sfx_off");
+  state.sfx = next;
+  if (next) playSfx("sfx_on");
   saveState();
   syncSettingsUI();
 }
@@ -2608,6 +2781,7 @@ function downloadBlob(content, filename, mime) {
 }
 
 function exportBackup() {
+  playSfx("set_export");
   downloadBlob(JSON.stringify(state, null, 2), "kotoba_flow_n1_backup.json", "application/json");
   showToast("백업 파일이 저장되었습니다.");
 }
@@ -2634,6 +2808,7 @@ function importBackup(e) {
 }
 
 function exportWordsCSV() {
+  playSfx("set_csv");
   const header = "카테고리,단어,읽기,뜻";
   const rows = RAW_WORDS.map((r, i) => {
     const catName = getCategoryByStage(Math.floor(i / STAGE_SIZE)).cat.name;
@@ -2645,6 +2820,7 @@ function exportWordsCSV() {
 }
 
 function resetProgress() {
+  playSfx("set_reset");
   if (!confirm("모든 회독 기록, 암기 표시, 취약/즐겨찾기를 초기화할까요?")) return;
   state.loops = {};
   state.mastered = {};
