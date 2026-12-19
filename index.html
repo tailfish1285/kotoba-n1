@@ -254,7 +254,11 @@
   .fav .pill-count { background: var(--warn-soft); color: var(--warn); }
 
 
-  /* Option 1: Focus Card Carousel + 1-Row Jump Bar + Compact Toolbar */
+  /* Option 1 Enhanced: Sleek Focus Card + Tactile Revolver Cylinder Dial */
+  .hub {
+    padding: 12px 16px 20px;
+    gap: 11px;
+  }
   .hub-summary-strip {
     display: flex;
     align-items: center;
@@ -262,8 +266,8 @@
     gap: 8px;
     background: var(--bg-card);
     border: 1px solid var(--border);
-    border-radius: 15px;
-    padding: 9px 12px;
+    border-radius: 14px;
+    padding: 8px 12px;
     cursor: pointer;
     transition: transform .12s, border-color .15s;
   }
@@ -301,38 +305,38 @@
     --focus-glow: rgba(16, 185, 129, 0.28);
     --focus-on: #ffffff;
     position: relative;
-    border-radius: 26px;
-    padding: 1px;
-    background: color-mix(in srgb, var(--focus-color) 42%, var(--border));
-    box-shadow: 0 16px 38px -12px var(--focus-glow);
-    transition: background .25s ease, box-shadow .25s ease;
+    border-radius: 24px;
+    padding: 1.5px;
+    background: color-mix(in srgb, var(--focus-color) 52%, var(--border));
+    box-shadow: 0 14px 34px -12px var(--focus-glow);
+    transition: background .22s ease, box-shadow .22s ease;
     overflow: hidden;
   }
   .focus-card {
     position: relative;
     background:
-      radial-gradient(circle at 88% 14%, color-mix(in srgb, var(--focus-color) 28%, transparent), transparent 58%),
+      radial-gradient(circle at 86% 16%, color-mix(in srgb, var(--focus-color) 30%, transparent), transparent 58%),
       var(--bg-card);
-    border-radius: 25px;
-    padding: 18px 18px 16px;
+    border-radius: 22.5px;
+    padding: 14px 16px 14px;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 11px;
     user-select: none;
     touch-action: pan-y;
-    transition: transform .18s ease, opacity .18s ease;
+    transition: transform .15s ease, opacity .15s ease;
   }
-  .focus-card.anim-left { transform: translateX(-14px); opacity: 0.72; }
-  .focus-card.anim-right { transform: translateX(14px); opacity: 0.72; }
+  .focus-card.anim-left { transform: translateX(-10px); opacity: 0.82; }
+  .focus-card.anim-right { transform: translateX(10px); opacity: 0.82; }
   .focus-watermark {
     position: absolute;
-    right: -6px;
-    bottom: 24px;
-    font-size: 112px;
+    right: 12px;
+    bottom: 52px;
+    font-size: 90px;
     font-weight: 900;
     line-height: 1;
     color: var(--focus-color);
-    opacity: 0.08;
+    opacity: 0.11;
     pointer-events: none;
     user-select: none;
   }
@@ -348,11 +352,11 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 5px 11px;
+    padding: 4px 11px;
     border-radius: 999px;
     font-size: 12px;
     font-weight: 900;
-    background: color-mix(in srgb, var(--focus-color) 18%, var(--bg-elev));
+    background: color-mix(in srgb, var(--focus-color) 20%, var(--bg-elev));
     color: var(--focus-color);
   }
   [data-theme="light"] .focus-deck-wrap.is-n3 .fc-level-pill { color: #A16207; }
@@ -361,9 +365,9 @@
     gap: 6px;
   }
   .fc-arrow-btn {
-    width: 34px;
-    height: 34px;
-    border-radius: 11px;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
     background: var(--bg-elev);
     border: 1px solid var(--border-strong);
     font-size: 15px;
@@ -384,53 +388,53 @@
     cursor: pointer;
   }
   .fc-big-title {
-    font-size: clamp(32px, 9.5vw, 42px);
+    font-size: clamp(28px, 8.5vw, 38px);
     font-weight: 900;
     letter-spacing: -0.03em;
     line-height: 1.05;
     color: var(--text);
   }
   .fc-desc {
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 700;
     color: var(--text-sub);
-    margin-top: 5px;
+    margin-top: 4px;
   }
   .fc-sub-stats {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin-top: 8px;
+    margin-top: 7px;
   }
   .fc-mini-badge {
-    font-size: 11px;
+    font-size: 11.5px;
     font-weight: 800;
-    padding: 3px 8px;
+    padding: 3px 9px;
     border-radius: 8px;
-    background: var(--bg-elev);
-    border: 1px solid var(--border);
-    color: var(--text-sub);
+    background: color-mix(in srgb, var(--bg-elev) 85%, var(--focus-color) 15%);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
   }
-  .fc-mini-badge.acc { color: var(--ok); border-color: rgba(16, 185, 129, 0.3); }
+  .fc-mini-badge.acc { color: var(--ok); border-color: rgba(16, 185, 129, 0.42); }
 
   .fc-ring {
     position: relative;
-    width: 74px;
-    height: 74px;
-    flex: 0 0 74px;
+    width: 68px;
+    height: 68px;
+    flex: 0 0 68px;
     display: grid;
     place-items: center;
   }
   .fc-ring svg {
-    width: 74px;
-    height: 74px;
+    width: 68px;
+    height: 68px;
     transform: rotate(-90deg);
   }
   .fc-ring .ring-bg { stroke-width: 5.5; }
   .fc-ring .ring-fg { stroke: var(--focus-color); stroke-width: 5.5; }
   .fc-ring-pct {
     position: absolute;
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 900;
     color: var(--text);
   }
@@ -443,8 +447,8 @@
     z-index: 1;
   }
   .fc-open-btn {
-    padding: 13px 14px;
-    border-radius: 15px;
+    padding: 12px 14px;
+    border-radius: 14px;
     background: var(--focus-grad);
     color: var(--focus-on);
     font-size: 14.5px;
@@ -454,10 +458,10 @@
   }
   .fc-open-btn:active { transform: scale(0.97); }
   .fc-mock-btn {
-    padding: 13px 12px;
-    border-radius: 15px;
+    padding: 12px 12px;
+    border-radius: 14px;
     background: var(--bg-elev);
-    border: 1.5px solid color-mix(in srgb, var(--focus-color) 48%, var(--border));
+    border: 1.5px solid color-mix(in srgb, var(--focus-color) 55%, var(--border));
     color: var(--focus-color);
     font-size: 13.5px;
     font-weight: 900;
@@ -466,30 +470,232 @@
   [data-theme="light"] .focus-deck-wrap.is-n3 .fc-mock-btn { color: #A16207; }
   .fc-mock-btn:active { transform: scale(0.97); }
 
-  /* 1-Row Mini Jump Chips */
-  .focus-jump-strip {
+  /* Revolver Cylinder Dial (권총 탄알창 다이얼) */
+  .revolver-stage {
+    --rev-color: #10B981;
+    --rev-glow: rgba(16, 185, 129, 0.38);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 0 2px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .revolver-shell {
+    position: relative;
+    width: 266px;
+    height: 266px;
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 5px;
+    place-items: center;
+    touch-action: none;
+    cursor: grab;
   }
-  .fjump-chip {
-    padding: 8px 2px;
-    border-radius: 11px;
-    background: var(--bg-card);
-    border: 1.5px solid var(--border);
-    font-size: 11px;
+  .revolver-shell.dragging { cursor: grabbing; }
+
+  /* 12-o'clock Metallic Aiming Sight & Detent Lock Notch */
+  .revolver-sight {
+    position: absolute;
+    top: -7px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 12;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: none;
+  }
+  .revolver-sight-tri {
+    width: 0;
+    height: 0;
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+    border-top: 13px solid var(--rev-color);
+    filter: drop-shadow(0 2px 7px var(--rev-glow));
+    transition: border-top-color .18s ease, filter .18s ease;
+  }
+
+  /* Outer Gunmetal Casing Ring */
+  .revolver-casing {
+    position: relative;
+    width: 256px;
+    height: 256px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 32% 24%, rgba(255,255,255,0.14), transparent 44%),
+      radial-gradient(circle at 50% 50%, #1F293D 0%, #141B2B 64%, #0B101B 100%);
+    border: 2.5px solid color-mix(in srgb, var(--rev-color) 42%, rgba(148, 163, 184, 0.35));
+    box-shadow:
+      0 14px 36px rgba(0, 0, 0, 0.55),
+      0 0 28px -6px var(--rev-glow),
+      inset 0 2px 4px rgba(255, 255, 255, 0.14),
+      inset 0 -8px 16px rgba(0, 0, 0, 0.55);
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+  [data-theme="light"] .revolver-casing {
+    background:
+      radial-gradient(circle at 32% 24%, rgba(255,255,255,0.85), transparent 46%),
+      radial-gradient(circle at 50% 50%, #E2E8F0 0%, #CBD5E1 64%, #94A3B8 100%);
+    box-shadow:
+      0 12px 28px rgba(15, 23, 42, 0.18),
+      0 0 24px -6px var(--rev-glow),
+      inset 0 2px 4px rgba(255, 255, 255, 0.9),
+      inset 0 -6px 12px rgba(15, 23, 42, 0.20);
+  }
+
+  /* Rotating Cylinder Rotor */
+  .revolver-rotor {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    will-change: transform;
+  }
+  .revolver-flutes-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  /* Individual Colored Chamber Buttons (Large, Crisp, Always Color-Coded) */
+  .rev-chamber {
+    position: absolute;
+    width: 62px;
+    height: 62px;
+    margin-left: -31px;
+    margin-top: -31px;
+    border-radius: 50%;
+    background: var(--ch-grad);
+    border: 2.5px solid rgba(255, 255, 255, 0.36);
+    box-shadow:
+      0 5px 14px rgba(0, 0, 0, 0.42),
+      0 0 0 3.5px rgba(7, 10, 18, 0.72),
+      inset 0 2px 4px rgba(255, 255, 255, 0.36),
+      inset 0 -3px 6px rgba(0, 0, 0, 0.28);
+    display: grid;
+    place-items: center;
+    color: var(--ch-on, #fff);
+    opacity: 0.92;
+    transition: transform .16s cubic-bezier(0.22, 1.3, 0.36, 1), box-shadow .18s ease, border-color .18s ease, opacity .18s ease;
+    cursor: pointer;
+    z-index: 3;
+  }
+  [data-theme="light"] .rev-chamber {
+    box-shadow:
+      0 4px 12px rgba(15, 23, 42, 0.22),
+      0 0 0 3px rgba(100, 116, 139, 0.38),
+      inset 0 2px 4px rgba(255, 255, 255, 0.45),
+      inset 0 -2px 5px rgba(0, 0, 0, 0.18);
+  }
+  .rev-chamber.active {
+    opacity: 1;
+    z-index: 6;
+    border: 3px solid #ffffff;
+    transform: scale(1.14);
+    box-shadow:
+      0 0 0 4px rgba(7, 10, 18, 0.78),
+      0 0 22px 4px var(--ch-glow),
+      0 8px 20px rgba(0, 0, 0, 0.45),
+      inset 0 2px 6px rgba(255, 255, 255, 0.55);
+  }
+  [data-theme="light"] .rev-chamber.active {
+    box-shadow:
+      0 0 0 3.5px rgba(15, 23, 42, 0.28),
+      0 0 20px 4px var(--ch-glow),
+      0 6px 16px rgba(15, 23, 42, 0.22),
+      inset 0 2px 5px rgba(255, 255, 255, 0.65);
+  }
+  .rev-chamber.lock-pulse {
+    animation: revLockPop .22s ease;
+  }
+  @keyframes revLockPop {
+    0% { transform: scale(1.14); }
+    45% { transform: scale(1.22); }
+    100% { transform: scale(1.14); }
+  }
+  .rev-chamber-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.05;
+    pointer-events: none;
+    will-change: transform;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  }
+  .rev-chamber[data-id="n3"] .rev-chamber-label {
+    text-shadow: 0 1px 1px rgba(255, 255, 255, 0.35);
+  }
+  .rev-ch-code {
+    font-size: 16.5px;
     font-weight: 900;
-    color: var(--text-sub);
-    text-align: center;
-    white-space: nowrap;
-    transition: all .14s;
+    letter-spacing: -0.02em;
   }
-  .fjump-chip:active { transform: scale(0.93); }
-  .fjump-chip.active {
-    background: var(--jc-color, var(--accent));
-    border-color: var(--jc-color, var(--accent));
-    color: var(--jc-on, #fff);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+  .rev-ch-code.kor {
+    font-size: 14.5px;
+  }
+  .rev-ch-sub {
+    font-size: 9px;
+    font-weight: 800;
+    opacity: 0.9;
+    margin-top: 1px;
+  }
+
+  /* Center Machined Steel Axle / Spin Button */
+  .revolver-hub {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    z-index: 8;
+    background:
+      radial-gradient(circle at 35% 30%, #475569 0%, #1E293B 55%, #0F172A 100%);
+    border: 2.5px solid color-mix(in srgb, var(--rev-color) 65%, #94A3B8);
+    box-shadow:
+      0 6px 16px rgba(0, 0, 0, 0.62),
+      inset 0 2px 3px rgba(255, 255, 255, 0.25),
+      inset 0 -3px 6px rgba(0, 0, 0, 0.65);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    color: #F8FAFC;
+    transition: transform .12s ease, border-color .2s ease;
+  }
+  [data-theme="light"] .revolver-hub {
+    background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #CBD5E1 60%, #94A3B8 100%);
+    color: #0F172A;
+    box-shadow:
+      0 5px 14px rgba(15, 23, 42, 0.25),
+      inset 0 2px 3px rgba(255, 255, 255, 0.95),
+      inset 0 -3px 5px rgba(15, 23, 42, 0.22);
+  }
+  .revolver-hub:active { transform: translate(-50%, -50%) scale(0.92); }
+  .rev-hub-icon {
+    font-size: 16px;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--rev-color);
+  }
+  [data-theme="light"] .revolver-stage.is-n3 .rev-hub-icon { color: #A16207; }
+  .rev-hub-txt {
+    font-size: 9.5px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    opacity: 0.9;
+  }
+
+  .revolver-hint {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: -0.01em;
+    text-align: center;
   }
 
   /* Compact 4-Button Utility Dock */
@@ -502,7 +708,7 @@
     background: var(--bg-card);
     border: 1px solid var(--border);
     border-radius: 14px;
-    padding: 10px 6px;
+    padding: 9px 6px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1971,7 +2177,29 @@
       </div>
     </div>
 
-    <div class="focus-jump-strip" id="focusJumpStrip"></div>
+    <!-- Revolver Cylinder Course Dial -->
+    <div class="revolver-stage" id="revolverStage">
+      <div class="revolver-shell" id="revolverDial" aria-label="과정 선택 리볼버 다이얼">
+        <div class="revolver-sight" aria-hidden="true">
+          <div class="revolver-sight-tri"></div>
+        </div>
+        <div class="revolver-casing">
+          <div class="revolver-rotor" id="revolverRotor">
+            <svg class="revolver-flutes-svg" viewBox="0 0 256 256" aria-hidden="true">
+              <circle cx="128" cy="128" r="118" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1.5" stroke-dasharray="4 6"/>
+              <circle cx="128" cy="128" r="54" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="1.5"/>
+              <g id="revolverFlutes"></g>
+            </svg>
+            <div id="revolverChambers"></div>
+          </div>
+          <button class="revolver-hub" id="revolverHub" onclick="spinRevolverDemo()" title="탄창 돌리기">
+            <span class="rev-hub-icon" id="revHubIcon">↻</span>
+            <span class="rev-hub-txt">돌리기</span>
+          </button>
+        </div>
+      </div>
+      <div class="revolver-hint">탄창을 손가락으로 돌리거나 원하는 급수를 탭하세요</div>
+    </div>
 
     <div class="compact-dock">
       <button class="cdock-btn weak" onclick="startSpecialDeck('weak')">
@@ -2508,6 +2736,161 @@ function playTone(freq, dur = 0.06, type = "sine", vol = 0.05) {
   playNote(freq, { dur, type, vol });
 }
 
+// Reusable White Noise Buffer for Mechanical Revolver Ratchet & Lock SFX
+let revolverNoiseBuf = null;
+function getRevolverNoiseBuffer(ctx) {
+  if (revolverNoiseBuf && revolverNoiseBuf.sampleRate === ctx.sampleRate) return revolverNoiseBuf;
+  const len = Math.floor(ctx.sampleRate * 0.12);
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+  revolverNoiseBuf = buf;
+  return buf;
+}
+
+// Crisp steel ratchet tick ("딱 / 따그르륵") as each revolver chamber tooth clicks past the pawl
+function playRevolverTick(speed = 1, slotIdx = 0) {
+  if (!state.sfx) return;
+  try {
+    const ctx = getAudioCtx();
+    const now = ctx.currentTime;
+    const sp = Math.min(2.2, Math.max(0.6, speed));
+    const jitter = 0.96 + ((Math.abs(slotIdx) * 37) % 9) * 0.011;
+
+    // [1] High-frequency metallic pawl click (bandpass noise transient)
+    const nSrc = ctx.createBufferSource();
+    nSrc.buffer = getRevolverNoiseBuffer(ctx);
+    const nFilt = ctx.createBiquadFilter();
+    nFilt.type = "bandpass";
+    nFilt.frequency.setValueAtTime(3600 * jitter, now);
+    nFilt.Q.setValueAtTime(3.4, now);
+    const nGain = ctx.createGain();
+    nGain.gain.setValueAtTime(0.0001, now);
+    nGain.gain.linearRampToValueAtTime(0.24 * Math.min(1.25, 0.8 + sp * 0.22), now + 0.0015);
+    nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.014);
+    nSrc.connect(nFilt);
+    nFilt.connect(nGain);
+    nGain.connect(ctx.destination);
+    nSrc.start(now);
+    nSrc.stop(now + 0.02);
+
+    // [2] Cold steel ratchet tooth resonance (fast pitch-drop triangle)
+    const osc1 = ctx.createOscillator();
+    const g1 = ctx.createGain();
+    osc1.type = "triangle";
+    osc1.frequency.setValueAtTime(2450 * jitter, now);
+    osc1.frequency.exponentialRampToValueAtTime(860 * jitter, now + 0.015);
+    g1.gain.setValueAtTime(0.0001, now);
+    g1.gain.linearRampToValueAtTime(0.095, now + 0.0015);
+    g1.gain.exponentialRampToValueAtTime(0.0001, now + 0.017);
+    osc1.connect(g1);
+    g1.connect(ctx.destination);
+    osc1.start(now);
+    osc1.stop(now + 0.022);
+
+    // [3] Secondary metallic overtone ping (tiny steel ring)
+    const osc2 = ctx.createOscillator();
+    const g2 = ctx.createGain();
+    osc2.type = "sine";
+    osc2.frequency.setValueAtTime(4350 * jitter, now);
+    osc2.frequency.exponentialRampToValueAtTime(2900 * jitter, now + 0.011);
+    g2.gain.setValueAtTime(0.0001, now);
+    g2.gain.linearRampToValueAtTime(0.042, now + 0.001);
+    g2.gain.exponentialRampToValueAtTime(0.0001, now + 0.012);
+    osc2.connect(g2);
+    g2.connect(ctx.destination);
+    osc2.start(now);
+    osc2.stop(now + 0.016);
+  } catch (e) {}
+}
+
+// Lighter secondary gear ratchet sub-click between chambers ("그르륵" texture)
+function playRevolverSubTick(slotIdx = 0) {
+  if (!state.sfx) return;
+  try {
+    const ctx = getAudioCtx();
+    const now = ctx.currentTime;
+    const jitter = 0.95 + ((Math.abs(slotIdx) * 19) % 10) * 0.012;
+    const nSrc = ctx.createBufferSource();
+    nSrc.buffer = getRevolverNoiseBuffer(ctx);
+    const nFilt = ctx.createBiquadFilter();
+    nFilt.type = "bandpass";
+    nFilt.frequency.setValueAtTime(4700 * jitter, now);
+    nFilt.Q.setValueAtTime(4.2, now);
+    const nGain = ctx.createGain();
+    nGain.gain.setValueAtTime(0.0001, now);
+    nGain.gain.linearRampToValueAtTime(0.11, now + 0.0012);
+    nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.009);
+    nSrc.connect(nFilt);
+    nFilt.connect(nGain);
+    nGain.connect(ctx.destination);
+    nSrc.start(now);
+    nSrc.stop(now + 0.014);
+  } catch (e) {}
+}
+
+// Solid two-stage revolver cylinder bolt lock ("철-컥!") when snapping into chamber
+function playRevolverLock() {
+  if (!state.sfx) return;
+  try {
+    const ctx = getAudioCtx();
+    const now = ctx.currentTime;
+
+    // Stage 1: Bolt release snap ("철")
+    const n1 = ctx.createBufferSource();
+    n1.buffer = getRevolverNoiseBuffer(ctx);
+    const f1 = ctx.createBiquadFilter();
+    f1.type = "bandpass";
+    f1.frequency.setValueAtTime(2400, now);
+    f1.Q.setValueAtTime(2.6, now);
+    const g1 = ctx.createGain();
+    g1.gain.setValueAtTime(0.0001, now);
+    g1.gain.linearRampToValueAtTime(0.19, now + 0.002);
+    g1.gain.exponentialRampToValueAtTime(0.0001, now + 0.018);
+    n1.connect(f1); f1.connect(g1); g1.connect(ctx.destination);
+    n1.start(now); n1.stop(now + 0.024);
+
+    // Stage 2: Heavy cylinder stop lock ("컥!")
+    const t2 = now + 0.025;
+    const n2 = ctx.createBufferSource();
+    n2.buffer = getRevolverNoiseBuffer(ctx);
+    const f2 = ctx.createBiquadFilter();
+    f2.type = "bandpass";
+    f2.frequency.setValueAtTime(1250, t2);
+    f2.Q.setValueAtTime(1.8, t2);
+    const g2 = ctx.createGain();
+    g2.gain.setValueAtTime(0.0001, t2);
+    g2.gain.linearRampToValueAtTime(0.24, t2 + 0.002);
+    g2.gain.exponentialRampToValueAtTime(0.0001, t2 + 0.036);
+    n2.connect(f2); f2.connect(g2); g2.connect(ctx.destination);
+    n2.start(t2); n2.stop(t2 + 0.044);
+
+    // Low solid metallic body thump
+    const bodyOsc = ctx.createOscillator();
+    const bodyGain = ctx.createGain();
+    bodyOsc.type = "triangle";
+    bodyOsc.frequency.setValueAtTime(520, t2);
+    bodyOsc.frequency.exponentialRampToValueAtTime(145, t2 + 0.042);
+    bodyGain.gain.setValueAtTime(0.0001, t2);
+    bodyGain.gain.linearRampToValueAtTime(0.14, t2 + 0.002);
+    bodyGain.gain.exponentialRampToValueAtTime(0.0001, t2 + 0.046);
+    bodyOsc.connect(bodyGain); bodyGain.connect(ctx.destination);
+    bodyOsc.start(t2); bodyOsc.stop(t2 + 0.052);
+
+    // Crisp metallic latch overtone
+    const ringOsc = ctx.createOscillator();
+    const ringGain = ctx.createGain();
+    ringOsc.type = "sine";
+    ringOsc.frequency.setValueAtTime(3200, t2);
+    ringOsc.frequency.exponentialRampToValueAtTime(1950, t2 + 0.022);
+    ringGain.gain.setValueAtTime(0.0001, t2);
+    ringGain.gain.linearRampToValueAtTime(0.045, t2 + 0.0015);
+    ringGain.gain.exponentialRampToValueAtTime(0.0001, t2 + 0.024);
+    ringOsc.connect(ringGain); ringGain.connect(ctx.destination);
+    ringOsc.start(t2); ringOsc.stop(t2 + 0.028);
+  } catch (e) {}
+}
+
 // Every interactive button across the app has its own distinct sound signature
 const SFX_MAP = {
   // Top Bar
@@ -2630,7 +3013,9 @@ const SFX_MAP = {
   chapter_back:     () => { playNote(560, { dur: 0.045, type: "triangle", vol: 0.05 }); playNote(410, { dur: 0.08, delay: 0.045, type: "sine", vol: 0.055 }); },
   chapter_mock:     () => { playNote(494, { dur: 0.05, type: "triangle", vol: 0.055 }); playNote(740, { dur: 0.05, delay: 0.045, type: "triangle", vol: 0.055 }); playNote(988, { dur: 0.09, delay: 0.09, type: "sine", vol: 0.06 }); },
   carousel_step:    () => { playNote(600, { dur: 0.045, type: "triangle", vol: 0.05, glideTo: 720 }); },
-  search_toggle:    () => { playNote(540, { dur: 0.05, type: "sine", vol: 0.05, glideTo: 690 }); }
+  search_toggle:    () => { playNote(540, { dur: 0.05, type: "sine", vol: 0.05, glideTo: 690 }); },
+  revolver_tick:    (v = 1) => playRevolverTick(v),
+  revolver_lock:    () => playRevolverLock()
 };
 
 function playSfx(name, arg) {
@@ -3094,7 +3479,109 @@ function renderCategoryGrid() {
   renderFocusCarousel();
 }
 
-function renderFocusCarousel() {
+// Revolver Cylinder State & Physics
+const REV_COUNT = CATEGORIES.length;
+const REV_STEP = 360 / REV_COUNT;
+const REV_RADIUS = 88;
+const REV_CENTER = 128;
+
+const rev = {
+  built: false,
+  angle: 0,           // Continuous rotor angle in degrees (chamber i at 12 o'clock when angle = -i * REV_STEP)
+  vel: 0,             // Angular velocity (deg / frame)
+  rafId: null,
+  mode: "idle",       // 'idle' | 'drag' | 'inertia' | 'anim'
+  lastSlot: 0,
+  lastHalfSlot: 0,
+  animFrom: 0,
+  animTo: 0,
+  animStart: 0,
+  animDur: 260
+};
+
+function normCatIdx(slot) {
+  return ((slot % REV_COUNT) + REV_COUNT) % REV_COUNT;
+}
+
+function shortestDeltaDeg(fromDeg, targetModDeg) {
+  return (((targetModDeg - fromDeg) % 360) + 540) % 360 - 180;
+}
+
+function buildRevolverCylinder() {
+  const box = document.getElementById("revolverChambers");
+  const flutesEl = document.getElementById("revolverFlutes");
+  if (!box || rev.built) return;
+
+  // Machined fluted notches between the 7 chambers
+  if (flutesEl) {
+    let fSvg = "";
+    for (let i = 0; i < REV_COUNT; i++) {
+      const deg = (i + 0.5) * REV_STEP;
+      const rad = (deg * Math.PI) / 180;
+      const fx = REV_CENTER + 114 * Math.sin(rad);
+      const fy = REV_CENTER - 114 * Math.cos(rad);
+      fSvg += `<circle cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="10.5" fill="rgba(5,8,16,0.52)" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>`;
+    }
+    flutesEl.innerHTML = fSvg;
+  }
+
+  // 7 Large, Always-Colored Circular Chamber Buttons
+  box.innerHTML = CATEGORIES.map((item, i) => {
+    const rad = (i * REV_STEP * Math.PI) / 180;
+    const x = REV_CENTER + REV_RADIUS * Math.sin(rad);
+    const y = REV_CENTER - REV_RADIUS * Math.cos(rad);
+    const isKor = item.id === "ono" || item.id === "comp";
+    return `
+      <button type="button"
+        class="rev-chamber"
+        data-idx="${i}"
+        data-id="${item.id}"
+        style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;--ch-color:${item.color};--ch-grad:${item.grad};--ch-glow:${item.glow};--ch-on:${item.on}"
+        aria-label="${item.name} 과정 선택">
+        <span class="rev-chamber-label">
+          <span class="rev-ch-code ${isKor ? "kor" : ""}">${item.chip}</span>
+          <span class="rev-ch-sub">${item.kanji}</span>
+        </span>
+      </button>
+    `;
+  }).join("");
+
+  const initIdx = Math.max(0, CATEGORIES.findIndex(c => c.id === state.activeCat));
+  rev.angle = -initIdx * REV_STEP;
+  rev.lastSlot = initIdx;
+  rev.lastHalfSlot = initIdx * 2;
+  rev.built = true;
+  applyRevolverVisuals(false);
+}
+
+function applyRevolverVisuals(triggerPulse = false) {
+  const rotor = document.getElementById("revolverRotor");
+  const stage = document.getElementById("revolverStage");
+  if (!rotor || !stage) return;
+
+  rotor.style.transform = `rotate(${rev.angle.toFixed(2)}deg)`;
+
+  const activeIdx = Math.max(0, CATEGORIES.findIndex(c => c.id === state.activeCat));
+  const c = CATEGORIES[activeIdx];
+  stage.className = "revolver-stage" + (c.id === "n3" ? " is-n3" : "");
+  stage.style.setProperty("--rev-color", c.color);
+  stage.style.setProperty("--rev-glow", c.glow);
+
+  const chambers = rotor.querySelectorAll(".rev-chamber");
+  chambers.forEach((el, i) => {
+    const isAct = i === activeIdx;
+    el.classList.toggle("active", isAct);
+    const lbl = el.querySelector(".rev-chamber-label");
+    if (lbl) lbl.style.transform = `rotate(${(-rev.angle).toFixed(2)}deg)`;
+    if (triggerPulse && isAct) {
+      el.classList.remove("lock-pulse");
+      void el.offsetWidth;
+      el.classList.add("lock-pulse");
+    }
+  });
+}
+
+function updateFocusCardOnly() {
   const wrap = document.getElementById("focusDeckWrap");
   if (!wrap) return;
   ensureStatsShape();
@@ -3133,12 +3620,107 @@ function renderFocusCarousel() {
 
   document.getElementById("fcOpenBtn").textContent = `${c.short} 학습 챕터 열기 →`;
   document.getElementById("fcMockBtn").textContent = `📝 ${c.short} 시험`;
+}
 
-  const strip = document.getElementById("focusJumpStrip");
-  strip.innerHTML = CATEGORIES.map((item, i) => {
-    const active = i === idx ? "active" : "";
-    return `<button class="fjump-chip ${active}" style="--jc-color:${item.color};--jc-on:${item.on}" onclick="jumpFocusCourse('${item.id}')">${item.chip}</button>`;
-  }).join("");
+function renderFocusCarousel() {
+  buildRevolverCylinder();
+  if (rev.mode === "idle") {
+    const idx = Math.max(0, CATEGORIES.findIndex(c => c.id === state.activeCat));
+    const d = shortestDeltaDeg(rev.angle, -idx * REV_STEP);
+    rev.angle += d;
+    rev.lastSlot = Math.round(-rev.angle / REV_STEP);
+    rev.lastHalfSlot = Math.round(-rev.angle / (REV_STEP * 0.5));
+  }
+  updateFocusCardOnly();
+  applyRevolverVisuals(false);
+}
+
+function checkRevolverClicks(speed = 1) {
+  const halfSlot = Math.round(-rev.angle / (REV_STEP * 0.5));
+  const slot = Math.round(-rev.angle / REV_STEP);
+
+  if (slot !== rev.lastSlot) {
+    rev.lastSlot = slot;
+    rev.lastHalfSlot = halfSlot;
+    playRevolverTick(speed, slot);
+    if (navigator.vibrate) { try { navigator.vibrate(6); } catch (e) {} }
+
+    const newIdx = normCatIdx(slot);
+    if (CATEGORIES[newIdx].id !== state.activeCat) {
+      state.activeCat = CATEGORIES[newIdx].id;
+      activeGroup = 0;
+      updateFocusCardOnly();
+    }
+  } else if (halfSlot !== rev.lastHalfSlot) {
+    rev.lastHalfSlot = halfSlot;
+    if (speed > 0.35) playRevolverSubTick(halfSlot);
+  }
+}
+
+function stopRevolverAnim() {
+  if (rev.rafId) {
+    cancelAnimationFrame(rev.rafId);
+    rev.rafId = null;
+  }
+}
+
+function animateRevolverToAngle(targetAngle, durMs) {
+  stopRevolverAnim();
+  rev.mode = "anim";
+  rev.animFrom = rev.angle;
+  rev.animTo = targetAngle;
+  rev.animStart = performance.now();
+  rev.animDur = Math.max(110, durMs);
+
+  function frame(now) {
+    if (rev.mode !== "anim") return;
+    const t = Math.min(1, (now - rev.animStart) / rev.animDur);
+    // Ease-out cubic for natural spring-detent feel
+    const ease = 1 - Math.pow(1 - t, 3);
+    const prevAngle = rev.angle;
+    rev.angle = rev.animFrom + (rev.animTo - rev.animFrom) * ease;
+    const instSpeed = Math.abs(rev.angle - prevAngle) / 5.5;
+    checkRevolverClicks(Math.max(0.7, instSpeed));
+    applyRevolverVisuals(false);
+
+    if (t < 1) {
+      rev.rafId = requestAnimationFrame(frame);
+    } else {
+      rev.angle = rev.animTo;
+      rev.mode = "idle";
+      rev.rafId = null;
+      const finalIdx = normCatIdx(Math.round(-rev.angle / REV_STEP));
+      state.activeCat = CATEGORIES[finalIdx].id;
+      saveState();
+      updateFocusCardOnly();
+      applyRevolverVisuals(true);
+      playRevolverLock();
+      if (navigator.vibrate) { try { navigator.vibrate(10); } catch (e) {} }
+    }
+  }
+  rev.rafId = requestAnimationFrame(frame);
+}
+
+function startRevolverInertia() {
+  stopRevolverAnim();
+  rev.mode = "inertia";
+
+  function frame() {
+    if (rev.mode !== "inertia") return;
+    rev.angle += rev.vel;
+    rev.vel *= 0.935;
+    checkRevolverClicks(Math.abs(rev.vel) / 4.5);
+    applyRevolverVisuals(false);
+
+    if (Math.abs(rev.vel) > 0.65) {
+      rev.rafId = requestAnimationFrame(frame);
+    } else {
+      const snapSlot = Math.round(-rev.angle / REV_STEP);
+      const snapAngle = -snapSlot * REV_STEP;
+      animateRevolverToAngle(snapAngle, 150);
+    }
+  }
+  rev.rafId = requestAnimationFrame(frame);
 }
 
 function animateFocusStep(dir) {
@@ -3147,29 +3729,40 @@ function animateFocusStep(dir) {
   card.classList.remove("anim-left", "anim-right");
   void card.offsetWidth;
   card.classList.add(dir < 0 ? "anim-right" : "anim-left");
-  setTimeout(() => card.classList.remove("anim-left", "anim-right"), 190);
+  setTimeout(() => card.classList.remove("anim-left", "anim-right"), 160);
 }
 
 function stepFocusCourse(dir) {
-  const cur = Math.max(0, CATEGORIES.findIndex(c => c.id === state.activeCat));
-  const next = (cur + dir + CATEGORIES.length) % CATEGORIES.length;
-  state.activeCat = CATEGORIES[next].id;
-  activeGroup = 0;
-  saveState();
-  playSfx("cat_" + state.activeCat);
+  buildRevolverCylinder();
+  try { getAudioCtx(); } catch (e) {}
+  const curSlot = Math.round(-rev.angle / REV_STEP);
+  const nextSlot = curSlot + dir;
   animateFocusStep(dir);
-  renderFocusCarousel();
+  animateRevolverToAngle(-nextSlot * REV_STEP, 210);
 }
 
 function jumpFocusCourse(catId) {
-  const changed = state.activeCat !== catId;
-  const dir = changed ? 1 : 0;
-  state.activeCat = catId;
-  if (changed) activeGroup = 0;
-  saveState();
-  playSfx("cat_" + catId);
-  if (dir) animateFocusStep(dir);
-  renderFocusCarousel();
+  buildRevolverCylinder();
+  try { getAudioCtx(); } catch (e) {}
+  const targetIdx = Math.max(0, CATEGORIES.findIndex(c => c.id === catId));
+  const delta = shortestDeltaDeg(rev.angle, -targetIdx * REV_STEP);
+  if (Math.abs(delta) < 1.5) {
+    playRevolverLock();
+    applyRevolverVisuals(true);
+    return;
+  }
+  const steps = Math.max(1, Math.round(Math.abs(delta) / REV_STEP));
+  animateFocusStep(delta < 0 ? 1 : -1);
+  animateRevolverToAngle(rev.angle + delta, Math.min(460, 150 + steps * 78));
+}
+
+function spinRevolverDemo() {
+  buildRevolverCylinder();
+  try { getAudioCtx(); } catch (e) {}
+  // Spin the cylinder like flicking a revolver drum (~1 full turn + 1 chamber forward)
+  const targetAngle = rev.angle - (360 + REV_STEP);
+  const snapSlot = Math.round(-targetAngle / REV_STEP);
+  animateRevolverToAngle(-snapSlot * REV_STEP, 680);
 }
 
 function openFocusedChapter() {
@@ -4728,6 +5321,143 @@ function resetProgress() {
   goHome();
   showToast("학습 기록이 초기화되었습니다.");
 }
+
+// Revolver Cylinder Drag, Flick-Spin, Tap & Wheel Controller
+(function initRevolverControls() {
+  const dial = document.getElementById("revolverDial");
+  if (!dial) return;
+
+  let isDown = false;
+  let pointerId = null;
+  let lastPtrAngle = 0;
+  let lastX = 0;
+  let startX = 0, startY = 0;
+  let movedDist = 0;
+  let tappedChamberEl = null;
+
+  function getCenter() {
+    const r = dial.getBoundingClientRect();
+    return { cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
+  }
+
+  function angleFromCenter(clientX, clientY) {
+    const { cx, cy } = getCenter();
+    return Math.atan2(clientY - cy, clientX - cx) * (180 / Math.PI);
+  }
+
+  function distFromCenter(clientX, clientY) {
+    const { cx, cy } = getCenter();
+    return Math.hypot(clientX - cx, clientY - cy);
+  }
+
+  function onDown(clientX, clientY, target, pid) {
+    if (target && target.closest("#revolverHub")) return;
+    try { getAudioCtx(); } catch (e) {}
+    stopRevolverAnim();
+    isDown = true;
+    pointerId = pid;
+    rev.mode = "drag";
+    rev.vel = 0;
+    startX = clientX;
+    startY = clientY;
+    lastX = clientX;
+    movedDist = 0;
+    lastPtrAngle = angleFromCenter(clientX, clientY);
+    tappedChamberEl = target ? target.closest(".rev-chamber") : null;
+    dial.classList.add("dragging");
+  }
+
+  function onMove(clientX, clientY) {
+    if (!isDown) return;
+    movedDist += Math.hypot(clientX - lastX, 0) + Math.abs(clientY - startY) * 0.15;
+    const totalMove = Math.hypot(clientX - startX, clientY - startY);
+    if (totalMove > movedDist) movedDist = totalMove;
+
+    const r = distFromCenter(clientX, clientY);
+    let dDeg = 0;
+    if (r >= 24) {
+      const a = angleFromCenter(clientX, clientY);
+      dDeg = a - lastPtrAngle;
+      if (dDeg > 180) dDeg -= 360;
+      if (dDeg < -180) dDeg += 360;
+      lastPtrAngle = a;
+    } else {
+      dDeg = (clientX - lastX) * 0.9;
+      lastPtrAngle = angleFromCenter(clientX, clientY);
+    }
+    lastX = clientX;
+
+    // Clamp extreme single-frame jump
+    dDeg = Math.max(-45, Math.min(45, dDeg));
+    rev.angle += dDeg;
+    rev.vel = rev.vel * 0.55 + dDeg * 0.45;
+    checkRevolverClicks(Math.max(0.6, Math.abs(dDeg) / 4.5));
+    applyRevolverVisuals(false);
+  }
+
+  function onUp() {
+    if (!isDown) return;
+    isDown = false;
+    pointerId = null;
+    dial.classList.remove("dragging");
+
+    if (movedDist < 9 && tappedChamberEl) {
+      const catId = tappedChamberEl.dataset.id;
+      tappedChamberEl = null;
+      if (catId) jumpFocusCourse(catId);
+      return;
+    }
+    tappedChamberEl = null;
+
+    if (Math.abs(rev.vel) > 1.35) {
+      rev.vel = Math.max(-28, Math.min(28, rev.vel * 1.15));
+      startRevolverInertia();
+    } else {
+      const snapSlot = Math.round(-rev.angle / REV_STEP);
+      animateRevolverToAngle(-snapSlot * REV_STEP, 165);
+    }
+  }
+
+  // Touch events (iOS Safari optimized, passive:false on move so cylinder spin does not scroll page)
+  dial.addEventListener("touchstart", e => {
+    if (e.touches.length !== 1) return;
+    const t = e.touches[0];
+    onDown(t.clientX, t.clientY, e.target, t.identifier);
+  }, { passive: true });
+
+  dial.addEventListener("touchmove", e => {
+    if (!isDown) return;
+    const t = Array.from(e.touches).find(x => x.identifier === pointerId) || e.touches[0];
+    if (!t) return;
+    e.preventDefault();
+    onMove(t.clientX, t.clientY);
+  }, { passive: false });
+
+  dial.addEventListener("touchend", () => onUp(), { passive: true });
+  dial.addEventListener("touchcancel", () => onUp(), { passive: true });
+
+  // Mouse events for desktop drag & click
+  dial.addEventListener("mousedown", e => {
+    if (e.button !== 0) return;
+    onDown(e.clientX, e.clientY, e.target, "mouse");
+  });
+  window.addEventListener("mousemove", e => {
+    if (isDown && pointerId === "mouse") onMove(e.clientX, e.clientY);
+  });
+  window.addEventListener("mouseup", () => {
+    if (isDown && pointerId === "mouse") onUp();
+  });
+
+  // Mouse wheel spin on desktop
+  let wheelLock = 0;
+  dial.addEventListener("wheel", e => {
+    e.preventDefault();
+    const now = performance.now();
+    if (now - wheelLock < 95) return;
+    wheelLock = now;
+    stepFocusCourse((e.deltaY + e.deltaX) > 0 ? 1 : -1);
+  }, { passive: false });
+})();
 
 // Touch Swipe on Focus Course Card
 const fcDeckEl = document.getElementById("focusCard");
