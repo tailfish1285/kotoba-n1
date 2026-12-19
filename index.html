@@ -1,0 +1,2081 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KOTOBA FLOW">
+<meta name="theme-color" content="#0B0F1A">
+<title>KOTOBA FLOW N1 — 2,900 단어 회독</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366F1'/%3E%3Cstop offset='100%25' stop-color='%2306B6D4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='%230B0F1A'/%3E%3Crect x='10' y='10' width='80' height='80' rx='18' fill='url(%23g)' opacity='0.18'/%3E%3Cpath d='M28 50h36M52 34l16 16-16 16' stroke='url(%23g)' stroke-width='9' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366F1'/%3E%3Cstop offset='100%25' stop-color='%2306B6D4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' fill='%230B0F1A'/%3E%3Ccircle cx='90' cy='90' r='64' fill='url(%23g)' opacity='0.16'/%3E%3Cpath d='M52 90h66M96 60l30 30-30 30' stroke='url(%23g)' stroke-width='15' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #0B0F1A;
+    --bg-elev: #121829;
+    --bg-card: #161E31;
+    --bg-card-hover: #1D2740;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.25);
+    --text: #F1F5F9;
+    --text-sub: #94A3B8;
+    --text-muted: #64748B;
+    --accent: #6366F1;
+    --accent-2: #06B6D4;
+    --accent-grad: linear-gradient(135deg, #6366F1 0%, #8B5CF6 50%, #06B6D4 100%);
+    --accent-soft: rgba(99, 102, 241, 0.15);
+    --ok: #10B981;
+    --ok-soft: rgba(16, 185, 129, 0.16);
+    --warn: #F59E0B;
+    --warn-soft: rgba(245, 158, 11, 0.16);
+    --danger: #F43F5E;
+    --danger-soft: rgba(244, 63, 94, 0.16);
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    --radius: 20px;
+    --radius-sm: 13px;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  [data-theme="light"] {
+    --bg: #F5F3EE;
+    --bg-elev: #FFFFFF;
+    --bg-card: #FFFFFF;
+    --bg-card-hover: #F8FAFC;
+    --border: rgba(15, 23, 42, 0.09);
+    --border-strong: rgba(15, 23, 42, 0.18);
+    --text: #0F172A;
+    --text-sub: #475569;
+    --text-muted: #94A3B8;
+    --accent: #4F46E5;
+    --accent-2: #0891B2;
+    --accent-grad: linear-gradient(135deg, #4F46E5 0%, #7C3AED 55%, #0891B2 100%);
+    --accent-soft: rgba(79, 70, 229, 0.10);
+    --ok: #059669;
+    --ok-soft: rgba(5, 150, 105, 0.12);
+    --warn: #D97706;
+    --warn-soft: rgba(217, 119, 6, 0.12);
+    --danger: #E11D48;
+    --danger-soft: rgba(225, 29, 72, 0.12);
+    --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior-y: none;
+  }
+  button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: none;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  input {
+    font: inherit;
+    color: inherit;
+  }
+
+  /* Layout Shell */
+  .app {
+    max-width: 560px;
+    margin: 0 auto;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding-top: var(--safe-top);
+    padding-bottom: calc(20px + var(--safe-bottom));
+  }
+
+  /* Header */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    background: var(--accent-grad);
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-weight: 900;
+    font-size: 16px;
+    box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+  }
+  .brand-title {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .brand-sub {
+    font-size: 11px;
+    color: var(--text-sub);
+    font-weight: 600;
+  }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    display: grid;
+    place-items: center;
+    font-size: 17px;
+    transition: transform .12s, background .15s;
+  }
+  .icon-btn:active { transform: scale(0.93); }
+
+  /* Hub View */
+  .hub {
+    padding: 14px 16px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Hero Stats Bento */
+  .hero-bento {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-bento::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: var(--accent-grad);
+  }
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 10px;
+  }
+  .hero-metric {
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .hero-metric span {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-sub);
+  }
+  .hero-pct {
+    font-size: 13px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  [data-theme="dark"] .hero-pct { color: #A5B4FC; }
+  .progress-track {
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--border);
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--accent-grad);
+    transition: width .35s ease;
+  }
+  .quick-decks {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .quick-deck-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 13px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 700;
+    transition: transform .12s, border-color .15s;
+  }
+  .quick-deck-btn:active { transform: scale(0.97); }
+  .quick-deck-btn.weak { border-color: rgba(244, 63, 94, 0.28); }
+  .quick-deck-btn.fav { border-color: rgba(245, 158, 11, 0.28); }
+  .pill-count {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .weak .pill-count { background: var(--danger-soft); color: var(--danger); }
+  .fav .pill-count { background: var(--warn-soft); color: var(--warn); }
+
+  /* Search & Jump */
+  .search-wrap {
+    position: relative;
+  }
+  .search-input {
+    width: 100%;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 11px 38px 11px 40px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color .15s;
+  }
+  .search-input:focus { border-color: var(--accent); }
+  .search-icon {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 15px;
+    pointer-events: none;
+  }
+  .search-clear {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--border);
+    color: var(--text-sub);
+    font-size: 12px;
+    display: none;
+    place-items: center;
+  }
+  .search-clear.show { display: grid; }
+
+  .jump-bar {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .jump-bar::-webkit-scrollbar { display: none; }
+  .jump-chip {
+    flex: 0 0 auto;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-sub);
+    transition: all .15s;
+  }
+  .jump-chip.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* Stage Bento List */
+  .stage-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .stage-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 13px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: transform .12s, border-color .15s, background .15s;
+  }
+  .stage-card:active { transform: scale(0.985); }
+  .stage-card.completed { border-color: rgba(16, 185, 129, 0.35); }
+
+  /* SVG Ring */
+  .ring-wrap {
+    position: relative;
+    width: 50px;
+    height: 50px;
+    flex: 0 0 50px;
+    display: grid;
+    place-items: center;
+  }
+  .ring-wrap svg {
+    width: 50px;
+    height: 50px;
+    transform: rotate(-90deg);
+  }
+  .ring-bg {
+    fill: none;
+    stroke: var(--border-strong);
+    stroke-width: 4.5;
+  }
+  .ring-fg {
+    fill: none;
+    stroke: url(#ringGrad);
+    stroke-width: 4.5;
+    stroke-linecap: round;
+    transition: stroke-dashoffset .35s ease;
+  }
+  .ring-label {
+    position: absolute;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .stage-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .stage-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+  }
+  .stage-badge {
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.03em;
+    color: var(--accent);
+  }
+  [data-theme="dark"] .stage-badge { color: #818CF8; }
+  .stage-range {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .loop-pill {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  [data-theme="dark"] .loop-pill { color: #A5B4FC; }
+  .loop-pill.done { background: var(--ok-soft); color: var(--ok); }
+
+  .stage-meta {
+    font-size: 12px;
+    color: var(--text-sub);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .stage-meta .kana-span {
+    color: var(--text);
+    font-weight: 700;
+  }
+  .stage-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+  }
+  .mini-list-btn {
+    padding: 8px 10px;
+    border-radius: 11px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-sub);
+  }
+  .go-arrow-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+    background: var(--accent-grad);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    font-weight: 900;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+  }
+  .go-arrow-btn:active { transform: scale(0.92); }
+
+  /* Search Results */
+  .search-results {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .search-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .si-word { font-size: 18px; font-weight: 800; }
+  .si-read { font-size: 12px; color: var(--accent-2); font-weight: 600; margin-left: 6px; }
+  .si-mean { font-size: 13px; color: var(--text-sub); margin-top: 2px; }
+  .si-stage {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  [data-theme="dark"] .si-stage { color: #A5B4FC; }
+
+  /* Study View */
+  .study-view {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    padding: 10px 16px 12px;
+    gap: 12px;
+  }
+  .study-view.active { display: flex; }
+  .hub.hidden { display: none; }
+
+  .study-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .back-btn {
+    padding: 8px 12px;
+    border-radius: 11px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .stage-title-center {
+    text-align: center;
+    flex: 1;
+    min-width: 0;
+  }
+  .stc-main {
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+  }
+  .stc-sub {
+    font-size: 11px;
+    color: var(--text-sub);
+    font-weight: 600;
+  }
+  .next-stage-mini {
+    padding: 8px 11px;
+    border-radius: 11px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  [data-theme="dark"] .next-stage-mini { color: #A5B4FC; }
+  .next-stage-mini:disabled { opacity: 0.35; pointer-events: none; }
+
+  /* Mode Switcher */
+  .mode-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 3px;
+  }
+  .mode-tab {
+    padding: 8px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text-sub);
+    transition: all .15s;
+  }
+  .mode-tab.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  /* Mask Chips */
+  .mask-bar {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .mask-bar::-webkit-scrollbar { display: none; }
+  .mask-chip {
+    flex: 1;
+    white-space: nowrap;
+    padding: 7px 10px;
+    border-radius: 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-sub);
+    text-align: center;
+  }
+  .mask-chip.active {
+    border-color: var(--accent-2);
+    background: rgba(6, 182, 212, 0.14);
+    color: var(--accent-2);
+  }
+
+  /* Progress Line */
+  .study-prog-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .study-prog-track {
+    flex: 1;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--border);
+    overflow: hidden;
+  }
+  .study-prog-fill {
+    height: 100%;
+    background: var(--accent-grad);
+    border-radius: 999px;
+    transition: width .2s ease;
+  }
+  .study-prog-text {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text-sub);
+    min-width: 48px;
+    text-align: right;
+  }
+
+  /* Flashcard */
+  .card-stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 290px;
+  }
+  .flashcard {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 26px;
+    padding: 22px 20px 26px;
+    min-height: 300px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: var(--shadow);
+    position: relative;
+    user-select: none;
+    transition: transform .16s ease, border-color .15s;
+  }
+  .flashcard.is-weak { border-color: rgba(244, 63, 94, 0.5); }
+  .card-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .word-num-tag {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text-muted);
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .card-tools {
+    display: flex;
+    gap: 7px;
+  }
+  .tag-btn {
+    padding: 6px 11px;
+    border-radius: 10px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-sub);
+    transition: all .12s;
+  }
+  .tag-btn:active { transform: scale(0.92); }
+  .tag-btn.fav-on { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
+  .tag-btn.weak-on { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+
+  .card-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 18px 6px;
+    gap: 12px;
+    cursor: pointer;
+  }
+  .fc-word {
+    font-size: clamp(36px, 11vw, 52px);
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+    word-break: keep-all;
+  }
+  .fc-reading {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent-2);
+    min-height: 28px;
+    transition: opacity .15s, filter .15s;
+  }
+  .fc-meaning {
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.4;
+    min-height: 32px;
+    padding: 8px 14px;
+    border-radius: 14px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    max-width: 100%;
+    transition: opacity .15s, filter .15s;
+  }
+  .masked {
+    filter: blur(10px);
+    opacity: 0.18;
+    user-select: none;
+  }
+  .tap-hint {
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  /* Arrow Control Dock (Thumb Zone) */
+  .arrow-dock {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr 1.35fr;
+    gap: 10px;
+    padding-top: 4px;
+  }
+  .dock-btn {
+    height: 58px;
+    border-radius: 18px;
+    font-size: 15px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform .1s, opacity .15s;
+  }
+  .dock-btn:active { transform: scale(0.95); }
+  .dock-prev {
+    background: var(--bg-card);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+  }
+  .dock-reveal {
+    background: var(--bg-card);
+    border: 1px solid rgba(6, 182, 212, 0.35);
+    color: var(--accent-2);
+  }
+  .dock-next {
+    background: var(--accent-grad);
+    color: #fff;
+    font-size: 16px;
+    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
+  }
+  .dock-btn:disabled { opacity: 0.35; pointer-events: none; }
+
+  .sub-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .tiny-btn {
+    padding: 7px 11px;
+    border-radius: 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-sub);
+  }
+  .tiny-btn.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  [data-theme="dark"] .tiny-btn.on { color: #A5B4FC; }
+
+  /* Quiz Panel */
+  .quiz-panel {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .quiz-panel.active { display: flex; }
+  .quiz-q-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 28px 20px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .quiz-word {
+    font-size: clamp(34px, 10vw, 48px);
+    font-weight: 900;
+    margin-bottom: 6px;
+  }
+  .quiz-read {
+    font-size: 16px;
+    color: var(--accent-2);
+    font-weight: 700;
+    min-height: 24px;
+  }
+  .quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .quiz-opt {
+    width: 100%;
+    text-align: left;
+    padding: 15px 16px;
+    border-radius: 16px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-strong);
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: transform .1s, background .15s, border-color .15s;
+  }
+  .quiz-opt:active { transform: scale(0.985); }
+  .quiz-opt-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text-sub);
+    flex: 0 0 24px;
+  }
+  .quiz-opt.correct { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+  .quiz-opt.wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(5, 8, 16, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 12px;
+    padding-bottom: calc(12px + var(--safe-bottom));
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-sheet {
+    width: 100%;
+    max-width: 520px;
+    max-height: 84vh;
+    background: var(--bg-elev);
+    border: 1px solid var(--border-strong);
+    border-radius: 26px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    overflow-y: auto;
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-title { font-size: 18px; font-weight: 900; }
+  .close-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    font-size: 16px;
+  }
+
+  /* Complete Sheet */
+  .complete-hero {
+    text-align: center;
+    padding: 10px 0 4px;
+  }
+  .complete-badge {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--ok-soft);
+    color: var(--ok);
+    font-size: 13px;
+    font-weight: 900;
+    margin-bottom: 10px;
+  }
+  .complete-h { font-size: 24px; font-weight: 900; margin-bottom: 6px; }
+  .complete-p { font-size: 14px; color: var(--text-sub); }
+  .complete-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .cstat {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 8px;
+    text-align: center;
+  }
+  .cstat-v { font-size: 20px; font-weight: 900; }
+  .cstat-l { font-size: 11px; color: var(--text-sub); font-weight: 700; margin-top: 2px; }
+  .primary-full {
+    width: 100%;
+    padding: 16px;
+    border-radius: 16px;
+    background: var(--accent-grad);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 900;
+    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
+  }
+  .secondary-full {
+    width: 100%;
+    padding: 13px;
+    border-radius: 14px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-strong);
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  /* Wordlist Drawer */
+  .wl-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    overflow-y: auto;
+  }
+  .wl-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 13px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+  }
+  .wl-left { min-width: 0; }
+  .wl-w { font-size: 16px; font-weight: 800; }
+  .wl-r { font-size: 12px; color: var(--accent-2); font-weight: 600; margin-left: 6px; }
+  .wl-m { font-size: 12px; color: var(--text-sub); margin-top: 2px; }
+  .wl-right { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+
+  /* Settings Rows */
+  .set-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+  }
+  .set-label { font-size: 14px; font-weight: 700; }
+  .set-sub { font-size: 11px; color: var(--text-sub); margin-top: 2px; }
+  .toggle-pill {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    background: var(--border);
+    color: var(--text-sub);
+  }
+  .toggle-pill.on { background: var(--accent); color: #fff; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(88px + var(--safe-bottom));
+    transform: translateX(-50%) translateY(16px);
+    background: #0F172A;
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.16);
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: all .2s ease;
+    z-index: 90;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6366F1"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<div class="app">
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand" onclick="goHome()" style="cursor:pointer">
+      <div class="brand-logo">→</div>
+      <div>
+        <div class="brand-title">KOTOBA FLOW N1</div>
+        <div class="brand-sub" id="brandSub">2,900 단어 · 58 스테이지</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="themeBtn" title="테마 전환" onclick="toggleTheme()">☀️</button>
+      <button class="icon-btn" title="설정 및 백업" onclick="openSettings()">⚙️</button>
+    </div>
+  </header>
+
+  <!-- HUB VIEW -->
+  <main class="hub" id="hubView">
+    <section class="hero-bento">
+      <div class="hero-top">
+        <div>
+          <div style="font-size:12px;color:var(--text-sub);font-weight:700;margin-bottom:4px;">전체 암기 달성</div>
+          <div class="hero-metric"><b id="totalMastered">0</b> <span>/ <span id="totalWordsNum">2,900</span></span></div>
+        </div>
+        <div class="hero-pct" id="totalPct">0.0%</div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="totalProgFill" style="width:0%"></div></div>
+      <div class="quick-decks">
+        <button class="quick-deck-btn weak" onclick="startSpecialDeck('weak')">
+          <span>🔥 취약 복습</span>
+          <span class="pill-count" id="weakTotalCount">0</span>
+        </button>
+        <button class="quick-deck-btn fav" onclick="startSpecialDeck('fav')">
+          <span>★ 즐겨찾기</span>
+          <span class="pill-count" id="favTotalCount">0</span>
+        </button>
+      </div>
+    </section>
+
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input class="search-input" id="searchInput" type="search" placeholder="2,900단어 검색 (한자·히라가나·뜻)..." oninput="onSearchInput()">
+      <button class="search-clear" id="searchClear" onclick="clearSearch()">✕</button>
+    </div>
+
+    <div class="jump-bar" id="jumpBar"></div>
+
+    <div class="stage-list" id="stageList"></div>
+    <div class="search-results" id="searchResults" style="display:none"></div>
+  </main>
+
+  <!-- STUDY VIEW -->
+  <section class="study-view" id="studyView">
+    <div class="study-nav">
+      <button class="back-btn" onclick="goHome()">← 목록</button>
+      <div class="stage-title-center">
+        <div class="stc-main" id="studyTitle">STAGE 01</div>
+        <div class="stc-sub" id="studySub">No. 1–50 · 0회독</div>
+      </div>
+      <button class="next-stage-mini" id="headerNextStageBtn" onclick="jumpToNextStage()">다음 단계 →</button>
+    </div>
+
+    <div class="mode-tabs">
+      <button class="mode-tab active" id="tabCard" onclick="setStudyMode('card')">⚡ 화살표 회독</button>
+      <button class="mode-tab" id="tabQuiz" onclick="setStudyMode('quiz')">🎯 4지선다 퀴즈</button>
+    </div>
+
+    <div class="mask-bar" id="maskBar">
+      <button class="mask-chip active" data-mask="kanji" onclick="setMask('kanji')">한자만</button>
+      <button class="mask-chip" data-mask="reading" onclick="setMask('reading')">읽기 테스트</button>
+      <button class="mask-chip" data-mask="meaning" onclick="setMask('meaning')">뜻만</button>
+      <button class="mask-chip" data-mask="fast" onclick="setMask('fast')">고속 회독</button>
+    </div>
+
+    <div class="study-prog-wrap">
+      <div class="study-prog-track"><div class="study-prog-fill" id="studyProgFill" style="width:0%"></div></div>
+      <div class="study-prog-text" id="studyProgText">1 / 50</div>
+    </div>
+
+    <!-- Flashcard Container -->
+    <div id="flashcardSection" style="display:flex;flex-direction:column;flex:1;gap:12px;">
+      <div class="card-stage">
+        <div class="flashcard" id="flashcard">
+          <div class="card-top-row">
+            <span class="word-num-tag" id="fcWordNo">No. 0001</span>
+            <div class="card-tools">
+              <button class="tag-btn" id="btnSpeak" onclick="speakCurrent()">🔊</button>
+              <button class="tag-btn" id="btnFav" onclick="toggleFavCurrent()">★</button>
+              <button class="tag-btn" id="btnWeak" onclick="toggleWeakCurrent()">🔥 취약</button>
+            </div>
+          </div>
+
+          <div class="card-body" onclick="toggleReveal()">
+            <div class="fc-word" id="fcWord">相変わらず</div>
+            <div class="fc-reading" id="fcReading">あいかわらず</div>
+            <div class="fc-meaning" id="fcMeaning">여전히·변함없이</div>
+          </div>
+
+          <div class="tap-hint" id="tapHint">카드를 탭하면 가려진 항목이 보입니다 · 좌우 스와이프 지원</div>
+        </div>
+      </div>
+
+      <div class="sub-controls">
+        <button class="tiny-btn" id="btnShuffle" onclick="toggleShuffle()">🔀 순서 섞기</button>
+        <button class="tiny-btn" id="btnAutoTTS" onclick="toggleAutoTTS()">🔊 자동 발음</button>
+        <button class="tiny-btn" onclick="openCurrentWordlist()">📋 단어 목록</button>
+      </div>
+
+      <div class="arrow-dock">
+        <button class="dock-btn dock-prev" id="btnPrev" onclick="prevCard()">← 이전</button>
+        <button class="dock-btn dock-reveal" id="btnReveal" onclick="toggleReveal()">👁 뒤집기</button>
+        <button class="dock-btn dock-next" id="btnNext" onclick="nextCard()">다음 →</button>
+      </div>
+    </div>
+
+    <!-- Quiz Container -->
+    <div class="quiz-panel" id="quizSection">
+      <div class="quiz-q-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <span class="word-num-tag" id="qzWordNo">No. 0001</span>
+          <button class="tag-btn" onclick="speakCurrent()">🔊 듣기</button>
+        </div>
+        <div class="quiz-word" id="qzWord">相変わらず</div>
+        <div class="quiz-read" id="qzRead"></div>
+      </div>
+      <div class="quiz-options" id="qzOptions"></div>
+      <div class="arrow-dock" style="grid-template-columns:1fr 1.6fr;margin-top:auto;">
+        <button class="dock-btn dock-prev" onclick="prevCard()">← 이전</button>
+        <button class="dock-btn dock-next" id="qzNextBtn" onclick="nextCard()">다음 문제 →</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Stage Complete Modal -->
+<div class="modal-backdrop" id="completeModal">
+  <div class="modal-sheet">
+    <div class="complete-hero">
+      <div class="complete-badge" id="cmpBadge">STAGE 01 회독 완료!</div>
+      <div class="complete-h" id="cmpTitle">1회독 달성</div>
+      <div class="complete-p" id="cmpSub">50단어를 모두 확인했습니다.</div>
+    </div>
+    <div class="complete-stats">
+      <div class="cstat">
+        <div class="cstat-v" id="cmpMastered" style="color:var(--ok)">0</div>
+        <div class="cstat-l">통과/암기</div>
+      </div>
+      <div class="cstat">
+        <div class="cstat-v" id="cmpWeak" style="color:var(--danger)">0</div>
+        <div class="cstat-l">취약 표시</div>
+      </div>
+      <div class="cstat">
+        <div class="cstat-v" id="cmpLoops" style="color:var(--accent)">1</div>
+        <div class="cstat-l">누적 회독</div>
+      </div>
+    </div>
+    <button class="primary-full" id="cmpNextStageBtn" onclick="completeGoNextStage()">다음 단계로 바로 이동 →</button>
+    <button class="secondary-full" id="cmpWeakBtn" onclick="completeReviewWeak()">🔥 이 단계 취약 단어만 복습</button>
+    <button class="secondary-full" onclick="completeRestart()">↻ 이 단계 처음부터 다시 회독</button>
+    <button class="secondary-full" onclick="closeCompleteAndHome()">스테이지 허브로 돌아가기</button>
+  </div>
+</div>
+
+<!-- Wordlist Modal -->
+<div class="modal-backdrop" id="wordlistModal" onclick="if(event.target===this)closeModal('wordlistModal')">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <div class="modal-title" id="wlTitle">STAGE 01 단어 목록</div>
+      <button class="close-btn" onclick="closeModal('wordlistModal')">✕</button>
+    </div>
+    <div class="wl-list" id="wlList"></div>
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-backdrop" id="settingsModal" onclick="if(event.target===this)closeModal('settingsModal')">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <div class="modal-title">⚙️ 설정 & 데이터 관리</div>
+      <button class="close-btn" onclick="closeModal('settingsModal')">✕</button>
+    </div>
+
+    <div class="set-row">
+      <div>
+        <div class="set-label">자동 일본어 발음 (TTS)</div>
+        <div class="set-sub">카드가 넘어갈 때마다 원어민 발음 재생</div>
+      </div>
+      <button class="toggle-pill" id="setAutoTTS" onclick="toggleAutoTTS()">OFF</button>
+    </div>
+
+    <div class="set-row">
+      <div>
+        <div class="set-label">발음 재생 속도</div>
+        <div class="set-sub">일본어 음성 합성 속도 조절</div>
+      </div>
+      <button class="toggle-pill on" id="setRate" onclick="cycleRate()">1.0x</button>
+    </div>
+
+    <div class="set-row">
+      <div>
+        <div class="set-label">터치/퀴즈 효과음</div>
+        <div class="set-sub">Web Audio 경쾌한 피드백 사운드</div>
+      </div>
+      <button class="toggle-pill on" id="setSfx" onclick="toggleSfx()">ON</button>
+    </div>
+
+    <div class="set-row">
+      <div>
+        <div class="set-label">학습 기록 백업 / 복원</div>
+        <div class="set-sub">현재 회독 수·암기·즐겨찾기 JSON 저장</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="tiny-btn" onclick="exportBackup()">내보내기</button>
+        <button class="tiny-btn" onclick="document.getElementById('backupFile').click()">불러오기</button>
+        <input type="file" id="backupFile" accept=".json" style="display:none" onchange="importBackup(event)">
+      </div>
+    </div>
+
+    <div class="set-row">
+      <div>
+        <div class="set-label">2,900단어 CSV 내보내기</div>
+        <div class="set-sub">내장된 2,900개 전체 단어를 CSV로 저장</div>
+      </div>
+      <button class="tiny-btn" onclick="exportWordsCSV()">CSV 저장</button>
+    </div>
+
+    <div class="set-row" style="border-color:rgba(244,63,94,0.3)">
+      <div>
+        <div class="set-label" style="color:var(--danger)">학습 기록 초기화</div>
+        <div class="set-sub">단어 데이터는 유지되며 진도만 초기화됩니다</div>
+      </div>
+      <button class="tiny-btn" style="color:var(--danger);border-color:rgba(244,63,94,0.4)" onclick="resetProgress()">초기화</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// 2,900 Original Gojuon-Sorted N1 Vocabulary Embedded Directly (58 Stages x 50 Words)
+const RAW_WORDS = [["相変わらず","あいかわらず","여전히·변함없이"],["合図","あいず","신호"],["愛想","あいそ","붙임성·상냥함"],["愛着","あいちゃく","애착"],["相次ぐ","あいつぐ","잇따르다·연이어 일어나다"],["合間","あいま","틈·사이"],["曖昧","あいまい","애매하다·모호하다"],["曖昧模糊","あいまいもこ","애매모호"],["敢えて","あえて","굳이·감히"],["仰ぐ","あおぐ","우러러보다·청하다"],["垢","あか","때·찌든 때"],["証","あかし","증거·증명"],["明かす","あかす","밝히다·새우다"],["暁","あかつき","새벽·때"],["明るみ","あかるみ","밝은 곳·세상에 드러남"],["呆れる","あきれる","어이없어하다·기막히다"],["悪質","あくしつ","악질"],["明くる日","あくるひ","이튿날"],["揚げ足","あげあし","말꼬리"],["挙句","あげく","끝내·결국"],["阿漕","あこぎ","탐욕스러움·지독함"],["浅はか","あさはか","천박하다·생각이 얕다"],["朝焼け","あさやけ","아침노을"],["痣","あざ","멍·반점"],["欺く","あざむく","속이다·기만하다"],["鮮やか","あざやか","선명하다·훌륭하다"],["鮮やかな","あざやかな","선명한·멋진"],["足枷","あしかせ","족쇄"],["足掛かり","あしがかり","발판"],["足取り","あしどり","발걸음·행적"],["足並み","あしなみ","보조·발맞춤"],["足場","あしば","발판·거점"],["味わう","あじわう","맛보다·음미하다"],["与る","あずかる","참여하다·입다"],["焦る","あせる","초조해하다·서두르다"],["褪せる","あせる","빛이 바래다·퇴색하다"],["頭打ち","あたまうち","정체·한계 도달"],["当たり障り","あたりさわり","거리낌·지장"],["悪化","あっか","악화"],["呆気ない","あっけない","어이없다·싱겁다"],["圧縮","あっしゅく","압축"],["圧政","あっせい","압정"],["斡旋","あっせん","알선"],["圧着","あっちゃく","압착"],["圧迫","あっぱく","압박"],["扱い","あつかい","취급·대우"],["誂え向き","あつらえむき","안성맞춤"],["誂える","あつらえる","맞추다·주문 제작하다"],["宛先","あてさき","수신처"],["当て推量","あてずいりょう","어림짐작"],["宛名","あてな","수신인 이름"],["当て嵌まる","あてはまる","해당하다·들어맞다"],["宛てる","あてる","앞으로 보내다·충당하다"],["跡形","あとかた","흔적·자취"],["跡地","あとち","옛터·부지"],["跡継ぎ","あとつぎ","후계자·대물림"],["跡目","あとめ","가업·상속권"],["侮る","あなどる","업신여기다·얕보다"],["溢れる","あふれる","넘치다·가득하다"],["脂汗","あぶらあせ","식은땀"],["炙る","あぶる","굽다·불에 쬐다"],["綾","あや","무늬·곡절"],["危うい","あやうい","위태롭다"],["怪しい","あやしい","수상하다"],["操る","あやつる","조종하다·능숙하게 다루다"],["過ち","あやまち","잘못·과실"],["過つ","あやまつ","잘못하다"],["歩み","あゆみ","걸음·발자취"],["粗","あら","결점·흠"],["予め","あらかじめ","미리·사전에"],["粗方","あらかた","대부분·대강"],["荒削り","あらけずり","거칠게 깎음·미완성"],["荒らす","あらす","망치다·황폐하게 하다"],["粗筋","あらすじ","줄거리"],["争い","あらそい","다툼·분쟁"],["改まる","あらたまる","새로워지다·격식을 차리다"],["改める","あらためる","고치다·바꾸다"],["凡ゆる","あらゆる","모든·온갖"],["露わ","あらわ","노골적임·드러남"],["現れ","あらわれ","출현·나타남"],["有り余る","ありあまる","남아돌다"],["有り得る","ありえる","있을 수 있다"],["ありきたり","ありきたり","흔해 빠짐·평범함"],["有様","ありさま","모습·형편"],["有り触れる","ありふれる","흔해 빠지다"],["歩き回る","あるきまわる","돌아다니다"],["荒れる","あれる","거칠어지다·황폐해지다"],["併せる","あわせる","겸하다·아우르다"],["慌ただしい","あわただしい","분주하다·어수선하다"],["哀れ","あわれ","가엾음·애처로움"],["哀れむ","あわれむ","불쌍히 여기다·동정하다"],["安易","あんい","안이함·손쉬움"],["暗記","あんき","암기"],["暗殺","あんさつ","암살"],["暗礁","あんしょう","암초"],["暗示","あんじ","암시"],["暗転","あんてん","암전"],["安堵","あんど","안도"],["案の定","あんのじょう","아니나 다를까"],["案分","あんぶん","안분·비례 배분"],["暗黙","あんもく","암묵"],["安楽","あんらく","안락"],["言い換える","いいかえる","바꾸어 말하다"],["言い切る","いいきる","단언하다"],["言いふらす","いいふらす","소문을 퍼뜨리다"],["言い訳","いいわけ","변명"],["家柄","いえがら","집안·가문"],["家出","いえで","가출"],["異音","いおん","이음·이상한 소리"],["威嚇","いかく","위협·위혁"],["生かす","いかす","살리다·활용하다"],["遺憾","いかん","유감"],["如何せん","いかんせん","어찌할 도리가 없다"],["勢い","いきおい","기세·힘"],["生きがい","いきがい","삶의 보람"],["息切れ","いきぎれ","숨이 참"],["生き様","いきざま","삶의 방식"],["意気消沈","いきしょうちん","의기소침"],["意気投合","いきとうごう","의기투합"],["行き届く","いきとどく","구석구석 미치다·세심하다"],["域内","いきない","역내"],["生き残り","いきのこり","생존자"],["異郷","いきょう","이향·타향"],["異議","いぎ","이의"],["幾重","いくえ","몇 겹"],["育成","いくせい","육성"],["幾度","いくど","몇 번"],["幾分","いくぶん","어느 정도·다소"],["威厳","いげん","위엄"],["憩い","いこい","휴식·안식"],["移行","いこう","이행·전환"],["異国","いこく","이국"],["遺骨","いこつ","유골"],["居心地","いごこち","머무는 기분"],["潔い","いさぎよい","깨끗하다·미련 없다"],["遺産","いさん","유산"],["遺産相続","いさんそうぞく","유산 상속"],["遺志","いし","유지·남긴 뜻"],["意識的","いしきてき","의식적"],["意思疎通","いしそつう","의사소통"],["異質","いしつ","이질"],["遺失","いしつ","유실·분실"],["萎縮","いしゅく","위축"],["異色","いしょく","이색"],["意地","いじ","고집·오기"],["維持","いじ","유지"],["弄る","いじる","만지작거리다·건드리다"],["泉","いずみ","샘"],["威勢","いせい","위세·기세"],["遺跡","いせき","유적"],["移設","いせつ","이설"],["遺族","いぞく","유족"],["依存","いぞん","의존"],["委託","いたく","위탁"],["居た堪れない","いたたまれない","견딜 수 없다"],["頂","いただき","정상·꼭대기"],["痛手","いたで","큰 타격·중상"],["痛ましい","いたましい","애처롭다·참혹하다"],["痛み入る","いたみいる","황송하다·매우 고맙다"],["労る","いたわる","위로하다·보살피다"],["一員","いちいん","일원"],["一概に","いちがいに","일률적으로·단정 지어"],["著しい","いちじるしい","현저하다·두드러지다"],["一堂","いちどう","한자리"],["一任","いちにん","일임"],["一念","いちねん","일념"],["一抹","いちまつ","일말·약간의"],["一味","いちみ","한패·일당"],["一面識","いちめんしき","일면식"],["一目瞭然","いちもくりょうぜん","일목요연"],["一躍","いちやく","일약·단숨에"],["一縷","いちる","일루·한 가닥"],["一連","いちれん","일련"],["一括","いっかつ","일괄"],["一貫","いっかん","일관"],["一騎打ち","いっきうち","일대일 대결"],["一挙に","いっきょに","단숨에·일거에"],["一蹴","いっしゅう","일축"],["一斉","いっせい","일제히"],["一世一代","いっせいちだい","일생일대"],["一掃","いっそう","일소·말끔히 없앰"],["一帯","いったい","일대"],["一旦","いったん","일단"],["一致","いっち","일치"],["一朝一夕","いっちょういっせき","일조일석"],["一転","いってん","일전·급변"],["一敗","いっぱい","일패"],["一変","いっぺん","일변·완전히 바뀜"],["一報","いっぽう","일각의 소식·첫 보고"],["逸材","いつざい","인재·일재"],["逸話","いつわ","일화"],["偽る","いつわる","속이다·거짓말하다"],["意図","いと","의도"],["営む","いとなむ","영위하다·경영하다"],["暇","いとま","겨를·틈"],["否む","いなむ","부인하다·거절하다"],["古","いにしえ","옛날·태고"],["歪","いびつ","일그러짐·비뚤어짐"],["異変","いへん","이변"],["未だ","いまだ","아직·여전히"],["忌まわしい","いまわしい","불길하다·꺼림칙하다"],["異名","いみょう","이명·별명"],["癒やす","いやす","치유하다·달래다"],["意欲","いよく","의욕"],["苛立つ","いらだつ","안달하다·초조해지다"],["入り組む","いりくむ","복잡하게 얽히다"],["威力","いりょく","위력"],["彩る","いろどる","채색하다·물들이다"],["異論","いろん","이론·반대 의견"],["隠居","いんきょ","은거"],["陰湿","いんしつ","음습함·음흉함"],["隠蔽","いんぺい","은폐"],["飢える","うえる","굶주리다·갈망하다"],["右往左往","うおうさおう","우왕좌왕"],["伺う","うかがう","여쭙다·방문하다"],["窺う","うかがう","엿보다·살피다"],["浮かれる","うかれる","들뜨다·우쭐대다"],["浮き沈み","うきしずみ","부침·흥망성쇠"],["浮き彫り","うきぼり","부각·두드러짐"],["受け売り","うけうり","남의 말을 그대로 옮김"],["請け負う","うけおう","도급 맡다·책임지다"],["受け皿","うけざら","받침·수용 기관"],["受け継ぐ","うけつぐ","물려받다·계승하다"],["受け流す","うけながす","슬쩍 넘기다·받아넘기다"],["受け身","うけみ","수동적임"],["受け持つ","うけもつ","담당하다·맡다"],["蠢く","うごめく","꿈틀거리다·암약하다"],["潮","うしお","조수·바닷물"],["薄れる","うすれる","희미해지다·엷어지다"],["失せる","うせる","사라지다·잃다"],["嘘偽り","うそいつわり","거짓과 위선"],["歌い上げる","うたいあげる","찬양하다·노래하다"],["謳う","うたう","표방하다·내세우다"],["疑わしい","うたがわしい","의심스럽다"],["茹だる","うだる","푹 삶아지다·무덥다"],["内気","うちき","내성적임"],["打ち切る","うちきる","중단하다·마감하다"],["打ち砕く","うちくだく","산산조각 내다"],["打ち込む","うちこむ","몰두하다·박아 넣다"],["打ち立てる","うちたてる","수립하다·세우다"],["打ち解ける","うちとける","마음을 터놓다·허물없어지다"],["内輪","うちわ","내부·집안끼리"],["内訳","うちわけ","내역·명세"],["訴える","うったえる","호소하다·고소하다"],["鬱陶しい","うっとうしい","답답하다·우울하다"],["俯く","うつむく","고개를 숙이다"],["空ろ","うつろ","공허함·멍함"],["器","うつわ","그릇·인물됨"],["腕利き","うできき","실력자·능수능란한 사람"],["腕組み","うでぐみ","팔짱 끼기"],["疎い","うとい","어둡다·서투르다"],["疎ましい","うとましい","꺼림칙하다·귀찮다"],["促し","うながし","촉구"],["促す","うながす","촉구하다·재촉하다"],["頷く","うなずく","고개를 끄덕이다"],["唸る","うなる","신음하다·감탄하다"],["自惚れ","うぬぼれ","자만·우쭐댐"],["奪い合う","うばいあう","서로 빼앗다·쟁탈하다"],["産声","うぶごえ","첫울음·탄생"],["生まれつき","うまれつき","타고남·선천적"],["生み出す","うみだす","만들어 내다·창출하다"],["埋め合わせる","うめあわせる","보충하다·만회하다"],["埋め尽くす","うめつくす","가득 메우다"],["埋もれる","うもれる","파묻히다·빛을 보지 못하다"],["敬う","うやまう","공경하다·존경하다"],["有耶無耶","うやむや","유야무야·흐지부지"],["浦","うら","포구·해안"],["裏書き","うらがき","배서·증명"],["裏切る","うらぎる","배신하다"],["裏工作","うらこうさく","이면 공작"],["裏付け","うらづけ","뒷받침·증거"],["裏目","うらめ","역효과·반대 결과"],["売り上げ","うりあげ","매출"],["売り切れ","うりきれ","매진"],["売り捌く","うりさばく","팔아 치우다·판매하다"],["売り出す","うりだす","시판하다·이름을 날리다"],["潤う","うるおう","윤택해지다·촉촉해지다"],["漆","うるし","옻칠"],["麗しい","うるわしい","아름답다·우아하다"],["憂い","うれい","근심·걱정"],["憂える","うれえる","근심하다·염려하다"],["噂話","うわさばなし","소문·뒷이야기"],["上澄み","うわずみ","윗물·표면"],["上辺","うわべ","겉모습·표면"],["上回る","うわまわる","웃돌다·상회하다"],["上向き","うわむき","상향세·회복세"],["運気","うんき","운기·운세"],["運行","うんこう","운행"],["運賃","うんちん","운임"],["雲泥","うんでい","운니·하늘과 땅 차이"],["運用","うんよう","운용"],["栄華","えいが","영화·번영"],["栄枯盛衰","えいこせいすい","영고성쇠"],["永続","えいぞく","영속"],["英断","えいだん","영단·과감한 결단"],["鋭敏","えいびん","예민함"],["永眠","えいみん","영면"],["英雄","えいゆう","영웅"],["営利","えいり","영리"],["鋭利","えいり","예리함"],["益金","えききん","익금·수익금"],["液状","えきじょう","액상"],["抉る","えぐる","도려내다·파고들다"],["餌","えさ","먹이·미끼"],["会釈","えしゃく","가벼운 목례"],["枝分かれ","えだわかれ","가지가 갈라짐·분기"],["越境","えっきょう","월경·국경을 넘음"],["閲覧","えつらん","열람"],["得手","えて","장기·특기"],["獲物","えもの","사냥감·전리품"],["沿革","えんかく","연혁"],["円滑","えんかつ","원활"],["沿岸","えんがん","연안"],["婉曲","えんきょく","완곡함"],["縁起","えんぎ","길조·유래"],["縁故","えんこ","연고"],["遠視","えんし","원시"],["演出","えんしゅつ","연출"],["延焼","えんしょう","연소·불이 번짐"],["遠征","えんせい","원정"],["沿線","えんせん","연선·노선 주변"],["延滞","えんたい","연체"],["遠大","えんだい","원대함"],["縁談","えんだん","혼담"],["炎天","えんてん","염천·뙤약볕"],["塩分","えんぶん","염분"],["円満","えんまん","원만함"],["延命","えんめい","연명"],["追い討ち","おいうち","설상가상·추격"],["追い越す","おいこす","추월하다"],["追い込む","おいこむ","몰아넣다"],["生い立ち","おいたち","성장 과정·내력"],["追い立てる","おいたてる","몰아내다·재촉하다"],["追い出す","おいだす","쫓아내다"],["老いる","おいる","늙다"],["応急","おうきゅう","응급"],["応酬","おうしゅう","응수·주고받음"],["往生","おうじょう","왕생·꼼짝 못함"],["応戦","おうせん","응전"],["応対","おうたい","응대"],["応諾","おうだく","응낙·승낙"],["凹凸","おうとつ","요철·울퉁불퉁함"],["往年","おうねん","왕년"],["欧米","おうべい","구미·유럽과 미국"],["横暴","おうぼう","횡포·난폭함"],["往来","おうらい","왕래"],["大当たり","おおあたり","대박·큰 성공"],["大慌て","おおあわて","크게 당황함"],["大柄","おおがら","큰 체격·큰 무늬"],["大口","おおぐち","거액·대량"],["大御所","おおごしょ","거물·원로"],["大雑把","おおざっぱ","대충대충·엉성함"],["大潮","おおしお","사리·만조"],["大筋","おおすじ","큰 줄기·대략의 줄거리"],["大粒","おおつぶ","굵은 알갱이"],["大恥","おおはじ","큰 망신"],["大幅","おおはば","대폭"],["大盤振る舞い","おおばんぶるまい","후한 대접"],["大まか","おおまか","대략적임·너그러움"],["概ね","おおむね","대체로·대개"],["大物","おおもの","거물"],["公","おおやけ","공적임·공공"],["おかげさま","おかげさま","덕분"],["侵す","おかす","침범하다·침해하다"],["冒す","おかす","무릅쓰다"],["拝む","おがむ","절하다·빌다"],["補う","おぎなう","보충하다·메우다"],["臆病","おくびょう","겁이 많음"],["奥ゆかしい","おくゆかしい","그윽하다·기품 있다"],["おこがましい","おこがましい","주제넘다·외람되다"],["厳か","おごそか","엄숙하다·장엄하다"],["奢る","おごる","한턱내다·사치하다"],["収まり","おさまり","마무리·수습"],["修める","おさめる","닦다·수료하다"],["治める","おさめる","다스리다·진정시키다"],["納める","おさめる","납부하다·거두다"],["押し売り","おしうり","강매"],["押し込む","おしこむ","밀어 넣다"],["押し出す","おしだす","밀어내다"],["押し通す","おしとおす","끝까지 밀고 나가다"],["惜しみない","おしみない","아낌없는"],["惜しむ","おしむ","아까워하다·아쉬워하다"],["お喋り","おしゃべり","수다"],["押し寄せる","おしよせる","밀려들다·쇄도하다"],["お節介","おせっかい","오지랖·참견"],["お粗末","おそまつ","변변치 못함·허술함"],["恐れ入る","おそれいる","황송하다·탄복하다"],["恐れ多い","おそれおおい","황송하다·두렵다"],["煽てる","おだてる","추켜세우다·부추기다"],["陥る","おちいる","빠지다·함락되다"],["落ち込む","おちこむ","우울해지다·떨어지다"],["落ち度","おちど","과실·결점"],["億劫","おっくう","귀찮음·성가심"],["陥れる","おとしいれる","함정에 빠뜨리다"],["怯える","おびえる","겁먹다·떨다"],["脅かす","おびやかす","위협하다"],["覚束ない","おぼつかない","미덥지 못하다·어설프다"],["趣","おもむき","정취·운치"],["思惑","おもわく","속셈·예상"],["恩恵","おんけい","은혜·혜택"],["温厚","おんこう","온후함"],["恩讐","おんしゅう","은수·은혜와 원한"],["温床","おんしょう","온상"],["恩人","おんじん","은인"],["温存","おんぞん","온존·그대로 보존"],["改革","かいかく","개혁"],["快活","かいかつ","쾌활함"],["回帰","かいき","회귀"],["懐疑","かいぎ","회의·의심"],["会見","かいけん","회견"],["解雇","かいこ","해고"],["介護","かいご","간병·돌봄"],["介在","かいざい","개재·사이에 낌"],["解釈","かいしゃく","해석"],["改修","かいしゅう","개수·보수"],["介助","かいじょ","보조·도움"],["解除","かいじょ","해제"],["改訂","かいてい","개정"],["解凍","かいとう","해동"],["街道","かいどう","가도·큰길"],["海抜","かいばつ","해발"],["改変","かいへん","개변·바꿈"],["解剖","かいぼう","해부"],["皆無","かいむ","개무·전혀 없음"],["解明","かいめい","해명"],["返り討ち","かえりうち","역습·되치기"],["省みる","かえりみる","반성하다·돌아보다"],["抱える","かかえる","안다·떠안다"],["掲げる","かかげる","내걸다·게양하다"],["係わり","かかわり","관계·관련"],["関わる","かかわる","관계되다"],["書き換える","かきかえる","고쳐 쓰다·갱신하다"],["書き留める","かきとめる","적어 두다·메모하다"],["垣根","かきね","울타리"],["画一","かくいつ","획일"],["画策","かくさく","획책"],["拡散","かくさん","확산"],["確証","かくしょう","확증"],["核心","かくしん","핵심"],["革新","かくしん","혁신"],["拡充","かくじゅう","확충"],["格納","かくのう","격납·보관"],["隔離","かくり","격리"],["隠れ蓑","かくれみの","은신처·위장막"],["駆けつける","かけつける","달려오다"],["駆け引き","かけひき","흥정·밀당·전략"],["欠ける","かける","부족하다·이지러지다"],["賭ける","かける","걸다·도박하다"],["影絵","かげえ","그림자놀이"],["陰口","かげぐち","험담·뒷담화"],["陽炎","かげろう","아지랑이"],["囲い","かこい","울타리·둘러쌈"],["下降","かこう","하강"],["重ねる","かさねる","겹치다·거듭하다"],["嵩張る","かさばる","부피가 크다"],["嵩む","かさむ","불어나다·부피가 커지다"],["畏まる","かしこまる","공손히 대하다·긴장하다"],["過失","かしつ","과실·실수"],["過剰","かじょう","과잉"],["箇条書き","かじょうがき","조목별 기재"],["微か","かすか","희미함·어렴풋함"],["掠める","かすめる","스치다·가로채다"],["仮説","かせつ","가설"],["河川","かせん","하천"],["課税","かぜい","과세"],["過多","かた","과다"],["片想い","かたおもい","짝사랑"],["敵","かたき","원수·적수"],["片言","かたこと","서툰 말·옹알이"],["片隅","かたすみ","한구석"],["片手間","かたてま","짬짬이·부업 삼아"],["塊","かたまり","덩어리"],["形見","かたみ","유품"],["傾ける","かたむける","기울이다"],["固める","かためる","굳히다·다지다"],["語らい","かたらい","정담·대화"],["騙る","かたる","사칭하다·속이다"],["過大","かだい","과대"],["価値観","かちかん","가치관"],["勝ち気","かちき","지기 싫어하는 성격"],["活気","かっき","활기"],["画期","かっき","획기"],["勝手","かって","제멋대로·사정"],["葛藤","かっとう","갈등"],["活発","かっぱつ","활발함"],["割愛","かつあい","할애·아깝지만 생략함"],["担ぐ","かつぐ","어깨에 메다·추대하다"],["嘗て","かつて","일찍이·예전에"],["活動","かつどう","활동"],["活用","かつよう","활용"],["課程","かてい","교육 과정"],["過渡期","かとき","과도기"],["過度","かど","과도함"],["稼働","かどう","가동"],["叶う","かなう","이루어지다·맞먹다"],["敵う","かなう","대적하다·당해내다"],["奏でる","かなでる","연주하다"],["兼ね合い","かねあい","균형·조화"],["予て","かねて","전부터·일찍이"],["過半数","かはんすう","과반수"],["過敏","かびん","과민함"],["被る","かぶる","뒤집어쓰다·입다"],["貨幣","かへい","화폐"],["過保護","かほご","과보호"],["構える","かまえる","자세를 취하다·차리다"],["噛み合う","かみあう","맞물리다"],["過密","かみつ","과밀"],["醸し出す","かもしだす","자아내다·풍기다"],["痒い","かゆい","가렵다"],["空振り","からぶり","헛스윙·허탕"],["空回り","からまわり","헛돌기"],["絡む","からむ","얽히다·시비를 걸다"],["刈る","かる","베다·깎다"],["加齢","かれい","가령·노화"],["華麗","かれい","화려함"],["嗄れる","かれる","목이 쉬다"],["家老","かろう","가로·중신"],["過労","かろう","과로"],["軽やか","かろやか","경쾌함·가벼움"],["可愛いがる","かわいがる","귀여워하다"],["可愛らしい","かわいらしい","사랑스럽다"],["交わす","かわす","주고받다·피하다"],["躱す","かわす","몸을 피하다·받아넘기다"],["変わり種","かわりだね","별종·특이한 사람"],["代わり映え","かわりばえ","바뀐 보람"],["簡易化","かんいか","간소화"],["喚起","かんき","환기"],["換気","かんき","환기·통풍"],["完結","かんけつ","완결"],["簡潔","かんけつ","간결함"],["刊行","かんこう","간행"],["慣行","かんこう","관행"],["敢行","かんこう","감행"],["監査","かんさ","감사·조사"],["換算","かんさん","환산"],["監視","かんし","감시"],["慣習","かんしゅう","관습"],["観衆","かんしゅう","관중"],["勧奨","かんしょう","권장"],["干渉","かんしょう","간섭"],["緩衝","かんしょう","완충"],["観賞","かんしょう","관상"],["間食","かんしょく","간식"],["勘定","かんじょう","계산·셈"],["環状","かんじょう","환상·고리 모양"],["完遂","かんすい","완수"],["感性","かんせい","감성"],["歓声","かんせい","환성"],["管制","かんせい","관제"],["関節","かんせつ","관절"],["幹線","かんせん","간선"],["感染","かんせん","감염"],["簡素","かんそ","간소함"],["観測","かんそく","관측"],["観点","かんてん","관점"],["勘当","かんどう","의절·쫓아냄"],["官能","かんのう","관능"],["簡明","かんめい","간명함"],["勧誘","かんゆう","권유"],["寛容","かんよう","관용"],["慣用","かんよう","관용·습관적 사용"],["完了","かんりょう","완료"],["官僚","かんりょう","관료"],["貫禄","かんろく","관록·위엄"],["害悪","がいあく","해악"],["概算","がいさん","개산·어림 계산"],["凱旋","がいせん","개선·승리 귀환"],["害虫","がいちゅう","해충"],["街頭","がいとう","가두·길거리"],["概念","がいねん","개념"],["外来","がいらい","외래"],["合致","がっち","합치·일치"],["我慢","がまん","인내·참음"],["頑丈","がんじょう","튼튼함"],["元旦","がんたん","설날 아침"],["含蓄","がんちく","함축"],["眼目","がんもく","안목·핵심"],["含有","がんゆう","함유"],["機運","きうん","기운·추세"],["気鋭","きえい","기예·신진 기예"],["気後れ","きおくれ","주눅 듦·기죽음"],["規格","きかく","규격"],["基幹","きかん","기간·핵심"],["気管","きかん","기관지"],["飢餓","きが","기아·굶주림"],["気概","きがい","기개"],["気兼ね","きがね","눈치 봄·어려워함"],["気軽","きがる","부담 없음·가벼움"],["帰結","きけつ","귀결"],["危険","きけん","위험"],["起源","きげん","기원"],["奇行","きこう","기행·기이한 행동"],["寄稿","きこう","기고"],["紀行","きこう","기행"],["帰国","きこく","귀국"],["記載","きさい","기재"],["気障","きざ","재수 없음·거드름"],["刻む","きざむ","새기다·잘게 썰다"],["希少","きしょう","희소함"],["気性","きしょう","기질·성격"],["起床","きしょう","기상·일어남"],["期日","きじつ","기일"],["規準","きじゅん","규준"],["机上","きじょう","탁상·책상 위"],["気丈","きじょう","꿋꿋함·강단 있음"],["寄生","きせい","기생"],["帰省","きせい","귀성"],["規制","きせい","규제"],["奇跡","きせき","기적"],["気絶","きぜつ","기절"],["起訴","きそ","기소"],["既存","きそん","기존"],["希代","きたい","희대·드묾"],["機体","きたい","기체·동체"],["鍛える","きたえる","단련하다"],["基調","きちょう","기조"],["記帳","きちょう","기장·장부 기록"],["生粋","きっすい","순수함·진짜배기"],["吉報","きっぽう","길보·좋은 소식"],["気遣い","きづかい","염려·배려"],["既定","きてい","기정"],["機転","きてん","기지·재치"],["起点","きてん","기점"],["気筒","きとう","기통"],["奇特","きとく","기특함"],["起動","きどう","기동·작동"],["祈念","きねん","기원"],["帰納","きのう","귀납"],["気品","きひん","기품"],["起伏","きふく","기복"],["気前","きまえ","인심·배포"],["気まずい","きまずい","어색하다·서먹하다"],["決まり","きまり","규칙·결말"],["気密","きみつ","기밀·밀폐"],["奇妙","きみょう","기묘함"],["脚色","きゃくしょく","각색"],["客観","きゃっかん","객관"],["脚光","きゃっこう","각광"],["救援","きゅうえん","구원"],["嗅覚","きゅうかく","후각"],["休刊","きゅうかん","휴간"],["急遽","きゅうきょ","급거·서둘러"],["究極","きゅうきょく","궁극"],["球根","きゅうこん","구근·알뿌리"],["救済","きゅうさい","구제"],["吸収","きゅうしゅう","흡수"],["急須","きゅうす","차 주전자"],["窮する","きゅうする","궁지에 몰리다"],["旧跡","きゅうせき","유적지"],["休息","きゅうそく","휴식"],["急増","きゅうぞう","급증"],["糾弾","きゅうだん","규탄"],["窮地","きゅうち","궁지"],["急騰","きゅうとう","급등"],["給与","きゅうよ","급여"],["急落","きゅうらく","급락"],["給料","きゅうりょう","급료·월급"],["驚異","きょうい","경이"],["凶器","きょうき","흉기"],["狂気","きょうき","광기"],["狭義","きょうぎ","협의·좁은 의미"],["教訓","きょうくん","교훈"],["強硬","きょうこう","강경함"],["強行","きょうこう","강행"],["恐慌","きょうこう","공황"],["共産","きょうさん","공산"],["教材","きょうざい","교재"],["恐縮","きょうしゅく","송구함·황송함"],["共振","きょうしん","공진"],["共生","きょうせい","공생"],["強制","きょうせい","강제"],["矯正","きょうせい","교정"],["協調","きょうちょう","협조"],["協定","きょうてい","협정"],["脅迫","きょうはく","협박"],["共謀","きょうぼう","공모"],["凶暴","きょうぼう","흉포함"],["共鳴","きょうめい","공명"],["共有","きょうゆう","공유"],["虚偽","きょぎ","허위"],["極限","きょくげん","극한"],["局面","きょくめん","국면"],["曲解","きょっかい","곡해"],["拠点","きょてん","거점"],["拒否","きょひ","거부"],["虚無","きょむ","허무"],["亀裂","きれつ","균열·금"],["際立つ","きわだつ","두드러지다·돋보이다"],["極まる","きわまる","극에 달하다"],["極める","きわめる","극한에 이르다·통달하다"],["均衡","きんこう","균형"],["近視","きんし","근시"],["均質","きんしつ","균질"],["均等","きんとう","균등"],["禁物","きんもつ","금물"],["偽装","ぎそう","위장"],["逆襲","ぎゃくしゅう","역습"],["虐待","ぎゃくたい","학대"],["逆境","ぎゃっきょう","역경"],["牛耳る","ぎゅうじる","쥐고 흔들다·장악하다"],["仰々しい","ぎょうぎょうしい","거창하다·과장되다"],["業種","ぎょうしゅ","업종"],["凝縮","ぎょうしゅく","응축"],["仰天","ぎょうてん","경악·깜짝 놀람"],["儀礼","ぎれい","의례"],["吟味","ぎんみ","음미·면밀한 검토"],["悔い","くい","후회"],["食い違う","くいちがう","어긋나다"],["空虚","くうきょ","공허"],["空前","くうぜん","공전·전례 없음"],["空論","くうろん","공론·탁상공론"],["区画","くかく","구획"],["区間","くかん","구간"],["括る","くくる","묶다·정리하다"],["潜る","くぐる","빠져나가다·잠수하다"],["砕ける","くだける","부서지다·허물없어지다"],["下り","くだり","내리막·구절"],["口出し","くちだし","참견"],["口調","くちょう","말투·어조"],["朽ちる","くちる","썩다·노후화되다"],["屈託","くったく","근심·구김살"],["覆す","くつがえす","뒤집다·번복하다"],["屈辱","くつじょく","굴욕"],["寛ぐ","くつろぐ","편안히 쉬다"],["くどい","くどい","장황하다·느끼하다"],["苦難","くなん","고난"],["苦肉","くにく","고육지책"],["配る","くばる","나누어 주다·베풀다"],["区分","くぶん","구분"],["組み合わせ","くみあわせ","조합"],["組み込む","くみこむ","짜 넣다·포함시키다"],["汲む","くむ","물을 긷다·헤아리다"],["位","くらい","지위·등급"],["比べ物","くらべもの","비교 대상"],["繰り上げる","くりあげる","앞당기다"],["繰り越す","くりこす","이월하다"],["繰り下げる","くりさげる","미루다·연기하다"],["狂う","くるう","미치다·어긋나다"],["包む","くるむ","감싸다·포장하다"],["玄人","くろうと","전문가"],["咥える","くわえる","입에 물다"],["加わる","くわわる","더해지다·합류하다"],["薫陶","くんとう","훈도·가르침"],["群衆","ぐんしゅう","군중"],["群を抜く","ぐんをぬく","발군이다·뛰어나다"],["敬意","けいい","경의"],["軽快","けいかい","경쾌함"],["景観","けいかん","경관"],["契機","けいき","계기"],["軽減","けいげん","경감"],["稽古","けいこ","연습·수련"],["傾斜","けいしゃ","경사"],["継承","けいしょう","계승"],["系統","けいとう","계통"],["啓発","けいはつ","계발·계몽"],["軽微","けいび","경미함"],["経由","けいゆ","경유"],["形容","けいよう","형용"],["経歴","けいれき","경력"],["系列","けいれつ","계열"],["痙攣","けいれん","경련"],["決行","けっこう","결행"],["結構","けっこう","훌륭함·꽤"],["決裁","けっさい","결재"],["決算","けっさん","결산"],["結晶","けっしょう","결정체"],["結成","けっせい","결성"],["結束","けっそく","결속"],["決着","けっちゃく","결착·마무리"],["決闘","けっとう","결투"],["欠如","けつじょ","결여"],["欠乏","けつぼう","결핍"],["結末","けつまつ","결말"],["蹴飛ばす","けとばす","걷어차다·일축하다"],["健気","けなげ","기특함·갸륵함"],["懸念","けねん","우려·염려"],["気配","けはい","기색·낌새"],["蹴る","ける","차다·거절하다"],["険しい","けわしい","험준하다·사납다"],["険悪","けんあく","험악함"],["喧嘩","けんか","싸움"],["兼業","けんぎょう","겸업"],["堅固","けんご","견고함"],["検察","けんさつ","검찰"],["健在","けんざい","건재"],["懸賞","けんしょう","현상·경품"],["検証","けんしょう","검증"],["堅持","けんじ","견지"],["検事","けんじ","검사(직업)"],["牽制","けんせい","견제"],["健全","けんぜん","건전함"],["建造","けんぞう","건조"],["見地","けんち","견지·관점"],["顕著","けんちょ","현저함"],["献納","けんのう","헌납"],["懸命","けんめい","필사적임"],["賢明","けんめい","현명함"],["激増","げきぞう","격증"],["劇的","げきてき","극적임"],["激務","げきむ","격무"],["激励","げきれい","격려"],["下水","げすい","하수"],["月謝","げっしゃ","월사금·수강료"],["下品","げひん","천박함·저속함"],["幻覚","げんかく","환각"],["現行","げんこう","현행"],["厳守","げんしゅ","엄수"],["厳粛","げんしゅく","엄숙함"],["原初","げんしょ","원초"],["厳重","げんじゅう","엄중함"],["現状","げんじょう","현상·현재 상황"],["源泉","げんせん","원천"],["減速","げんそく","감속"],["減点","げんてん","감점"],["原動力","げんどうりょく","원동력"],["現場","げんば","현장"],["幻滅","げんめつ","환멸"],["減免","げんめん","감면"],["光栄","こうえい","광영·영광"],["交易","こうえき","교역"],["公益","こうえき","공익"],["講演","こうえん","강연"],["航海","こうかい","항해"],["好機","こうき","호기·좋은 기회"],["後期","こうき","후기"],["好況","こうきょう","호황"],["広義","こうぎ","광의"],["後継","こうけい","후계"],["口語","こうご","구어"],["交錯","こうさく","교착·뒤섞임"],["公私","こうし","공사·공과 사"],["格子","こうし","격자"],["行使","こうし","행사"],["口実","こうじつ","구실·핑계"],["口述","こうじゅつ","구술"],["厚生","こうせい","후생"],["後世","こうせい","후세"],["更生","こうせい","갱생"],["校正","こうせい","교정"],["鉱石","こうせき","광석"],["高層","こうそう","고층"],["後続","こうぞく","후속"],["公定","こうてい","공정·공식 결정"],["工程","こうてい","공정"],["行程","こうてい","노정·여정"],["光度","こうど","광도"],["硬度","こうど","경도"],["後任","こうにん","후임"],["勾配","こうばい","경사·기울기"],["交付","こうふ","교부"],["公募","こうぼ","공모"],["公用","こうよう","공용"],["紅葉","こうよう","단풍"],["高揚","こうよう","고양"],["拘留","こうりゅう","구류"],["綱領","こうりょう","강령"],["肥える","こえる","살찌다·비옥해지다"],["枯渇","こかつ","고갈"],["焦がす","こがす","태우다·애태우다"],["酷使","こくし","혹사"],["告示","こくじ","고시"],["克明","こくめい","극명함·상세함"],["国連","こくれん","유엔"],["漕ぐ","こぐ","젓다·페달 밟다"],["心当たり","こころあたり","짐작 가는 데"],["心得る","こころえる","알아두다·숙지하다"],["志","こころざし","뜻·포부"],["志す","こころざす","뜻을 두다·지망하다"],["心強い","こころづよい","든든하다"],["試みる","こころみる","시도하다"],["快い","こころよい","유쾌하다·기분 좋다"],["固執","こしつ","고집"],["拵える","こしらえる","만들다·차리다"],["誇示","こじ","과시"],["こじつける","こじつける","억지로 갖다 붙이다"],["こじれる","こじれる","꼬이다·악화되다"],["擦る","こする","문지르다"],["梢","こずえ","나뭇가지 끝"],["個体","こたい","개체"],["固体","こたい","고체"],["誇大","こだい","과대"],["こだわる","こだわる","구애되다·집착하다"],["誇張","こちょう","과장"],["こっそり","こっそり","몰래·슬쩍"],["骨董","こっとう","골동품"],["事柄","ことがら","사항·일"],["悉く","ことごとく","모조리·죄다"],["殊に","ことに","특히·더욱이"],["言葉遣い","ことばづかい","말씨·언어 사용"],["寿","ことぶき","축하·장수"],["粉々","こなごな","산산조각"],["こなす","こなす","소화하다·척척 해내다"],["拒む","こばむ","거부하다·막다"],["零す","こぼす","엎지르다·불평하다"],["零れる","こぼれる","흘러넘치다"],["細やか","こまやか","세심함·자상함"],["込める","こめる","담다·집중하다"],["固有","こゆう","고유"],["堪える","こらえる","참다·견디다"],["凝らす","こらす","집중하다·공들이다"],["懲りる","こりる","혼나다·질리다"],["凝る","こる","열중하다·결리다"],["懇親","こんしん","친목·간친"],["懇切","こんせつ","친절하고 상세함"],["根絶","こんぜつ","근절"],["懇談","こんだん","간담"],["根底","こんてい","근저·뿌리"],["建立","こんりゅう","건립"],["強引","ごういん","억지·강압적임"],["豪快","ごうかい","호쾌함"],["強情","ごうじょう","고집불통"],["豪勢","ごうせい","호화로움·굉장함"],["傲慢","ごうまん","오만함"],["拷問","ごうもん","고문"],["極秘","ごくひ","극비"],["極楽","ごくらく","극락"],["差異","さい","차이"],["再会","さいかい","재회"],["再開","さいかい","재개"],["細工","さいく","세공·잔재주"],["採掘","さいくつ","채굴"],["歳月","さいげつ","세월"],["採算","さいさん","채산·수지타산"],["祭祀","さいし","제사"],["細心","さいしん","세심함"],["再生","さいせい","재생"],["最前線","さいぜんせん","최전선"],["催促","さいそく","재촉·독촉"],["採択","さいたく","채택"],["最低限","さいていげん","최저한"],["最適","さいてき","최적"],["再発","さいはつ","재발"],["栽培","さいばい","재배"],["細分","さいぶん","세분"],["幸い","さいわい","다행히·행복"],["遮る","さえぎる","가로막다·방해하다"],["逆上る","さかのぼる","거슬러 올라가다"],["逆らう","さからう","거스르다·반항하다"],["先駆け","さきがけ","선구·선봉"],["先立つ","さきだつ","앞서다·먼저 세상을 떠나다"],["先延ばし","さきのばし","미룸·연기"],["詐欺","さぎ","사기"],["策","さく","책략·방책"],["削減","さくげん","삭감"],["錯誤","さくご","착오"],["削除","さくじょ","삭제"],["錯綜","さくそう","착종·뒤얽힘"],["策定","さくてい","책정"],["探る","さぐる","더듬어 찾다·떠보다"],["裂ける","さける","찢어지다·갈라지다"],["支える","ささえる","지탱하다·뒷받침하다"],["捧げる","ささげる","바치다·헌신하다"],["囁く","ささやく","속삭이다"],["差し掛かる","さしかかる","다다르다·접어들다"],["指図","さしず","지시·참견"],["差し支える","さしつかえる","지장이 있다"],["差し控える","さしひかえる","삼가다·자제하다"],["差し引く","さしひく","공제하다·빼다"],["流石","さすが","과연·역시"],["授かる","さずかる","하사받다·타고나다"],["定まる","さだまる","정해지다·안정되다"],["定める","さだめる","정하다·규정하다"],["刷新","さっしん","쇄신"],["察する","さっする","짐작하다·헤아리다"],["早速","さっそく","즉시·곧바로"],["殺到","さっとう","쇄도"],["諭す","さとす","타이르다"],["捌く","さばく","처리하다·손질하다"],["裁く","さばく","재판하다·심판하다"],["寂れる","さびれる","쇠퇴하다·쓸쓸해지다"],["様変わり","さまがわり","완전히 달라짐"],["様々","さまざま","가지각색·다양함"],["彷徨う","さまよう","방황하다·헤매다"],["冷める","さめる","식다·깨다"],["褪める","さめる","빛이 바래다"],["左右","さゆう","좌우·영향을 미침"],["作用","さよう","작용"],["晒す","さらす","드러내다·노출시키다"],["更地","さらち","나대지·빈터"],["騒がしい","さわがしい","시끄럽다·어수선하다"],["爽やか","さわやか","상쾌함·산뜻함"],["障る","さわる","해롭다·거슬리다"],["参観","さんかん","참관"],["散財","さんざい","산재·돈을 낭비함"],["算出","さんしゅつ","산출·계산"],["参照","さんしょう","참조"],["惨事","さんじ","참사"],["賛成","さんせい","찬성"],["賛同","さんどう","찬동"],["賛否","さんぴ","찬반"],["産物","さんぶつ","산물"],["散漫","さんまん","산만함"],["残酷","ざんこく","잔혹함"],["斬新","ざんしん","참신함"],["残党","ざんとう","잔당"],["残忍","ざんにん","잔인함"],["残余","ざんよ","잔여"],["残留","ざんりゅう","잔류"],["仕上がり","しあがり","마무리·완성도"],["思案","しあん","사안·궁리"],["飼育","しいく","사육"],["仕入れる","しいれる","매입하다·습득하다"],["支援","しえん","지원"],["塩加減","しおかげん","간·소금 조절"],["死角","しかく","사각지대"],["視覚","しかく","시각"],["然るべき","しかるべき","마땅한·적절한"],["士気","しき","사기·의욕"],["敷居","しきい","문턱"],["色彩","しきさい","색채"],["識別","しきべつ","식별"],["仕切る","しきる","칸막이하다·주도하다"],["資金","しきん","자금"],["茂る","しげる","우거지다"],["資源","しげん","자원"],["嗜好","しこう","기호·취향"],["指向","しこう","지향"],["施行","しこう","시행(법령)"],["試行","しこう","시행"],["示唆","しさ","시사·암시"],["試算","しさん","시산·시험 계산"],["資産","しさん","자산"],["資質","ししつ","자질"],["私事","しじ","사사로운 일"],["私塾","しじゅく","사설 학원"],["至上","しじょう","지상·최고"],["詩情","しじょう","시정"],["沈む","しずむ","가라앉다·우울해지다"],["姿勢","しせい","자세"],["市井","しせい","시정·민간"],["史跡","しせき","사적·유적"],["施設","しせつ","시설"],["私設","しせつ","사설"],["思想","しそう","사상"],["試走","しそう","시주·시험 주행"],["慕う","したう","사모하다·그리워하다"],["従う","したがう","따르다·복종하다"],["親しむ","したしむ","친숙해지다·가까이하다"],["下調べ","したしらべ","사전 조사"],["したたか","したたか","만만찮음·독함"],["下積み","したづみ","밑바닥 생활"],["仕立てる","したてる","재봉하다·꾸미다"],["湿気","しっけ","습기"],["執行","しっこう","집행"],["失効","しっこう","실효·효력 상실"],["失策","しっさく","실책"],["失職","しっしょく","실직"],["質素","しっそ","질소·검소함"],["失墜","しっつい","실추"],["嫉妬","しっと","질투"],["私邸","してい","사저"],["指摘","してき","지적"],["詩的","してき","시적임"],["視点","してん","시점·관점"],["品揃え","しなぞろえ","상품 구색"],["しなやか","しなやか","유연함·나긋나긋함"],["凌ぐ","しのぐ","견디다·능가하다"],["忍ぶ","しのぶ","참다·숨다"],["市販","しはん","시판"],["芝居","しばい","연극·연기"],["暫く","しばらく","잠시·오랫동안"],["縛る","しばる","묶다·구속하다"],["痺れる","しびれる","저리다·마비되다"],["渋い","しぶい","떫다·차분하고 멋지다"],["渋る","しぶる","망설이다·꺼리다"],["紙幣","しへい","지폐"],["脂肪","しぼう","지방"],["絞る","しぼる","짜다·좁히다"],["始末","しまつ","처리·뒤처리"],["染みる","しみる","스며들다·시리다"],["使命","しめい","사명"],["締め切り","しめきり","마감"],["締め出す","しめだす","내쫓다·배제하다"],["占める","しめる","차지하다"],["灼熱","しゃくねつ","작열"],["釈放","しゃくほう","석방"],["借用","しゃくよう","차용"],["社交","しゃこう","사교"],["謝罪","しゃざい","사죄"],["謝絶","しゃぜつ","사절·거절"],["遮断","しゃだん","차단"],["斜面","しゃめん","사면·비탈"],["洒落","しゃれ","멋·말장난"],["視野","しや","시야"],["収益","しゅうえき","수익"],["終焉","しゅうえん","종언·끝"],["周期","しゅうき","주기"],["就業","しゅうぎょう","취업·근무"],["終結","しゅうけつ","종결"],["集結","しゅうけつ","집결"],["就航","しゅうこう","취항"],["集散","しゅうさん","집산"],["収支","しゅうし","수지"],["収拾","しゅうしゅう","수습"],["収集","しゅうしゅう","수집"],["終身","しゅうしん","종신"],["修正","しゅうせい","수정"],["習性","しゅうせい","습성"],["収束","しゅうそく","수습·수렴"],["醜態","しゅうたい","추태"],["執着","しゅうちゃく","집착"],["周到","しゅうとう","주도면밀함"],["修得","しゅうとく","습득·이수"],["執念","しゅうねん","집념"],["終盤","しゅうばん","종반"],["醜聞","しゅうぶん","추문·스캔들"],["周辺","しゅうへん","주변"],["集約","しゅうやく","집약"],["収容","しゅうよう","수용"],["修了","しゅうりょう","수료"],["収録","しゅうろく","수록"],["主観","しゅかん","주관"],["主権","しゅけん","주권"],["手工","しゅこう","수공"],["趣向","しゅこう","취향·기발한 궁리"],["主旨","しゅし","취지"],["趣旨","しゅし","취지"],["主軸","しゅじく","주축"],["主体","しゅたい","주체"],["手段","しゅだん","수단"],["出処","しゅっしょ","출처"],["出世","しゅっせ","출세"],["出費","しゅっぴ","지출·비용"],["出品","しゅっぴん","출품"],["出動","しゅつどう","출동"],["出没","しゅつぼつ","출몰"],["出力","しゅつりょく","출력"],["首脳","しゅのう","수뇌·정상"],["手法","しゅほう","수법·기법"],["種目","しゅもく","종목"],["主役","しゅやく","주역"],["主要","しゅよう","주요"],["手腕","しゅわん","수완"],["瞬間","しゅんかん","순간"],["俊敏","しゅんびん","준민함·민첩함"],["昇華","しょうか","승화"],["消化","しょうか","소화"],["照会","しょうかい","조회·문의"],["昇格","しょうかく","승격"],["召還","しょうかん","소환·불러들임"],["傷害","しょうがい","상해"],["障害","しょうがい","장애"],["昇給","しょうきゅう","승급·임금 인상"],["消去","しょうきょ","소거·지움"],["商圏","しょうけん","상권"],["証券","しょうけん","증권"],["証言","しょうげん","증언"],["照合","しょうごう","대조·조회"],["称号","しょうごう","칭호"],["勝算","しょうさん","승산"],["称賛","しょうさん","칭찬·찬양"],["照射","しょうしゃ","조사·비춤"],["昇進","しょうしん","승진"],["焦燥","しょうそう","초조함"],["招待","しょうたい","초대"],["承諾","しょうだく","승낙"],["承知","しょうち","승낙·이해"],["象徴","しょうちょう","상징"],["衝突","しょうとつ","충돌"],["焦土","しょうど","초토"],["衝動","しょうどう","충동"],["証人","しょうにん","증인"],["勝敗","しょうはい","승패"],["商標","しょうひょう","상표"],["招聘","しょうへい","초빙"],["詳報","しょうほう","상보"],["消滅","しょうめつ","소멸"],["消耗","しょうもう","소모"],["勝利","しょうり","승리"],["初期","しょき","초기"],["職人","しょくにん","장인"],["触発","しょくはつ","촉발"],["触媒","しょくばい","촉매"],["職務","しょくむ","직무"],["食糧","しょくりょう","식량"],["職歴","しょくれき","경력"],["処遇","しょぐう","처우"],["所見","しょけん","소견"],["初志","しょし","초지·처음 뜻"],["書式","しょしき","서식"],["書籍","しょせき","서적"],["諸説","しょせつ","여러 설"],["所詮","しょせん","어차피·결국"],["所存","しょぞん","소신·생각"],["処置","しょち","처치·조치"],["職権","しょっけん","직권"],["所定","しょてい","소정"],["初版","しょはん","초판"],["諸般","しょはん","제반"],["処罰","しょばつ","처벌"],["初歩","しょほ","초보"],["処方","しょほう","처방"],["書面","しょめん","서면"],["所有","しょゆう","소유"],["所用","しょよう","볼일·용무"],["仕様","しよう","사양·방식"],["私用","しよう","사적인 용무"],["白々しい","しらじらしい","뻔뻔스럽다·시치미 떼다"],["尻込み","しりごみ","뒷걸음질·주저함"],["退ける","しりぞける","물리치다·배제하다"],["印","しるし","표시·증거"],["記す","しるす","기록하다·적다"],["試練","しれん","시련"],["仕業","しわざ","소행·짓"],["新鋭","しんえい","신예"],["深遠","しんえん","심원함"],["深化","しんか","심화"],["進化","しんか","진화"],["震撼","しんかん","진감·뒤흔듦"],["新規","しんき","신규"],["心境","しんきょう","심경"],["審議","しんぎ","심의"],["心血","しんけつ","심혈"],["真剣","しんけん","진지함"],["震源","しんげん","진원"],["信仰","しんこう","신앙"],["新興","しんこう","신흥"],["深刻","しんこく","심각함"],["申告","しんこく","신고"],["診察","しんさつ","진찰"],["辛酸","しんさん","신산·고생"],["進出","しんしゅつ","진출"],["侵食","しんしょく","침식"],["信条","しんじょう","신조"],["心酔","しんすい","심취"],["真髄","しんずい","진수·핵심"],["神聖","しんせい","신성함"],["新設","しんせつ","신설"],["深層","しんそう","심층"],["真相","しんそう","진상"],["慎重","しんちょう","신중함"],["進展","しんてん","진전"],["浸透","しんとう","침투"],["侵入","しんにゅう","침입"],["信念","しんねん","신념"],["審判","しんぱん","심판"],["信憑性","しんぴょうせい","신빙성"],["辛抱","しんぼう","인내·참음"],["信奉","しんぽう","신봉"],["親身","しんみ","친부모처럼 따뜻함"],["親密","しんみつ","친밀함"],["辛辣","しんらつ","신랄함"],["真理","しんり","진리"],["診療","しんりょう","진료"],["進路","しんろ","진로"],["親和","しんわ","친화"],["寺院","じいん","사원·절"],["自衛","じえい","자위·자기 방어"],["地獄","じごく","지옥"],["自主","じしゅ","자주"],["自習","じしゅう","자습"],["自粛","じしゅく","자숙"],["時事","じじ","시사"],["慈善","じぜん","자선"],["自走","じそう","자주·스스로 달림"],["事態","じたい","사태"],["辞退","じたい","사퇴·사양"],["自重","じちょう","자중"],["実況","じっきょう","실황"],["実質","じっしつ","실질"],["実績","じっせき","실적·업적"],["実践","じっせん","실천"],["実体","じったい","실체"],["実態","じったい","실태"],["実費","じっぴ","실비"],["実情","じつじょう","실정"],["実存","じつぞん","실존"],["実利","じつり","실리"],["実例","じつれい","실례"],["自白","じはく","자백"],["自爆","じばく","자폭"],["地盤","じばん","지반·기반"],["自費","じひ","자비·자기 비용"],["自負","じふ","자부"],["弱点","じゃくてん","약점"],["弱肉強食","じゃくにくきょうしょく","약육강식"],["若年","じゃくねん","약년·어린 나이"],["邪念","じゃねん","사념·잡념"],["邪魔","じゃま","방해"],["住居","じゅうきょ","주거"],["重厚","じゅうこう","중후함"],["従事","じゅうじ","종사"],["従順","じゅうじゅん","유순함·순종적임"],["重大","じゅうだい","중대함"],["重鎮","じゅうちん","중진·거물"],["充填","じゅうてん","충전·메움"],["重点","じゅうてん","중점"],["柔軟","じゅうなん","유연함"],["従来","じゅうらい","종래·기존"],["受診","じゅしん","진료 받음"],["受託","じゅたく","수탁"],["寿命","じゅみょう","수명"],["樹木","じゅもく","수목"],["授与","じゅよ","수여"],["需要","じゅよう","수요"],["受理","じゅり","수리·접수"],["循環","じゅんかん","순환"],["準拠","じゅんきょ","준거"],["純真","じゅんしん","순진함"],["潤沢","じゅんたく","윤택함·풍부함"],["順調","じゅんちょう","순조로움"],["純朴","じゅんぼく","순박함"],["純利益","じゅんりえき","순이익"],["浄化","じょうか","정화"],["情感","じょうかん","정감"],["条項","じょうこう","조항"],["上旬","じょうじゅん","상순"],["上場","じょうじょう","상장"],["情勢","じょうせい","정세"],["醸成","じょうせい","조성·분위기 형성"],["常設","じょうせつ","상설"],["常態","じょうたい","상태·일상화"],["上達","じょうたつ","숙달·능숙해짐"],["情緒","じょうちょ","정서"],["冗長","じょうちょう","장황함·군더더기"],["譲渡","じょうと","양도"],["蒸発","じょうはつ","증발"],["譲歩","じょうほ","양보"],["条約","じょうやく","조약"],["上陸","じょうりく","상륙"],["常連","じょうれん","단골"],["除外","じょがい","제외"],["除去","じょきょ","제거"],["徐行","じょこう","서행"],["叙情","じょじょう","서정"],["助成","じょせい","조성·지원"],["助長","じょちょう","조장"],["序盤","じょばん","초반"],["除名","じょめい","제명"],["助力","じょりょく","조력"],["自力","じりき","자력"],["自律","じりつ","자율"],["人為","じんい","인위"],["人員","じんいん","인원"],["陣営","じんえい","진영"],["人工","じんこう","인공"],["人材","じんざい","인재"],["迅速","じんそく","신속함"],["甚大","じんだい","심대함·막대함"],["陣頭","じんとう","진두"],["人脈","じんみゃく","인맥"],["推移","すいい","추이"],["推算","すいさん","추산"],["推進","すいしん","추진"],["衰弱","すいじゃく","쇠약"],["推測","すいそく","추측"],["衰退","すいたい","쇠퇴"],["推定","すいてい","추정"],["出納","すいとう","출납"],["水平","すいへい","수평"],["水没","すいぼつ","수몰"],["水脈","すいみゃく","수맥"],["推論","すいろん","추론"],["数奇","すうき","기구함·파란만장함"],["趨勢","すうせい","추세"],["数値","すうち","수치"],["崇拝","すうはい","숭배"],["据える","すえる","놓다·앉히다"],["清々しい","すがすがしい","상쾌하다·시원하다"],["隙間","すきま","틈새"],["掬う","すくう","떠내다·건지다"],["竦む","すくむ","움츠러들다·얼어붙다"],["健やか","すこやか","건강함·튼튼함"],["凄まじい","すさまじい","무시무시하다·엄청나다"],["筋","すじ","줄기·도리·근육"],["筋書き","すじがき","줄거리·각본"],["素性","すじょう","신원·출신"],["勧める","すすめる","권하다"],["薦める","すすめる","추천하다"],["廃る","すたる","버려지다·없어지다"],["廃れる","すたれる","쇠퇴하다·유행이 지나다"],["素通り","すどおり","그냥 지나침"],["素直","すなお","솔직함·순수함"],["砂埃","すなぼこり","모래먼지"],["素早い","すばやい","재빠르다·민첩하다"],["術","すべ","방법·수단"],["窄む","すぼむ","오므라들다·좁아지다"],["済ます","すます","끝마치다·때우다"],["隅々","すみずみ","구석구석"],["住み着く","すみつく","정착하다"],["速やか","すみやか","신속함"],["擦れ違う","すれちがう","엇갈리다·스쳐 지나가다"],["擦れる","すれる","닳다·약아지다"],["所為","せい","탓·소행"],["制圧","せいあつ","제압"],["誠意","せいい","성의"],["精一杯","せいいっぱい","힘껏·최선을 다해"],["精鋭","せいえい","정예"],["正規","せいき","정규"],["性急","せいきゅう","성급함"],["盛況","せいきょう","성황"],["正義","せいぎ","정의"],["制御","せいぎょ","제어"],["政権","せいけん","정권"],["精巧","せいこう","정교함"],["精査","せいさ","정밀 조사"],["制裁","せいさい","제재"],["政策","せいさく","정책"],["精算","せいさん","정산"],["静止","せいし","정지"],["性質","せいしつ","성질"],["静粛","せいしゅく","정숙함"],["誠実","せいじつ","성실함"],["正常","せいじょう","정상"],["整然","せいぜん","정연함"],["生存","せいぞん","생존"],["生態","せいたい","생태"],["精緻","せいち","정치함·치밀함"],["精通","せいつう","정통함"],["制定","せいてい","제정"],["正統","せいとう","정통"],["性能","せいのう","성능"],["征服","せいふく","정복"],["製法","せいほう","제법"],["歳暮","せいぼ","세모·연말 선물"],["制約","せいやく","제약"],["成立","せいりつ","성립"],["清廉","せいれん","청렴함"],["急かす","せかす","재촉하다"],["積載","せきさい","적재"],["責務","せきむ","책무"],["赤裸々","せきらら","적나라함"],["施工","せこう","시공"],["世襲","せしゅう","세습"],["世代","せだい","세대"],["接近","せっきん","접근"],["切磋琢磨","せっさたくま","절차탁마"],["折衝","せっしょう","절충·교섭"],["接触","せっしょく","접촉"],["接待","せったい","접대"],["設置","せっち","설치"],["折衷","せっちゅう","절충"],["接点","せってん","접점"],["説得","せっとく","설득"],["切実","せつじつ","절실함"],["切除","せつじょ","절제(수술)"],["切断","せつだん","절단"],["節度","せつど","절도·분별"],["設備","せつび","설비"],["瀬戸際","せとぎわ","벼랑 끝·고비"],["狭まる","せばまる","좁아지다"],["攻める","せめる","공격하다"],["責める","せめる","책망하다"],["競る","せる","경합하다·경매하다"],["繊維","せんい","섬유"],["専横","せんおう","전횡"],["戦況","せんきょう","전황"],["先駆","せんく","선구"],["先決","せんけつ","선결"],["宣言","せんげん","선언"],["先行","せんこう","선행"],["選考","せんこう","전형·선고"],["宣告","せんこく","선고"],["潜在","せんざい","잠재"],["選出","せんしゅつ","선출"],["先進","せんしん","선진"],["洗浄","せんじょう","세정·세척"],["先陣","せんじん","선봉"],["宣誓","せんせい","선서"],["専制","せんせい","전제(정치)"],["先代","せんだい","선대"],["宣伝","せんでん","선전"],["鮮度","せんど","선도·신선도"],["先入観","せんにゅうかん","선입관"],["専念","せんねん","전념"],["洗脳","せんのう","세뇌"],["潜伏","せんぷく","잠복"],["選別","せんべつ","선별"],["鮮明","せんめい","선명함"],["専有","せんゆう","전유"],["戦慄","せんりつ","전율"],["戦略","せんりゃく","전략"],["鮮烈","せんれつ","선렬함·강렬함"],["脆弱","ぜいじゃく","취약함"],["税制","ぜいせい","세제"],["是正","ぜせい","시정"],["絶句","ぜっく","말문이 막힘"],["絶賛","ぜっさん","극찬"],["絶頂","ぜっちょう","절정"],["絶望","ぜつぼう","절망"],["絶滅","ぜつめつ","절멸"],["善意","ぜんい","선의"],["善後策","ぜんごさく","선후책·사후 대책"],["善処","ぜんしょ","선처"],["漸進","ぜんしん","점진"],["前兆","ぜんちょう","전조"],["前途","ぜんと","전도·앞날"],["全貌","ぜんぼう","전모"],["全滅","ぜんめつ","전멸"],["全面","ぜんめん","전면"],["沿う","そう","따르다·부합하다"],["添う","そう","곁에 붙다·어울리다"],["相違","そうい","차이·상이"],["相応","そうおう","상응·걸맞음"],["騒音","そうおん","소음"],["壮観","そうかん","장관"],["相関","そうかん","상관"],["早期","そうき","조기"],["早急","そうきゅう","조속함"],["操業","そうぎょう","조업"],["早計","そうけい","성급함·조계"],["壮健","そうけん","강건함"],["総合","そうごう","종합"],["捜査","そうさ","수사"],["相殺","そうさい","상쇄"],["創作","そうさく","창작"],["捜索","そうさく","수색"],["創出","そうしゅつ","창출"],["装飾","そうしょく","장식"],["相乗","そうじょう","상승(효과)"],["創設","そうせつ","창설"],["総勢","そうぜい","총원"],["壮絶","そうぜつ","장렬함"],["騒然","そうぜん","소연함·시끄러움"],["相続","そうぞく","상속"],["壮大","そうだい","장대함"],["装填","そうてん","장전"],["相当","そうとう","상당함"],["騒動","そうどう","소동"],["相場","そうば","시세"],["装備","そうび","장비"],["総力","そうりょく","총력"],["疎遠","そえん","소원함"],["疎外","そがい","소외"],["遡及","そきゅう","소급"],["即座に","そくざに","즉석에서·곧바로"],["即席","そくせき","즉석"],["即答","そくとう","즉답"],["側面","そくめん","측면"],["測量","そくりょう","측량"],["底上げ","そこあげ","전반적 수준 향상"],["損なう","そこなう","해치다·손상시키다"],["底抜け","そこぬけ","끝없음·터무니없음"],["素材","そざい","소재"],["阻止","そし","저지"],["素質","そしつ","소질"],["注ぐ","そそぐ","붓다·쏟다"],["唆す","そそのかす","부추기다·선동하다"],["即決","そっけつ","즉결"],["素っ気ない","そっけない","쌀쌀맞다·무뚝뚝하다"],["率直","そっちょく","솔직함"],["供える","そなえる","바치다·차리다"],["備える","そなえる","갖추다·대비하다"],["其の場凌ぎ","そのばしのぎ","임시방편"],["聳える","そびえる","우뚝 솟다"],["粗末","そまつ","조잡함·허술함"],["染まる","そまる","물들다"],["背く","そむく","등지다·위배하다"],["逸れる","それる","빗나가다·벗어나다"],["揃う","そろう","갖추어지다·모이다"],["尊厳","そんげん","존엄"],["損失","そんしつ","손실"],["損傷","そんしょう","손상"],["尊大","そんだい","거만함"],["尊重","そんちょう","존중"],["存亡","そんぼう","존망"],["憎悪","ぞうお","증오"],["造形","ぞうけい","조형"],["造詣","ぞうけい","조예"],["増進","ぞうしん","증진"],["増大","ぞうだい","증대"],["増長","ぞうちょう","교만해짐·기승부림"],["造反","ぞうはん","모반·반항"],["増幅","ぞうふく","증폭"],["贈賄","ぞうわい","증뢰·뇌물 공여"],["続出","ぞくしゅつ","속출"],["俗世","ぞくせ","속세"],["続編","ぞくへん","속편"],["続行","ぞっこう","속행"],["大意","たいい","대의·요지"],["対応","たいおう","대응"],["対価","たいか","대가"],["待機","たいき","대기"],["耐久","たいきゅう","내구"],["大義","たいぎ","대의"],["待遇","たいぐう","대우"],["体系","たいけい","체계"],["大衆","たいしゅう","대중"],["対処","たいしょ","대처"],["対称","たいしょう","대칭"],["体制","たいせい","체제"],["大勢","たいせい","대세"],["耐性","たいせい","내성"],["堆積","たいせき","퇴적"],["対等","たいとう","대등함"],["胎動","たいどう","태동"],["怠慢","たいまん","태만"],["体面","たいめん","체면"],["対面","たいめん","대면"],["絶える","たえる","끊어지다·멸종하다"],["耐える","たえる","견디다·버티다"],["昂ぶる","たかぶる","흥분하다·격앙되다"],["高を括る","たかをくくる","얕잡아 보다"],["互い","たがい","서로"],["耕す","たがやす","경작하다·밭을 갈다"],["多岐","たき","다기·여러 갈래"],["逞しい","たくましい","씩씩하다·강인하다"],["巧み","たくみ","교묘함·능숙함"],["蓄える","たくわえる","비축하다·저축하다"],["手繰る","たぐる","끌어당기다·더듬어 찾다"],["長ける","たける","능숙하다·뛰어나다"],["嗜む","たしなむ","즐기다·소양을 갖추다"],["嗜める","たしなめる","타이르다·나무라다"],["携わる","たずさわる","종사하다·관여하다"],["佇む","たたずむ","우두커니 서다"],["畳み掛ける","たたみかける","거듭 몰아붙이다"],["糺す","ただす","추궁하다·밝히다"],["質す","ただす","캐묻다·확인하다"],["漂う","ただよう","떠돌다·감돌다"],["立ち上げる","たちあげる","시작하다·설립하다"],["立ち往生","たちおうじょう","오도 가도 못함"],["立ち消え","たちぎえ","흐지부지 사라짐"],["立ち退く","たちのく","퇴거하다·비키다"],["立ち回る","たちまわる","행동하다·처신하다"],["立ち向かう","たちむかう","맞서다·대항하다"],["達人","たつじん","달인"],["手綱","たづな","고삐"],["辿り着く","たどりつく","겨우 도착하다"],["棚上げ","たなあげ","보류·미룸"],["種明かし","たねあかし","트릭 공개·비밀 폭로"],["多発","たはつ","다발"],["束ねる","たばねる","묶다·통솔하다"],["多忙","たぼう","다망함·매우 바쁨"],["賜る","たまわる","하사받다·받다"],["溜め込む","ためこむ","모아두다·쌓아두다"],["多様","たよう","다양함"],["多用","たよう","다용·자주 씀"],["垂れる","たれる","드리우다·떨어뜨리다"],["撓む","たわむ","휘다·구부러지다"],["戯れる","たわむれる","장난치다·희롱하다"],["探求","たんきゅう","탐구"],["探究","たんきゅう","탐구·연구"],["探索","たんさく","탐색"],["端緒","たんしょ","단서·실마리"],["端正","たんせい","단정함"],["端的","たんてき","단적·직설적"],["単独","たんどく","단독"],["担保","たんぽ","담보"],["短絡","たんらく","단락·성급한 결론"],["代替","だいたい","대체"],["大胆","だいたん","대담함"],["打開","だかい","타개"],["諾否","だくひ","승낙 여부"],["打撃","だげき","타격"],["惰性","だせい","타성"],["蛇足","だそく","사족"],["脱却","だっきゃく","탈피·벗어남"],["奪取","だっしゅ","탈취"],["脱出","だっしゅつ","탈출"],["脱税","だつぜい","탈세"],["妥当","だとう","타당함"],["堕落","だらく","타락"],["弾圧","だんあつ","탄압"],["断固","だんこ","단호함"],["談合","だんごう","담합"],["断罪","だんざい","단죄"],["断定","だんてい","단정"],["断念","だんねん","단념"],["断面","だんめん","단면"],["弾力","だんりょく","탄력"],["治安","ちあん","치안"],["誓い","ちかい","맹세·서약"],["誓う","ちかう","맹세하다"],["契り","ちぎり","약속·언약"],["千切る","ちぎる","뜯다·갈기갈기 찢다"],["契る","ちぎる","언약하다"],["畜産","ちくさん","축산"],["逐次","ちくじ","축차·차례차례"],["治験","ちけん","임상시험"],["知見","ちけん","지견·식견"],["稚拙","ちせつ","치졸함·서투름"],["遅滞","ちたい","지체·지연"],["窒息","ちっそく","질식"],["緻密","ちみつ","치밀함"],["致命","ちめい","치명"],["茶化す","ちゃかす","놀리다·얼버무리다"],["着眼","ちゃくがん","착안"],["着手","ちゃくしゅ","착수"],["着想","ちゃくそう","착상"],["嫡男","ちゃくなん","적남·장남"],["着目","ちゃくもく","착목·주목"],["着工","ちゃっこう","착공"],["中核","ちゅうかく","중핵·핵심"],["忠告","ちゅうこく","충고"],["仲裁","ちゅうさい","중재"],["中傷","ちゅうしょう","중상모략"],["抽象","ちゅうしょう","추상"],["中枢","ちゅうすう","중추"],["中断","ちゅうだん","중단"],["躊躇","ちゅうちょ","주저·망설임"],["注入","ちゅうにゅう","주입"],["昼夜","ちゅうや","주야"],["超越","ちょうえつ","초월"],["超過","ちょうか","초과"],["懲戒","ちょうかい","징계"],["徴候","ちょうこう","징후"],["聴講","ちょうこう","청강"],["嘲笑","ちょうしょう","조소"],["長寿","ちょうじゅ","장수"],["調達","ちょうたつ","조달"],["調停","ちょうてい","조정·중재"],["挑発","ちょうはつ","도발"],["重宝","ちょうほう","요긴함·귀중함"],["跳躍","ちょうやく","도약"],["直視","ちょくし","직시"],["直面","ちょくめん","직면"],["直訳","ちょくやく","직역"],["著書","ちょしょ","저서"],["貯蔵","ちょぞう","저장"],["直感","ちょっかん","직감"],["直観","ちょっかん","직관"],["著名","ちょめい","저명함"],["治療","ちりょう","치료"],["鎮圧","ちんあつ","진압"],["陳述","ちんじゅつ","진술"],["陳情","ちんじょう","진정·청원"],["沈滞","ちんたい","침체"],["賃貸","ちんたい","임대"],["沈着","ちんちゃく","침착함"],["陳腐","ちんぷ","진부함"],["沈没","ちんぼつ","침몰"],["陳列","ちんれつ","진열"],["潰える","ついえる","무너지다·좌절되다"],["追求","ついきゅう","추구"],["追究","ついきゅう","구명·깊이 연구"],["追随","ついずい","추종·뒤따름"],["追悼","ついとう","추도"],["遂に","ついに","마침내·끝내"],["追放","ついほう","추방"],["費やす","ついやす","소비하다·들이다"],["墜落","ついらく","추락"],["痛感","つうかん","통감"],["通告","つうこく","통고"],["通算","つうさん","통산"],["通商","つうしょう","통상"],["痛切","つうせつ","통절함·절실함"],["通達","つうたつ","통달·시달"],["通念","つうねん","통념"],["通用","つうよう","통용"],["通例","つうれい","통례"],["使い道","つかいみち","용도·쓸모"],["使い分ける","つかいわける","구분해 쓰다"],["仕える","つかえる","섬기다·모시다"],["突き止める","つきとめる","규명하다·알아내다"],["突き放す","つきはなす","냉정히 거절하다·밀쳐내다"],["尽きる","つきる","다하다·바닥나다"],["尽くす","つくす","다하다·헌신하다"],["償う","つぐなう","배상하다·속죄하다"],["告げる","つげる","알리다·고하다"],["培う","つちかう","배양하다·기르다"],["謹む","つつしむ","삼가다·정중히 하다"],["つつましい","つつましい","조신하다·검소하다"],["勤まる","つとまる","임무를 해내다"],["努める","つとめる","힘쓰다·노력하다"],["務める","つとめる","역할을 맡다"],["繋ぐ","つなぐ","잇다·연결하다"],["常に","つねに","항상·늘"],["潰す","つぶす","부수다·시간을 때우다"],["呟く","つぶやく","중얼거리다"],["潰れる","つぶれる","망하다·찌그러지다"],["詰まる","つまる","막히다·궁지에 몰리다"],["摘む","つむ","따다·꺾다"],["瞑る","つむる","눈을 감다"],["詰め寄る","つめよる","바싹 다가서다·추궁하다"],["強気","つよき","강세·강경한 태도"],["連なる","つらなる","잇닿다·참석하다"],["貫く","つらぬく","관통하다·관철하다"],["釣り合う","つりあう","균형이 맞다·어울리다"],["釣る","つる","낚다·유인하다"],["手当","てあて","수당·응급처치"],["低下","ていか","저하"],["提携","ていけい","제휴"],["低減","ていげん","저감"],["提言","ていげん","제언"],["体裁","ていさい","체면·겉모양"],["偵察","ていさつ","정찰"],["抵触","ていしょく","저촉·위배"],["提示","ていじ","제시"],["訂正","ていせい","정정"],["貞節","ていせつ","정절"],["停戦","ていせん","정전"],["手痛い","ていたい","뼈아프다·타격이 크다"],["定着","ていちゃく","정착"],["定評","ていひょう","정평"],["低迷","ていめい","침체·저미"],["定理","ていり","정리(수학)"],["手掛かり","てがかり","단서·실마리"],["手掛ける","てがける","다루다·착수하다"],["適応","てきおう","적응"],["的確","てきかく","적확함·정확함"],["適格","てきかく","적격"],["敵視","てきし","적시"],["適性","てきせい","적성"],["敵対","てきたい","적대"],["摘発","てきはつ","적발"],["手口","てぐち","수법"],["手頃","てごろ","적당함·알맞음"],["手強い","てごわい","만만치 않다·버겁다"],["手順","てじゅん","절차·순서"],["手数","てすう","수고·번거로움"],["手違い","てちがい","착오·실수"],["撤回","てっかい","철회"],["撤去","てっきょ","철거"],["撤退","てったい","철수·철퇴"],["手続き","てつづき","절차"],["手抜かり","てぬかり","빈틈·실수"],["手抜き","てぬき","부실 작업·대충 함"],["手配","てはい","수배·준비"],["手本","てほん","본보기·모범"],["手前味噌","てまえみそ","자화자찬"],["手回し","てまわし","사전 준비"],["手短","てみじか","간단명료함"],["照らす","てらす","비추다·대조하다"],["照れくさい","てれくさい","쑥스럽다"],["手分け","てわけ","분담"],["点火","てんか","점화"],["転嫁","てんか","전가"],["転機","てんき","전기·전환점"],["典拠","てんきょ","전거·출처"],["転居","てんきょ","전입·이사"],["典型","てんけい","전형"],["点検","てんけん","점검"],["天災","てんさい","천재지변"],["転載","てんさい","전재"],["転身","てんしん","전신·진로 변경"],["天性","てんせい","천성"],["転生","てんせい","환생"],["天賦","てんぷ","천부"],["添付","てんぷ","첨부"],["転落","てんらく","전락"],["泥酔","でいすい","만취"],["出入り","でいり","출입·분쟁"],["出来事","できごと","사건"],["出来栄え","できばえ","완성도·솜씨"],["出回る","でまわる","유통되다·시중에 나오다"],["伝導","でんどう","전도"],["伝播","でんぱ","전파"],["伝来","でんらい","전래"],["問い詰める","といつめる","캐묻다·추궁하다"],["投影","とうえい","투영"],["透過","とうか","투과"],["投機","とうき","투기"],["討議","とうぎ","토의"],["凍結","とうけつ","동결"],["倒錯","とうさく","도착"],["倒産","とうさん","도산"],["当初","とうしょ","당초"],["投書","とうしょ","투서"],["投じる","とうじる","투입하다·던지다"],["統制","とうせい","통제"],["当選","とうせん","당선"],["淘汰","とうた","도태"],["到達","とうたつ","도달"],["統治","とうち","통치"],["尊い","とうとい","고귀하다·존귀하다"],["投入","とうにゅう","투입"],["討伐","とうばつ","토벌"],["逃避","とうひ","도피"],["当面","とうめん","당면"],["登用","とうよう","등용"],["到来","とうらい","도래"],["当惑","とうわく","당혹"],["遠回し","とおまわし","에둘러 말함"],["咎める","とがめる","나무라다·책망하다"],["尖る","とがる","뾰족해지다·날카로워지다"],["説き伏せる","ときふせる","설복시키다"],["研ぎ澄ます","とぎすます","갈고닦다·예리하게 하다"],["途切れる","とぎれる","끊어지다·중단되다"],["特質","とくしつ","특질"],["特筆","とくひつ","특필"],["特有","とくゆう","특유"],["特例","とくれい","특례"],["遂げる","とげる","이루다·성취하다"],["途端","とたん","막~한 순간"],["途絶える","とだえる","두절되다·끊어지다"],["特権","とっけん","특권"],["咄嗟","とっさ","순간·찰나"],["突発","とっぱつ","돌발"],["突飛","とっぴ","엉뚱함·기발함"],["突如","とつじょ","돌연·갑자기"],["滞りない","とどこおりない","막힘없다·순조롭다"],["滞る","とどこおる","체납되다·정체되다"],["留める","とどめる","남기다·그치게 하다"],["轟く","とどろく","울려 퍼지다·떨치다"],["兎に角","とにかく","어쨌든"],["飛び交う","とびかう","날아다니다·오가다"],["飛び抜ける","とびぬける","월등히 뛰어나다"],["乏しい","とぼしい","부족하다·빈약하다"],["富む","とむ","풍부하다·부유하다"],["共倒れ","ともだおれ","공멸·함께 망함"],["伴う","ともなう","동반하다·따르다"],["共働き","ともばたらき","맞벌이"],["囚われる","とらわれる","사로잡히다·구애되다"],["取り扱う","とりあつかう","취급하다"],["取り押さえる","とりおさえる","붙잡다·제압하다"],["取り掛かる","とりかかる","착수하다"],["取り締まる","とりしまる","단속하다"],["取り調べる","とりしらべる","조사하다·심문하다"],["取り繕う","とりつくろう","얼버무리다·겉을 꾸미다"],["取り除く","とりのぞく","제거하다"],["取り計らう","とりはからう","주선하다·처리하다"],["取り巻く","とりまく","둘러싸다"],["取り持つ","とりもつ","주선하다·화해시키다"],["取り戻す","とりもどす","되찾다"],["取り分け","とりわけ","유독·특히"],["蕩ける","とろける","녹아내리다·황홀해지다"],["動員","どういん","동원"],["同化","どうか","동화"],["動向","どうこう","동향"],["動態","どうたい","동태"],["同調","どうちょう","동조"],["導入","どうにゅう","도입"],["同盟","どうめい","동맹"],["道理","どうり","도리"],["独裁","どくさい","독재"],["独占","どくせん","독점"],["独創","どくそう","독창"],["独走","どくそう","독주"],["鈍化","どんか","둔화"],["鈍感","どんかん","둔감함"],["内閣","ないかく","내각"],["蔑ろ","ないがしろ","무시함·경시함"],["内在","ないざい","내재"],["内情","ないじょう","내정·속사정"],["内諾","ないだく","내락"],["内定","ないてい","내정"],["内密","ないみつ","내밀·비밀"],["内乱","ないらん","내란"],["萎える","なえる","시들다·의욕을 잃다"],["仲違い","なかたがい","불화·사이가 틀어짐"],["半ば","なかば","절반·도중"],["長引く","ながびく","길어지다·지연되다"],["眺め","ながめ","전망·경치"],["慰める","なぐさめる","위로하다"],["嘆く","なげく","한탄하다"],["投げ出す","なげだす","내던지다·포기하다"],["投げやり","なげやり","무성의함·방치"],["和む","なごむ","누그러지다·편안해지다"],["和やか","なごやか","온화함·화기애애함"],["名残","なごり","여운·자취"],["情け","なさけ","인정·동정"],["情けない","なさけない","한심하다·비참하다"],["成し遂げる","なしとげる","성취하다·완수하다"],["馴染む","なじむ","익숙해지다·어울리다"],["詰る","なじる","힐난하다·추궁하다"],["なすりつける","なすりつける","떠넘기다·전가하다"],["謎解き","なぞとき","수수께끼 풀이"],["なぞらえる","なぞらえる","비유하다·본뜨다"],["宥める","なだめる","달래다·진정시키다"],["雪崩","なだれ","눈사태"],["雪崩れ込む","なだれこむ","밀려들다·쇄도하다"],["懐かしむ","なつかしむ","그리워하다"],["懐く","なつく","잘 따르다"],["撫でる","なでる","쓰다듬다"],["何食わぬ","なにくわぬ","시치미 떼는·태연한"],["何気ない","なにげない","무심한·태연한"],["何しろ","なにしろ","아무튼·워낙"],["何卒","なにとぞ","부디·아무쪼록"],["名乗る","なのる","이름을 밝히다·자처하다"],["靡く","なびく","나부끼다·따르다"],["怠ける","なまける","게으름 피우다"],["生温い","なまぬるい","미지근하다·미온적이다"],["生易しい","なまやさしい","만만하다·호락호락하다"],["訛り","なまり","사투리·억양"],["並み居る","なみいる","줄지어 앉은·기라성 같은"],["並々ならぬ","なみなみならぬ","보통이 아닌·남다른"],["滑らか","なめらか","매끄러움"],["悩ましい","なやましい","고민스럽다·매혹적이다"],["悩ます","なやます","괴롭히다"],["慣らす","ならす","길들이다·익숙하게 하다"],["鳴らす","ならす","울리다·이름을 떨치다"],["成り上がる","なりあがる","벼락출세하다"],["成り代わる","なりかわる","대신하다"],["成り済ます","なりすます","사칭하다·위장하다"],["成り立つ","なりたつ","성립하다"],["成り行き","なりゆき","추이·경과"],["馴れ合い","なれあい","짬짜미·야합"],["慣れ親しむ","なれしたしむ","친숙해지다"],["軟化","なんか","연화·누그러짐"],["難関","なんかん","난관"],["難航","なんこう","난항"],["軟弱","なんじゃく","연약함"],["難渋","なんじゅう","난삽·애먹음"],["難題","なんだい","난제"],["何だかんだ","なんだかんだ","이러쿵저러쿵"],["難なく","なんなく","어렵지 않게·거뜬히"],["荷が重い","にがおもい","부담스럽다·벅차다"],["苦々しい","にがにがしい","씁쓸하다·불쾌하다"],["苦虫","にがむし","쓴 벌레(인상 씀)"],["賑わう","にぎわう","붐비다·번창하다"],["憎い","にくい","밉다·감탄스럽다"],["肉薄","にくはく","육박"],["憎む","にくむ","미워하다·증오하다"],["逃げ腰","にげごし","도망치려는 태도·소극적"],["濁す","にごす","흐리다·얼버무리다"],["濁る","にごる","탁해지다·흐려지다"],["滲み出る","にじみでる","배어 나오다·우러나오다"],["滲む","にじむ","번지다·배어 나오다"],["偽物","にせもの","가짜·위조품"],["担う","になう","짊어지다·담당하다"],["鈍い","にぶい","둔하다·무디다"],["鈍る","にぶる","둔해지다·무뎌지다"],["睨み合い","にらみあい","대치·노려봄"],["睨む","にらむ","노려보다·짐작하다"],["俄か","にわか","갑작스러움·느닷없음"],["任意","にんい","임의"],["認可","にんか","인가"],["認知","にんち","인지"],["認定","にんてい","인정"],["任命","にんめい","임명"],["抜き取る","ぬきとる","뽑아내다"],["抜きん出る","ぬきんでる","발군이다·뛰어나다"],["拭う","ぬぐう","닦아내다·씻어내다"],["抜け出す","ぬけだす","빠져나가다"],["抜け目ない","ぬけめない","빈틈없다·약삭빠르다"],["抜ける","ぬける","빠지다·벗어나다"],["温い","ぬるい","미지근하다"],["濡れ衣","ぬれぎぬ","누명"],["音色","ねいろ","음색"],["値打ち","ねうち","가치·값어치"],["寝返る","ねがえる","배신하다·돌아서다"],["妬む","ねたむ","질투하다·시기하다"],["根絶やす","ねだやす","근절하다"],["根強い","ねづよい","뿌리 깊다"],["値踏み","ねぶみ","가격 감정·인물 평가"],["根回し","ねまわし","사전 교섭·물밑 작업"],["狙い","ねらい","목표·노림수"],["練り上げる","ねりあげる","공들여 다듬다"],["練る","ねる","반죽하다·가다듬다"],["念入り","ねんいり","정성 들임·꼼꼼함"],["念願","ねんがん","염원"],["捻出","ねんしゅつ","염출·쥐어짬"],["燃焼","ねんしょう","연소"],["粘着","ねんちゃく","점착·집착"],["念頭","ねんとう","염두"],["年輪","ねんりん","나이테·연륜"],["逃す","のがす","놓치다"],["逃れる","のがれる","벗어나다·모면하다"],["軒並み","のきなみ","줄줄이·일제히"],["長閑","のどか","한가롭다·화창하다"],["罵る","ののしる","매도하다·욕하다"],["野放し","のばなし","방치·방임"],["延べ","のべ","연(인원·일수)"],["述べる","のべる","진술하다·말하다"],["上り詰める","のぼりつめる","정상까지 오르다"],["飲まれる","のまれる","압도당하다·휩쓸리다"],["呑み込む","のみこむ","삼키다·이해하다"],["乗り気","のりき","내키는 마음·적극적"],["乗り切る","のりきる","극복하다·헤쳐 나가다"],["乗り越える","のりこえる","뛰어넘다·극복하다"],["乗り出す","のりだす","나서다·착수하다"],["呪う","のろう","저주하다"],["暢気","のんき","태평함·느긋함"],["把握","はあく","파악"],["配給","はいきゅう","배급"],["配偶者","はいぐうしゃ","배우자"],["背後","はいご","배후"],["拝借","はいしゃく","배차·빌림"],["排除","はいじょ","배제"],["排斥","はいせき","배척"],["排他","はいた","배타"],["配慮","はいりょ","배려"],["配列","はいれつ","배열"],["破格","はかく","파격"],["捗る","はかどる","진척되다·잘 나가다"],["儚い","はかない","덧없다·허무하다"],["図らずも","はからずも","뜻밖에도"],["計り知れない","はかりしれない","헤아릴 수 없다"],["歯痒い","はがゆい","안타깝다·답답하다"],["破棄","はき","파기"],["波及","はきゅう","파급"],["迫害","はくがい","박해"],["白紙","はくし","백지"],["剝奪","はくだつ","박탈"],["白熱","はくねつ","백열"],["迫力","はくりょく","박력"],["育む","はぐくむ","기르다·키우다"],["派遣","はけん","파견"],["励ます","はげます","격려하다"],["励む","はげむ","힘쓰다·면려하다"],["挟む","はさむ","끼우다·사이에 두다"],["破産","はさん","파산"],["走り書き","はしりがき","휘갈겨 씀"],["橋渡し","はしわたし","교량 역할·중개"],["弾く","はじく","튕기다·배제하다"],["恥じらい","はじらい","수줍음"],["恥じる","はじる","부끄러워하다"],["外れる","はずれる","벗어나다·빗나가다"],["破損","はそん","파손"],["果たして","はたして","과연·역시"],["破綻","はたん","파탄"],["破竹","はちく","파죽지세"],["発揮","はっき","발휘"],["発掘","はっくつ","발굴"],["発散","はっさん","발산"],["発布","はっぷ","발포·공포"],["派手","はで","화려함·요란함"],["跳ね上がる","はねあがる","튀어 오르다·급등하다"],["跳ね返す","はねかえす","되받아치다·거절하다"],["阻む","はばむ","가로막다·저지하다"],["蔓延る","はびこる","만연하다·퍼지다"],["省く","はぶく","생략하다·줄이다"],["破滅","はめつ","파멸"],["嵌める","はめる","끼우다·함정에 빠뜨리다"],["破門","はもん","파문"],["生やす","はやす","기르다"],["腹黒い","はらぐろい","음흉하다·속이 검다"],["波乱","はらん","파란"],["張り合う","はりあう","경쟁하다·겨루다"],["張り詰める","はりつめる","팽팽해지다·긴장하다"],["遥か","はるか","아득히·훨씬"],["繁栄","はんえい","번영"],["反響","はんきょう","반향"],["判決","はんけつ","판결"],["煩雑","はんざつ","번잡함"],["繁殖","はんしょく","번식"],["反駁","はんばく","반박"],["反発","はんぱつ","반발"],["頒布","はんぷ","배포·반포"],["判明","はんめい","판명"],["反面","はんめん","반면"],["汎用","はんよう","범용"],["反乱","はんらん","반란"],["伴侶","はんりょ","반려"],["反論","はんろん","반론"],["漠然","ばくぜん","막연함"],["暴露","ばくろ","폭로"],["伐採","ばっさい","벌채"],["罰則","ばっそく","벌칙"],["抜擢","ばってき","발탁"],["抜本","ばっぽん","발본·근본적"],["控えめ","ひかえめ","절제함·조심스러움"],["控える","ひかえる","삼가다·대기하다"],["引き揚げ","ひきあげ","철수·인양"],["引き受け","ひきうけ","인수·맡음"],["引き換え","ひきかえ","맞바꿈·대신"],["引き金","ひきがね","방아쇠·계기"],["引き際","ひきぎわ","물러날 때"],["引き締める","ひきしめる","긴장시키다·다잡다"],["引き立てる","ひきたてる","돋보이게 하다·후원하다"],["引き止める","ひきとめる","붙잡다·만류하다"],["引き延ばす","ひきのばす","늘이다·지연시키다"],["引き払う","ひきはらう","철수하다·비우다"],["秘境","ひきょう","비경"],["引き分け","ひきわけ","무승부"],["秘訣","ひけつ","비결"],["庇護","ひご","비호"],["久々","ひさびさ","오랜만"],["悲惨","ひさん","비참함"],["飛散","ひさん","비산·흩날림"],["批准","ひじゅん","비준"],["非情","ひじょう","비정함"],["潜む","ひそむ","숨다·잠재하다"],["潜める","ひそめる","숨기다·낮추다"],["ひたすら","ひたすら","오로지·한결같이"],["浸る","ひたる","잠기다·빠져들다"],["引っ掛ける","ひっかける","걸다·속이다"],["引っ込む","ひっこむ","물러나다·움푹 들어가다"],["必至","ひっし","필지·피할 수 없음"],["匹敵","ひってき","필적"],["逼迫","ひっぱく","핍박·절박함"],["必然","ひつぜん","필연"],["人柄","ひとがら","인품·성품"],["一際","ひときわ","유독·한층 더"],["均しい","ひとしい","같다·동등하다"],["一筋","ひとすじ","한결같음·한 줄기"],["一通り","ひととおり","대략·일반적"],["人目","ひとめ","남의 눈·이목"],["避難","ひなん","피난"],["皮肉","ひにく","빈정거림·아이러니"],["捻くれる","ひねくれる","비뚤어지다·꼬이다"],["響き","ひびき","울림·어감"],["響く","ひびく","울리다·영향을 주다"],["疲弊","ひへい","피폐"],["紐解く","ひもとく","책을 펴다·역사를 풀다"],["冷やかす","ひやかす","놀리다·구경만 하다"],["冷ややか","ひややか","쌀쌀맞음·냉담함"],["評価","ひょうか","평가"],["表決","ひょうけつ","표결"],["飄々","ひょうひょう","표표함·초연함"],["標本","ひょうほん","표본"],["表明","ひょうめい","표명"],["漂流","ひょうりゅう","표류"],["兵糧","ひょうろう","병량·군량미"],["開ける","ひらける","트이다·개화하다"],["平たい","ひらたい","납작하다·알기 쉽다"],["比率","ひりつ","비율"],["比例","ひれい","비례"],["疲労","ひろう","피로"],["品格","ひんかく","품격"],["瀕死","ひんし","빈사"],["頻繁","ひんぱん","빈번함"],["美化","びか","미화"],["微弱","びじゃく","미약함"],["美談","びだん","미담"],["吃驚","びっくり","깜짝 놀람"],["描写","びょうしゃ","묘사"],["敏感","びんかん","민감함"],["便乗","びんじょう","편승"],["不意","ふい","불의·갑작스러움"],["封鎖","ふうさ","봉쇄"],["風刺","ふうし","풍자"],["風習","ふうしゅう","풍습"],["風潮","ふうちょう","풍조"],["風土","ふうど","풍토"],["風評","ふうひょう","풍평·헛소문"],["風靡","ふうび","풍미·휩쓺"],["付加","ふか","부가"],["賦課","ふか","부과"],["不可解","ふかかい","불가해"],["不可抗力","ふかこうりょく","불가항력"],["不可避","ふかひ","불가피"],["吹き込む","ふきこむ","불어넣다·녹음하다"],["吹き飛ぶ","ふきとぶ","날아가다"],["不朽","ふきゅう","불후"],["不況","ふきょう","불황"],["布教","ふきょう","포교"],["復元","ふくげん","복원"],["複合","ふくごう","복합"],["復讐","ふくしゅう","복수"],["複製","ふくせい","복제"],["伏線","ふくせん","복선"],["不屈","ふくつ","불굴"],["含む","ふくむ","포함하다·품다"],["膨らむ","ふくらむ","부풀어 오르다"],["膨れる","ふくれる","부풀다·토라지다"],["不遇","ふぐう","불우함"],["老ける","ふける","늙다"],["耽る","ふける","탐닉하다·몰두하다"],["塞ぐ","ふさぐ","막다·우울해하다"],["相応しい","ふさわしい","어울리다·걸맞다"],["節","ふし","마디·구절·기색"],["不祥事","ふしょうじ","불상사·스캔들"],["不信","ふしん","불신"],["不振","ふしん","부진"],["腐心","ふしん","부심·애씀"],["浮上","ふじょう","부상·떠오름"],["付随","ふずい","부수·뒤따름"],["布石","ふせき","포석"],["付属","ふぞく","부속"],["復帰","ふっき","복귀"],["吹っ切る","ふっきる","털어내다·결심하다"],["復興","ふっこう","부흥"],["払拭","ふっしょく","불식"],["不当","ふとう","부당함"],["赴任","ふにん","부임"],["腐敗","ふはい","부패"],["不備","ふび","미비·결함"],["不服","ふふく","불복·불만"],["不変","ふへん","불변"],["普遍","ふへん","보편"],["踏まえる","ふまえる","바탕으로 하다·입각하다"],["踏み切る","ふみきる","단행하다·결단하다"],["踏み台","ふみだい","발판·디딤돌"],["踏み出す","ふみだす","내딛다"],["踏み潰す","ふみつぶす","짓밟다"],["踏み外す","ふみはずす","헛디디다·탈선하다"],["不滅","ふめつ","불멸"],["富裕","ふゆう","부유함"],["浮遊","ふゆう","부유"],["付与","ふよ","부여"],["扶養","ふよう","부양"],["不倫","ふりん","불륜"],["振う","ふるう","성하다·떨치다"],["振る舞う","ふるまう","행동하다·대접하다"],["噴火","ふんか","분화"],["憤慨","ふんがい","분개"],["奮起","ふんき","분기"],["粉砕","ふんさい","분쇄"],["紛失","ふんしつ","분실"],["粉飾","ふんしょく","분식·꾸밈"],["紛争","ふんそう","분쟁"],["憤怒","ふんぬ","분노"],["無事","ぶじ","무사함"],["物議","ぶつぎ","물의·논란"],["無礼","ぶれい","무례함"],["文献","ぶんけん","문헌"],["分散","ぶんさん","분산"],["分担","ぶんたん","분담"],["文脈","ぶんみゃく","문맥"],["平穏","へいおん","평온함"],["弊害","へいがい","폐해"],["平行","へいこう","평행"],["平衡","へいこう","평형"],["併合","へいごう","병합"],["平静","へいせい","평정·침착"],["併設","へいせつ","병설"],["閉塞","へいそく","폐색·막힘"],["平坦","へいたん","평탄함"],["壁画","へきが","벽화"],["僻地","へきち","벽지"],["隔たる","へだたる","떨어지다·차이가 나다"],["へつらう","へつらう","아첨하다"],["経る","へる","거치다·지나다"],["変異","へんい","변이"],["変革","へんかく","변혁"],["返還","へんかん","반환"],["偏向","へんこう","편향"],["偏差","へんさ","편차"],["編集","へんしゅう","편집"],["編成","へんせい","편성"],["偏重","へんちょう","편중"],["変動","へんどう","변동"],["変貌","へんぼう","변모"],["便宜","べんぎ","편의"],["弁償","べんしょう","변상"],["保安","ほあん","보안"],["保育","ほいく","보육"],["法案","ほうあん","법안"],["包括","ほうかつ","포괄"],["萌芽","ほうが","맹아·싹틈"],["縫合","ほうごう","봉합"],["方策","ほうさく","방책"],["奉仕","ほうし","봉사"],["報奨","ほうしょう","포상"],["法則","ほうそく","법칙"],["放逐","ほうちく","방축·추방"],["法廷","ほうてい","법정"],["抱負","ほうふ","포부"],["豊富","ほうふ","풍부함"],["報復","ほうふく","보복"],["包容","ほうよう","포용"],["放浪","ほうろう","방랑"],["捕獲","ほかく","포획"],["補完","ほかん","보완"],["朗らか","ほがらか","명랑함·쾌활함"],["補欠","ほけつ","보결"],["誇らしい","ほこらしい","자랑스럽다"],["誇る","ほこる","자랑하다"],["綻び","ほころび","터진 곳·균열"],["補佐","ほさ","보좌"],["保守","ほしゅ","보수"],["補修","ほしゅう","보수(수리)"],["保全","ほぜん","보전"],["捕捉","ほそく","포착"],["発作","ほっさ","발작"],["発足","ほっそく","발족"],["発端","ほったん","발단"],["解く","ほどく","풀다"],["施す","ほどこす","베풀다·시행하다"],["仄か","ほのか","어렴풋함·은은함"],["仄めかす","ほのめかす","넌지시 비치다·암시하다"],["捕虜","ほりょ","포로"],["彫る","ほる","조각하다·새기다"],["惚れる","ほれる","반하다"],["滅ぼす","ほろぼす","멸망시키다"],["本意","ほんい","본의"],["本拠","ほんきょ","본거지"],["奔走","ほんそう","분주히 뛰어다님"],["本分","ほんぶん","본분"],["本末転倒","ほんまつてんとう","본말전도"],["翻弄","ほんろう","농락·휘둘림"],["暴挙","ぼうきょ","폭거"],["防御","ぼうぎょ","방어"],["暴走","ぼうそう","폭주"],["膨大","ぼうだい","방대함"],["傍聴","ぼうちょう","방청"],["冒頭","ぼうとう","모두·첫머리"],["暴騰","ぼうとう","폭등"],["朴訥","ぼくとつ","박눌함·소박함"],["撲滅","ぼくめつ","박멸"],["牧歌的","ぼっかてき","목가적"],["没収","ぼっしゅう","몰수"],["没頭","ぼっとう","몰두"],["没落","ぼつらく","몰락"],["煩悩","ぼんのう","번뇌"],["邁進","まいしん","매진"],["埋蔵","まいぞう","매장"],["埋没","まいぼつ","매몰"],["前置き","まえおき","서두·전제"],["前触れ","まえぶれ","전조·예고"],["賄う","まかなう","조달하다·충당하다"],["紛らわしい","まぎらわしい","헷갈리다·혼동스럽다"],["紛れる","まぎれる","섞이다·잊히다"],["捲し立てる","まくしたてる","속사포처럼 쏟아내다"],["枕詞","まくらことば","수식어·상투어"],["誠","まこと","진실·성실"],["摩擦","まさつ","마찰"],["正に","まさに","바로·틀림없이"],["勝る","まさる","능가하다·낫다"],["交える","まじえる","섞다·나누다"],["真面目","まじめ","성실함·진지함"],["混じる","まじる","섞이다"],["増す","ます","증가하다"],["麻酔","ますい","마취"],["先ず","まず","우선·먼저"],["貧しい","まずしい","가난하다·빈약하다"],["跨る","またがる","걸치다·올라타다"],["瞬く","またたく","깜박이다·반짝이다"],["待ち構える","まちかまえる","벼르다·대기하다"],["待ち望む","まちのぞむ","간절히 기다리다"],["真っ向","まっこう","정면"],["真っ盛り","まっさかり","한창때"],["真っ先","まっさき","맨 먼저"],["抹消","まっしょう","말소"],["末梢","まっしょう","말초"],["真っ只中","まっただなか","한가운데"],["全うする","まっとうする","완수하다·다하다"],["纏う","まとう","몸에 두르다·감싸다"],["的外れ","まとはずれ","빗나감·엉뚱함"],["纏める","まとめる","정리하다·통합하다"],["眼差し","まなざし","눈빛·시선"],["免れる","まぬがれる","모면하다·면하다"],["招く","まねく","초대하다·초래하다"],["真似る","まねる","흉내 내다"],["目の当たり","まのあたり","눈앞에·직접 목격"],["麻痺","まひ","마비"],["眩しい","まぶしい","눈부시다"],["塗れる","まみれる","투성이가 되다"],["摩耗","まもう","마모"],["丸投げ","まるなげ","통째로 떠넘김"],["丸め込む","まるめこむ","구슬리다·회유하다"],["稀","まれ","드묾·희귀함"],["蔓延","まんえん","만연"],["満喫","まんきつ","만끽"],["満更","まんざら","그다지(부정 호응)"],["満場一致","まんじょういっち","만장일치"],["慢性","まんせい","만성"],["見誤る","みあやまる","잘못 판단하다"],["見合わせる","みあわせる","보류하다·마주 보다"],["身売り","みうり","매각·몸을 팜"],["見栄","みえ","허세·체면"],["見落とす","みおとす","간과하다·놓치다"],["見覚え","みおぼえ","본 기억·낯익음"],["見返り","みかえり","대가·보답"],["見限る","みかぎる","단념하다·포기하다"],["見掛ける","みかける","우연히 보다"],["見兼ねる","みかねる","차마 못 보다"],["身勝手","みがって","이기적임·제멋대로"],["身構える","みがまえる","경계 태세를 취하다"],["身軽","みがる","홀가분함·몸이 가벼움"],["見極める","みきわめる","끝까지 살피다·판별하다"],["見下す","みくだす","내려다보다·깔보다"],["見苦しい","みぐるしい","볼썽사납다·추하다"],["見越す","みこす","예측하다·내다보다"],["見込み","みこみ","전망·가능성"],["惨め","みじめ","비참함"],["未熟","みじゅく","미숙함"],["微塵","みじん","티끌·조금도"],["未遂","みすい","미수"],["見据える","みすえる","응시하다·내다보다"],["見過ごす","みすごす","그냥 넘기다·묵과하다"],["見捨てる","みすてる","내버리다·외면하다"],["見窄らしい","みすぼらしい","초라하다·남루하다"],["未然","みぜん","미연"],["見損なう","みそこなう","잘못 보다·실망하다"],["未曾有","みぞう","미증유·전대미문"],["満たす","みたす","충족시키다·채우다"],["未達","みたつ","미달"],["見立てる","みたてる","비유하다·감정하다"],["身嗜み","みだしなみ","몸단장·매무새"],["乱れる","みだれる","어지러워지다·문란해지다"],["道筋","みちすじ","경로·조리"],["導く","みちびく","이끌다·유도하다"],["密接","みっせつ","밀접"],["密着","みっちゃく","밀착"],["密閉","みっぺい","밀폐"],["見積もる","みつもる","견적 내다·추산하다"],["密輸","みつゆ","밀수"],["未定","みてい","미정"],["見通す","みとおす","꿰뚫어 보다·전망하다"],["見届ける","みとどける","끝까지 지켜보다"],["見惚れる","みとれる","넋을 잃고 보다"],["見直す","みなおす","재검토하다·다시 보다"],["見做す","みなす","간주하다"],["源","みなもと","근원·원천"],["見習う","みならう","본받다·견습하다"],["醜い","みにくい","추하다·못생기다"],["見抜く","みぬく","간파하다·꿰뚫어 보다"],["身の上","みのうえ","신상·처지"],["実る","みのる","열매를 맺다·결실을 보다"],["見計らう","みはからう","적절한 때를 가늠하다"],["見放す","みはなす","버리다·외면하다"],["見晴らし","みはらし","전망"],["見栄え","みばえ","겉보기·모양새"],["身振り","みぶり","몸짓"],["見舞う","みまう","문병하다·덮치다"],["脈絡","みゃくらく","맥락"],["妙案","みょうあん","묘안"],["妙技","みょうぎ","묘기"],["妙味","みょうみ","묘미"],["未練","みれん","미련"],["民俗","みんぞく","민속"],["無縁","むえん","무연·인연 없음"],["無我夢中","むがむちゅう","무아지경·열중"],["向き合う","むきあう","마주하다"],["剥き出し","むきだし","노출됨·노골적임"],["無軌道","むきどう","무궤도·제멋대로"],["無気力","むきりょく","무기력"],["無垢","むく","무구·순수함"],["報いる","むくいる","보답하다"],["無口","むくち","과묵함"],["むくむ","むくむ","붓다"],["報われる","むくわれる","보답받다"],["無稽","むけい","무계·터무니없음"],["無作為","むさくい","무작위"],["無残","むざん","무참함"],["蝕む","むしばむ","좀먹다·침식하다"],["毟る","むしる","뜯다·뽑다"],["寧ろ","むしろ","오히려·차라리"],["無神経","むしんけい","무신경"],["無慈悲","むじひ","무자비"],["無邪気","むじゃき","천진난만함"],["矛盾","むじゅん","모순"],["無常","むじょう","무상함·덧없음"],["無尽蔵","むじんぞう","무진장"],["結びつく","むすびつく","결부되다"],["咽ぶ","むせぶ","목메다·흐느끼다"],["無造作","むぞうさ","무심함·거침없음"],["無茶","むちゃ","무모함·터무니없음"],["無頓着","むとんちゃく","무관심·무신경"],["無念","むねん","분함·원통함"],["無能","むのう","무능"],["無謀","むぼう","무모함"],["無名","むめい","무명"],["無闇に","むやみに","함부로·마구"],["群がる","むらがる","몰려들다·떼 짓다"],["無理強い","むりじい","강요·억지"],["無力","むりょく","무력"],["群れ","むれ","무리·떼"],["明暗","めいあん","명암"],["銘打つ","めいうつ","이름 붙이다·표방하다"],["明快","めいかい","명쾌함"],["明記","めいき","명기"],["銘記","めいき","명기·마음에 새김"],["迷宮","めいきゅう","미궁"],["名義","めいぎ","명의"],["明言","めいげん","명언·분명히 말함"],["迷信","めいしん","미신"],["明示","めいじ","명시"],["名声","めいせい","명성"],["明晰","めいせき","명석함"],["瞑想","めいそう","명상"],["迷走","めいそう","미주·갈팡질팡함"],["名目","めいもく","명목"],["明瞭","めいりょう","명료함"],["明朗","めいろう","명랑함"],["目眩く","めくるめく","현기증 날 만큼 눈부신"],["恵まれる","めぐまれる","풍부하다·복을 타고나다"],["恵む","めぐむ","베풀다·은혜를 주다"],["巡り合う","めぐりあう","우연히 만나다"],["巡る","めぐる","돌다·둘러싸고"],["目先","めさき","눈앞·당장"],["目覚ましい","めざましい","눈부시다·괄목할 만하다"],["目覚める","めざめる","깨어나다·각성하다"],["目障り","めざわり","눈엣가시·거슬림"],["目尻","めじり","눈초리"],["滅多に","めったに","좀처럼"],["滅亡","めつぼう","멸망"],["目処","めど","전망·목표"],["芽生える","めばえる","싹트다"],["目星","めぼし","어림짐작·목표"],["眩暈","めまい","현기증"],["免疫","めんえき","면역"],["面識","めんしき","안면"],["免職","めんしょく","면직"],["免除","めんじょ","면제"],["面目","めんぼく","체면·면목"],["綿密","めんみつ","면밀함"],["猛威","もうい","맹위"],["儲ける","もうける","돈을 벌다"],["設ける","もうける","마련하다·설치하다"],["申し入れる","もうしいれる","제의하다·신청하다"],["申し出る","もうしでる","제안하다·신청하다"],["申し分ない","もうしぶんない","흠잡을 데 없다"],["妄信","もうしん","맹신"],["猛省","もうせい","맹성·깊은 반성"],["妄想","もうそう","망상"],["盲点","もうてん","맹점"],["盲目","もうもく","맹목"],["網羅","もうら","망라"],["猛烈","もうれつ","맹렬함"],["燃え尽きる","もえつきる","다 타버리다·소진되다"],["藻掻く","もがく","발버둥 치다"],["模擬","もぎ","모의"],["目撃","もくげき","목격"],["黙殺","もくさつ","묵살"],["黙認","もくにん","묵인"],["黙秘","もくひ","묵비"],["黙々","もくもく","묵묵히"],["目録","もくろく","목록"],["目論む","もくろむ","획책하다·계획하다"],["模索","もさく","모색"],["齎す","もたらす","초래하다·가져다주다"],["凭れる","もたれる","기대다·속이 더부룩하다"],["持ち掛ける","もちかける","제의하다·말을 꺼내다"],["持ち切り","もちきり","온통 화제임"],["持ち堪える","もちこたえる","견뎌내다·버티다"],["持ち込む","もちこむ","들고 오다·제기하다"],["持ち直す","もちなおす","회복하다·되살아나다"],["持ち前","もちまえ","타고난 성질·본래의"],["勿体ない","もったいない","아깝다·과분하다"],["尤も","もっとも","당연함·하기야"],["専ら","もっぱら","오로지·전적으로"],["持て余す","もてあます","주체 못 하다·감당 못 하다"],["持て囃す","もてはやす","추켜세우다·열광하다"],["基づく","もとづく","근거하다·입각하다"],["もどかしい","もどかしい","안타깝다·답답하다"],["物憂い","ものうい","나른하다·우울하다"],["物語る","ものがたる","말해 주다·입증하다"],["物凄い","ものすごい","엄청나다·무시무시하다"],["物足りない","ものたりない","아쉽다·뭔가 부족하다"],["模倣","もほう","모방"],["揉み消す","もみけす","무마하다·은폐하다"],["揉める","もめる","다투다·분쟁이 생기다"],["催す","もよおす","개최하다·느끼다"],["漏らす","もらす","누설하다·빠뜨리다"],["盛り上がる","もりあがる","고조되다·솟아오르다"],["盛り込む","もりこむ","포함시키다·담아내다"],["盛り立てる","もりたてる","북돋우다·지원하다"],["漏れる","もれる","새다·누락되다"],["脆い","もろい","무르다·깨지기 쉽다"],["諸刃","もろは","양날의 검"],["諸々","もろもろ","여러 가지·갖가지"],["門外漢","もんがいかん","문외한"],["紋切り型","もんきりがた","판에 박힌 형식"],["問答","もんどう","문답"],["役員","やくいん","임원"],["躍進","やくしん","약진"],["躍如","やくじょ","약여·생생함"],["約定","やくじょう","약정"],["躍動","やくどう","약동"],["矢先","やさき","막~하려던 참"],["養う","やしなう","부양하다·기르다"],["安請け合い","やすうけあい","경솔한 승낙"],["安らか","やすらか","평온함"],["痩せ我慢","やせがまん","억지 참음·자존심으로 버팀"],["矢鱈","やたら","함부로·마구"],["厄介","やっかい","성가심·골칫거리"],["厄介者","やっかいもの","골칫덩이"],["躍起","やっき","필사적임·혈안이 됨"],["やつれる","やつれる","수척해지다"],["宿す","やどす","품다·임신하다"],["宿る","やどる","깃들다·머물다"],["野蛮","やばん","야만"],["破く","やぶく","찢다"],["敗れる","やぶれる","패배하다"],["破れる","やぶれる","찢어지다·깨지다"],["野望","やぼう","야망"],["止むを得ない","やむをえない","어쩔 수 없다"],["遣り甲斐","やりがい","보람"],["遣り切れない","やりきれない","견딜 수 없다·감당 못 하다"],["遣り繰る","やりくる","변통하다·꾸려 나가다"],["遣り過ごす","やりすごす","그냥 지나치게 하다"],["遣り手","やりて","수완가·유능한 사람"],["柔らかな","やわらかな","부드러운"],["和らぐ","やわらぐ","누그러지다·완화되다"],["和らげる","やわらげる","완화하다"],["遺言","ゆいごん","유언"],["優位","ゆうい","우위"],["有意","ゆうい","유의미함"],["有意義","ゆういぎ","유의미함"],["憂鬱","ゆううつ","우울함"],["有益","ゆうえき","유익함"],["優越","ゆうえつ","우월"],["勇敢","ゆうかん","용감함"],["優雅","ゆうが","우아함"],["悠久","ゆうきゅう","유구함"],["優遇","ゆうぐう","우대"],["融合","ゆうごう","융합"],["有罪","ゆうざい","유죄"],["有志","ゆうし","유지·뜻을 같이하는 사람"],["融資","ゆうし","융자"],["有数","ゆうすう","유수·손꼽힘"],["融通","ゆうずう","융통성"],["優勢","ゆうせい","우세"],["勇退","ゆうたい","용퇴"],["雄大","ゆうだい","웅대함"],["誘致","ゆうち","유치"],["悠長","ゆうちょう","느긋함·태평함"],["誘導","ゆうどう","유도"],["誘発","ゆうはつ","유발"],["雄弁","ゆうべん","웅변"],["悠々","ゆうゆう","유유함·여유로움"],["猶予","ゆうよ","유예"],["優良","ゆうりょう","우량"],["融和","ゆうわ","융화"],["誘惑","ゆうわく","유혹"],["故に","ゆえに","그러므로·까닭에"],["歪む","ゆがむ","뒤틀리다·왜곡되다"],["輸血","ゆけつ","수혈"],["揺さぶる","ゆさぶる","흔들다·동요시키다"],["譲る","ゆずる","양보하다·물려주다"],["豊か","ゆたか","풍부함·풍요로움"],["委ねる","ゆだねる","맡기다·위임하다"],["油断","ゆだん","방심"],["由来","ゆらい","유래"],["揺らぐ","ゆらぐ","흔들리다·동요하다"],["揺るぎない","ゆるぎない","흔들림 없는·확고한"],["緩む","ゆるむ","느슨해지다"],["緩やか","ゆるやか","완만함·느슨함"],["余韻","よいん","여운"],["養育","よういく","양육"],["容疑","ようぎ","혐의"],["擁護","ようご","옹호"],["容姿","ようし","용모"],["要旨","ようし","요지"],["様式","ようしき","양식·스타일"],["容赦","ようしゃ","용서·봐줌"],["幼少","ようしょう","유소·어린 시절"],["要衝","ようしょう","요충지"],["要職","ようしょく","요직"],["養殖","ようしょく","양식(어업)"],["養生","ようじょう","요양·양생"],["養成","ようせい","양성"],["様相","ようそう","양상"],["容認","ようにん","용인"],["要約","ようやく","요약"],["擁立","ようりつ","옹립"],["要領","ようりょう","요령"],["予期","よき","예기·예상"],["余儀ない","よぎない","부득이하다"],["抑圧","よくあつ","억압"],["抑止","よくし","억지·억제"],["抑制","よくせい","억제"],["抑揚","よくよう","억양"],["予見","よけん","예견"],["横切る","よこぎる","가로지르다"],["横槍","よこやり","참견·훼방"],["余剰","よじょう","잉여"],["寄せ集め","よせあつめ","긁어모음"],["余生","よせい","여생"],["寄せる","よせる","모으다·가까이 대다"],["装う","よそおう","가장하다·치장하다"],["予断","よだん","예단"],["余談","よだん","여담"],["余地","よち","여지"],["予兆","よちょう","전조·예조"],["余波","よは","여파"],["呼び掛ける","よびかける","호소하다·부르다"],["呼び覚ます","よびさます","일깨우다"],["蘇る","よみがえる","되살아나다·소생하다"],["読み解く","よみとく","해독하다·풀이하다"],["読み取る","よみとる","읽어내다·파악하다"],["選り好み","よりごのみ","가려 뽑음·편식"],["選りすぐり","よりすぐり","엄선된 것"],["拠り所","よりどころ","의지처·근거"],["寄り道","よりみち","딴길로 샘"],["余力","よりょく","여력"],["寄る辺","よるべ","의지할 곳"],["余録","よろく","덤·부수입"],["弱気","よわき","약세·소극적"],["弱音","よわね","약한 소리·엄살"],["礼賛","らいさん","예찬"],["雷鳴","らいめい","뇌명·천둥소리"],["来歴","らいれき","내력·이력"],["落差","らくさ","낙차·격차"],["落選","らくせん","낙선"],["落胆","らくたん","낙담"],["落第","らくだい","낙제"],["酪農","らくのう","낙농"],["羅列","られつ","나열"],["乱獲","らんかく","남획"],["乱雑","らんざつ","난잡함"],["濫觴","らんしょう","남상·기원"],["乱発","らんぱつ","남발"],["乱暴","らんぼう","난폭함"],["乱用","らんよう","남용"],["乱立","らんりつ","난립"],["利害","りがい","이해관계"],["力説","りきせつ","역설"],["力戦","りきせん","역전·분투"],["力量","りきりょう","역량"],["理屈","りくつ","이치·억지 논리"],["利権","りけん","이권"],["履行","りこう","이행"],["利子","りし","이자"],["利潤","りじゅん","이윤"],["離脱","りだつ","이탈"],["立脚","りっきゃく","입각"],["立候補","りっこうほ","입후보"],["立証","りっしょう","입증"],["立法","りっぽう","입법"],["立案","りつあん","입안"],["利点","りてん","이점"],["理念","りねん","이념"],["離反","りはん","이반"],["離別","りべつ","이별"],["利便","りべん","이편·편리함"],["略称","りゃくしょう","약칭"],["略奪","りゃくだつ","약탈"],["略歴","りゃくれき","약력"],["留意","りゅうい","유의"],["流域","りゅういき","유역"],["粒子","りゅうし","입자"],["流出","りゅうしゅつ","유출"],["隆盛","りゅうせい","융성"],["流動","りゅうどう","유동"],["流入","りゅうにゅう","유입"],["留保","りゅうほ","유보"],["流用","りゅうよう","유용·돌려 씀"],["領海","りょうかい","영해"],["領空","りょうくう","영공"],["良識","りょうしき","양식·건전한 판단력"],["了承","りょうしょう","양승·승낙"],["領土","りょうど","영토"],["療養","りょうよう","요양"],["両立","りょうりつ","양립"],["離陸","りりく","이륙"],["凛々しい","りりしい","늠름하다"],["輪郭","りんかく","윤곽"],["臨機応変","りんきおうへん","임기응변"],["臨場感","りんじょうかん","임장감·현장감"],["隣接","りんせつ","인접"],["凛と","りんと","늠름하게·매섭게"],["累計","るいけい","누계"],["類型","るいけい","유형"],["累進","るいしん","누진"],["累積","るいせき","누적"],["流転","るてん","유전·변전"],["流布","るふ","유포"],["流浪","るろう","유랑"],["冷遇","れいぐう","냉대"],["冷酷","れいこく","냉혹함"],["例証","れいしょう","예증"],["冷笑","れいしょう","냉소"],["冷淡","れいたん","냉담함"],["冷徹","れいてつ","냉철함"],["例年","れいねん","예년"],["黎明","れいめい","여명"],["歴然","れきぜん","역연함·명백함"],["歴代","れきだい","역대"],["劣化","れっか","열화·성능 저하"],["列挙","れっきょ","열거"],["劣勢","れっせい","열세"],["列席","れっせき","열석·참석"],["劣等感","れっとうかん","열등감"],["劣悪","れつあく","열악함"],["廉価","れんか","염가·싼값"],["連携","れんけい","연계"],["連呼","れんこ","연호"],["連鎖","れんさ","연쇄"],["錬成","れんせい","연성·단련"],["連帯","れんたい","연대"],["連動","れんどう","연동"],["連発","れんぱつ","연발"],["連盟","れんめい","연맹"],["連綿","れんめん","연면·끊임없이 이어짐"],["老朽化","ろうきゅうか","노후화"],["労苦","ろうく","노고"],["浪費","ろうひ","낭비"],["老練","ろうれん","노련함"],["露骨","ろこつ","노골적임"],["露出","ろしゅつ","노출"],["路線","ろせん","노선"],["露呈","ろてい","노정·드러남"],["路頭","ろとう","노두·길바닥"],["論拠","ろんきょ","논거"],["論議","ろんぎ","논의"],["論考","ろんこう","논고"],["論旨","ろんし","논지"],["論証","ろんしょう","논증"],["論戦","ろんせん","논전"],["論争","ろんそう","논쟁"],["論断","ろんだん","논단"],["論調","ろんちょう","논조"],["論点","ろんてん","논점"],["論破","ろんぱ","논파"],["論評","ろんぴょう","논평"],["歪曲","わいきょく","왜곡"],["矮小","わいしょう","왜소함"],["賄賂","わいろ","뇌물"],["分かつ","わかつ","나누다"],["分かれ目","わかれめ","갈림길·분기점"],["和気藹々","わきあいあい","화기애애"],["湧き上がる","わきあがる","솟구치다"],["弁える","わきまえる","분별하다·알다"],["脇目","わきめ","곁눈질"],["湧く","わく","샘솟다·끓어오르다"],["枠組み","わくぐみ","틀·프레임워크"],["分け隔て","わけへだて","차별·편견"],["分け前","わけまえ","몫·배당"],["和合","わごう","화합"],["技","わざ","기술·재주"],["災い","わざわい","재앙·화근"],["態々","わざわざ","일부러"],["忘れ形見","わすれがたみ","유복자·유품"],["僅か","わずか","겨우·약간"],["煩う","わずらう","앓다·고민하다"],["煩わしい","わずらわしい","번거롭다·성가시다"],["渡り合う","わたりあう","맞서 싸우다·논쟁하다"],["渡り鳥","わたりどり","철새"],["亘る","わたる","걸치다·이르다"],["罠","わな","함정·덫"],["侘びしい","わびしい","쓸쓸하다·초라하다"],["詫びる","わびる","사과하다"],["和訳","わやく","일본어 번역"],["笑い飛ばす","わらいとばす","웃어넘기다"],["割り当てる","わりあてる","할당하다"],["割り切る","わりきる","단정 짓다·깔끔히 정리하다"],["割り込む","わりこむ","새치기하다·끼어들다"],["割に","わりに","비교적·의외로"],["割り増し","わりまし","할증"],["悪あがき","わるあがき","발버둥"],["悪巧み","わるだくみ","음모·나쁜 꾀"],["悪びれる","わるびれる","주눅 들다·미안해하다"],["我先","われさき","너도나도·앞다투어"],["我知らず","われしらず","자기도 모르게"],["湾曲","わんきょく","만곡·구부러짐"],["腕力","わんりょく","완력"]];
+const STAGE_SIZE = 50;
+const TOTAL_STAGES = Math.ceil(RAW_WORDS.length / STAGE_SIZE);
+const STORAGE_KEY = "kotoba_flow_n1_2900_v1";
+
+// App State (persisted)
+let state = {
+  theme: "dark",
+  autoTTS: false,
+  ttsRate: 1.0,
+  sfx: true,
+  mask: "kanji",
+  loops: {},       // stageIdx -> count
+  mastered: {},    // wordIdx -> 1
+  weak: {},        // wordIdx -> 1
+  fav: {}          // wordIdx -> 1
+};
+
+// Runtime Study Session
+let activeGroup = 0; // 0: 1-10, 1: 11-20, ..., 5: 51-58, -1: all
+let session = {
+  type: "stage",   // 'stage' | 'weak' | 'fav' | 'stage-weak'
+  stageIdx: 0,
+  indices: [],
+  pos: 0,
+  revealed: false,
+  shuffled: false,
+  mode: "card",    // 'card' | 'quiz'
+  quizAnswered: false,
+  quizScore: 0
+};
+
+// Audio Context for subtle feedback
+let audioCtx = null;
+function playTone(freq, dur = 0.06, type = "sine", vol = 0.05) {
+  if (!state.sfx) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved) state = Object.assign(state, saved);
+  } catch (e) {}
+  applyTheme();
+  syncSettingsUI();
+}
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(showToast._tm);
+  showToast._tm = setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+function applyTheme() {
+  document.documentElement.setAttribute("data-theme", state.theme);
+  document.getElementById("themeBtn").textContent = state.theme === "dark" ? "☀️" : "🌙";
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", state.theme === "dark" ? "#0B0F1A" : "#F5F3EE");
+}
+function toggleTheme() {
+  state.theme = state.theme === "dark" ? "light" : "dark";
+  applyTheme();
+  saveState();
+}
+
+// TTS (Japanese)
+function speakWord(text) {
+  if (!("speechSynthesis" in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "ja-JP";
+    u.rate = state.ttsRate || 1.0;
+    const voices = window.speechSynthesis.getVoices();
+    const ja = voices.find(v => v.lang && v.lang.startsWith("ja"));
+    if (ja) u.voice = ja;
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+function speakCurrent() {
+  const idx = session.indices[session.pos];
+  if (idx === undefined) return;
+  speakWord(RAW_WORDS[idx][1]); // speak hiragana for 100% accurate reading
+}
+
+// Hub Rendering
+function renderHub() {
+  const total = RAW_WORDS.length;
+  const masteredCnt = Object.keys(state.mastered).length;
+  const weakCnt = Object.keys(state.weak).length;
+  const favCnt = Object.keys(state.fav).length;
+  const pct = ((masteredCnt / total) * 100).toFixed(1);
+
+  document.getElementById("totalMastered").textContent = masteredCnt.toLocaleString();
+  document.getElementById("totalWordsNum").textContent = total.toLocaleString();
+  document.getElementById("totalPct").textContent = pct + "%";
+  document.getElementById("totalProgFill").style.width = pct + "%";
+  document.getElementById("weakTotalCount").textContent = weakCnt.toLocaleString();
+  document.getElementById("favTotalCount").textContent = favCnt.toLocaleString();
+
+  renderJumpBar();
+  renderStages();
+}
+
+const JUMP_GROUPS = [
+  { label: "STAGE 1–10", from: 0, to: 10 },
+  { label: "11–20", from: 10, to: 20 },
+  { label: "21–30", from: 20, to: 30 },
+  { label: "31–40", from: 30, to: 40 },
+  { label: "41–50", from: 40, to: 50 },
+  { label: "51–58", from: 50, to: TOTAL_STAGES },
+  { label: "전체 58", from: 0, to: TOTAL_STAGES }
+];
+
+function renderJumpBar() {
+  const bar = document.getElementById("jumpBar");
+  bar.innerHTML = JUMP_GROUPS.map((g, i) => `
+    <button class="jump-chip ${activeGroup === i ? "active" : ""}" onclick="selectGroup(${i})">${g.label}</button>
+  `).join("");
+}
+
+function selectGroup(i) {
+  activeGroup = i;
+  renderJumpBar();
+  renderStages();
+}
+
+function renderStages() {
+  const grp = JUMP_GROUPS[activeGroup];
+  const list = document.getElementById("stageList");
+  const r = 20;
+  const circ = 2 * Math.PI * r;
+  let html = "";
+
+  for (let s = grp.from; s < grp.to; s++) {
+    const start = s * STAGE_SIZE;
+    const end = Math.min(start + STAGE_SIZE, RAW_WORDS.length);
+    const len = end - start;
+    let mCnt = 0, wCnt = 0;
+    for (let i = start; i < end; i++) {
+      if (state.mastered[i]) mCnt++;
+      if (state.weak[i]) wCnt++;
+    }
+    const pct = Math.round((mCnt / len) * 100);
+    const offset = circ * (1 - mCnt / len);
+    const loops = state.loops[s] || 0;
+    const firstKana = RAW_WORDS[start][1][0];
+    const lastKana = RAW_WORDS[end - 1][1][0];
+    const stNum = String(s + 1).padStart(2, "0");
+
+    html += `
+      <div class="stage-card ${loops > 0 ? "completed" : ""}">
+        <div class="ring-wrap" onclick="startStage(${s})" style="cursor:pointer">
+          <svg viewBox="0 0 48 48">
+            <circle class="ring-bg" cx="24" cy="24" r="${r}"/>
+            <circle class="ring-fg" cx="24" cy="24" r="${r}" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"/>
+          </svg>
+          <span class="ring-label">${pct}%</span>
+        </div>
+        <div class="stage-info" onclick="startStage(${s})" style="cursor:pointer">
+          <div class="stage-head">
+            <span class="stage-badge">STAGE ${stNum}</span>
+            <span class="stage-range">No.${start + 1}–${end}</span>
+            <span class="loop-pill ${loops > 0 ? "done" : ""}">${loops}회독</span>
+          </div>
+          <div class="stage-meta">
+            <span class="kana-span">${firstKana}〜${lastKana}</span>
+            <span>암기 ${mCnt}/${len}</span>
+            ${wCnt > 0 ? `<span style="color:var(--danger);font-weight:700">취약 ${wCnt}</span>` : ""}
+          </div>
+        </div>
+        <div class="stage-actions">
+          <button class="mini-list-btn" onclick="openStageWordlist(${s})">목록</button>
+          <button class="go-arrow-btn" onclick="startStage(${s})" aria-label="STAGE ${stNum} 시작">→</button>
+        </div>
+      </div>
+    `;
+  }
+  list.innerHTML = html;
+}
+
+// Search across all 2,900 words
+function onSearchInput() {
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const clearBtn = document.getElementById("searchClear");
+  const stageList = document.getElementById("stageList");
+  const jumpBar = document.getElementById("jumpBar");
+  const resEl = document.getElementById("searchResults");
+
+  if (!q) {
+    clearBtn.classList.remove("show");
+    stageList.style.display = "flex";
+    jumpBar.style.display = "flex";
+    resEl.style.display = "none";
+    return;
+  }
+  clearBtn.classList.add("show");
+  stageList.style.display = "none";
+  jumpBar.style.display = "none";
+  resEl.style.display = "flex";
+
+  const matches = [];
+  for (let i = 0; i < RAW_WORDS.length; i++) {
+    const [w, r, m] = RAW_WORDS[i];
+    if (w.includes(q) || r.includes(q) || m.toLowerCase().includes(q)) {
+      matches.push(i);
+      if (matches.length >= 60) break;
+    }
+  }
+
+  if (matches.length === 0) {
+    resEl.innerHTML = `<div style="text-align:center;padding:36px 12px;color:var(--text-sub);font-size:14px;">검색 결과가 없습니다.</div>`;
+    return;
+  }
+  resEl.innerHTML = matches.map(i => {
+    const [w, r, m] = RAW_WORDS[i];
+    const s = Math.floor(i / STAGE_SIZE);
+    return `
+      <div class="search-item" onclick="startStageAtWord(${s}, ${i})" style="cursor:pointer">
+        <div style="min-width:0">
+          <div><span class="si-word">${w}</span><span class="si-read">${r}</span></div>
+          <div class="si-mean">${m}</div>
+        </div>
+        <span class="si-stage">ST ${String(s + 1).padStart(2, "0")} →</span>
+      </div>
+    `;
+  }).join("");
+}
+
+function clearSearch() {
+  document.getElementById("searchInput").value = "";
+  onSearchInput();
+}
+
+// Start Sessions
+function startStage(stageIdx, startAtWordIdx = -1) {
+  const start = stageIdx * STAGE_SIZE;
+  const end = Math.min(start + STAGE_SIZE, RAW_WORDS.length);
+  const indices = [];
+  for (let i = start; i < end; i++) indices.push(i);
+
+  session = {
+    type: "stage",
+    stageIdx,
+    indices,
+    pos: startAtWordIdx >= 0 ? Math.max(0, indices.indexOf(startAtWordIdx)) : 0,
+    revealed: false,
+    shuffled: false,
+    mode: "card",
+    quizAnswered: false,
+    quizScore: 0
+  };
+  enterStudyView();
+}
+
+function startStageAtWord(stageIdx, wordIdx) {
+  clearSearch();
+  startStage(stageIdx, wordIdx);
+}
+
+function startSpecialDeck(type) {
+  const map = type === "weak" ? state.weak : state.fav;
+  const indices = Object.keys(map).map(Number).filter(i => i >= 0 && i < RAW_WORDS.length).sort((a,b) => a - b);
+  if (indices.length === 0) {
+    showToast(type === "weak" ? "아직 표시된 취약 단어가 없습니다." : "아직 즐겨찾기한 단어가 없습니다.");
+    return;
+  }
+  session = {
+    type,
+    stageIdx: -1,
+    indices,
+    pos: 0,
+    revealed: false,
+    shuffled: false,
+    mode: "card",
+    quizAnswered: false,
+    quizScore: 0
+  };
+  enterStudyView();
+}
+
+function enterStudyView() {
+  document.getElementById("hubView").classList.add("hidden");
+  document.getElementById("studyView").classList.add("active");
+  document.getElementById("btnShuffle").classList.toggle("on", session.shuffled);
+  updateStudyHeader();
+  setStudyMode(session.mode, true);
+  window.scrollTo(0, 0);
+}
+
+function goHome() {
+  document.getElementById("studyView").classList.remove("active");
+  document.getElementById("hubView").classList.remove("hidden");
+  closeModal("completeModal");
+  renderHub();
+}
+
+function updateStudyHeader() {
+  const titleEl = document.getElementById("studyTitle");
+  const subEl = document.getElementById("studySub");
+  const nextBtn = document.getElementById("headerNextStageBtn");
+
+  if (session.type === "stage") {
+    const s = session.stageIdx;
+    const start = s * STAGE_SIZE + 1;
+    const end = Math.min((s + 1) * STAGE_SIZE, RAW_WORDS.length);
+    titleEl.textContent = `STAGE ${String(s + 1).padStart(2, "0")}`;
+    subEl.textContent = `No.${start}–${end} · ${state.loops[s] || 0}회독`;
+    nextBtn.disabled = s >= TOTAL_STAGES - 1;
+    nextBtn.textContent = s < TOTAL_STAGES - 1 ? `ST ${String(s + 2).padStart(2, "0")} →` : "마지막";
+  } else if (session.type === "stage-weak") {
+    const s = session.stageIdx;
+    titleEl.textContent = `STAGE ${String(s + 1).padStart(2, "0")} 취약 복습`;
+    subEl.textContent = `${session.indices.length}단어 집중 복습`;
+    nextBtn.disabled = s >= TOTAL_STAGES - 1;
+    nextBtn.textContent = s < TOTAL_STAGES - 1 ? `ST ${String(s + 2).padStart(2, "0")} →` : "마지막";
+  } else if (session.type === "weak") {
+    titleEl.textContent = "🔥 전체 취약 단어";
+    subEl.textContent = `총 ${session.indices.length}단어 집중 복습`;
+    nextBtn.disabled = true;
+    nextBtn.textContent = "복습 모드";
+  } else {
+    titleEl.textContent = "★ 즐겨찾기 단어장";
+    subEl.textContent = `총 ${session.indices.length}단어`;
+    nextBtn.disabled = true;
+    nextBtn.textContent = "복습 모드";
+  }
+}
+
+function jumpToNextStage() {
+  if (session.stageIdx >= 0 && session.stageIdx < TOTAL_STAGES - 1) {
+    playTone(620, 0.07);
+    startStage(session.stageIdx + 1);
+    showToast(`STAGE ${String(session.stageIdx + 1).padStart(2, "0")} 시작!`);
+  }
+}
+
+function setStudyMode(mode, silent = false) {
+  session.mode = mode;
+  document.getElementById("tabCard").classList.toggle("active", mode === "card");
+  document.getElementById("tabQuiz").classList.toggle("active", mode === "quiz");
+  document.getElementById("maskBar").style.display = mode === "card" ? "flex" : "none";
+  document.getElementById("flashcardSection").style.display = mode === "card" ? "flex" : "none";
+  document.getElementById("quizSection").classList.toggle("active", mode === "quiz");
+  if (!silent) playTone(520, 0.04);
+  renderCurrentItem();
+}
+
+function setMask(m) {
+  state.mask = m;
+  saveState();
+  session.revealed = false;
+  document.querySelectorAll(".mask-chip").forEach(el => {
+    el.classList.toggle("active", el.dataset.mask === m);
+  });
+  renderCurrentItem();
+}
+
+function renderCurrentItem() {
+  const total = session.indices.length;
+  if (total === 0) { goHome(); return; }
+  const idx = session.indices[session.pos];
+  const [w, r, m] = RAW_WORDS[idx];
+
+  const pct = ((session.pos + 1) / total) * 100;
+  document.getElementById("studyProgFill").style.width = pct + "%";
+  document.getElementById("studyProgText").textContent = `${session.pos + 1} / ${total}`;
+
+  if (session.mode === "card") {
+    renderFlashcard(idx, w, r, m);
+  } else {
+    renderQuiz(idx, w, r, m);
+  }
+
+  if (state.autoTTS) {
+    speakWord(r);
+  }
+}
+
+function renderFlashcard(idx, w, r, m) {
+  const card = document.getElementById("flashcard");
+  const isWeak = !!state.weak[idx];
+  const isFav = !!state.fav[idx];
+
+  card.classList.toggle("is-weak", isWeak);
+  document.getElementById("fcWordNo").textContent = `No. ${String(idx + 1).padStart(4, "0")}`;
+  document.getElementById("btnFav").classList.toggle("fav-on", isFav);
+  document.getElementById("btnWeak").classList.toggle("weak-on", isWeak);
+
+  const wEl = document.getElementById("fcWord");
+  const rEl = document.getElementById("fcReading");
+  const mEl = document.getElementById("fcMeaning");
+  wEl.textContent = w;
+  rEl.textContent = r;
+  mEl.textContent = m;
+
+  const mask = state.mask;
+  const rev = session.revealed || mask === "fast";
+
+  wEl.classList.toggle("masked", mask === "meaning" && !rev);
+  rEl.classList.toggle("masked", (mask === "kanji" || mask === "reading" || mask === "meaning") && !rev);
+  mEl.classList.toggle("masked", mask === "kanji" && !rev);
+
+  document.querySelectorAll(".mask-chip").forEach(el => {
+    el.classList.toggle("active", el.dataset.mask === mask);
+  });
+
+  document.getElementById("btnPrev").disabled = session.pos === 0;
+  const isLast = session.pos === session.indices.length - 1;
+  document.getElementById("btnNext").textContent = isLast ? "회독 완료 ✓" : "다음 →";
+  document.getElementById("btnReveal").textContent = rev ? "🙈 가리기" : "👁 뒤집기";
+  document.getElementById("tapHint").textContent = rev
+    ? "→ 화살표로 바로 다음 단어로 넘어가세요"
+    : "카드를 탭하면 정답이 열립니다 · 좌우 스와이프 지원";
+}
+
+function toggleReveal() {
+  if (state.mask === "fast") return;
+  session.revealed = !session.revealed;
+  playTone(session.revealed ? 580 : 440, 0.04);
+  renderCurrentItem();
+}
+
+function prevCard() {
+  if (session.pos <= 0) return;
+  session.pos--;
+  session.revealed = false;
+  session.quizAnswered = false;
+  playTone(400, 0.04);
+  renderCurrentItem();
+}
+
+function nextCard() {
+  const idx = session.indices[session.pos];
+  // Non-blocking flow: if user moves forward without weak flag, count as mastered/passed
+  if (session.mode === "card" && !state.weak[idx]) {
+    state.mastered[idx] = 1;
+    saveState();
+  }
+
+  if (session.pos < session.indices.length - 1) {
+    session.pos++;
+    session.revealed = false;
+    session.quizAnswered = false;
+    playTone(560, 0.045);
+    renderCurrentItem();
+  } else {
+    finishSession();
+  }
+}
+
+function toggleFavCurrent() {
+  const idx = session.indices[session.pos];
+  if (state.fav[idx]) delete state.fav[idx];
+  else state.fav[idx] = 1;
+  saveState();
+  playTone(680, 0.05);
+  renderCurrentItem();
+}
+
+function toggleWeakCurrent() {
+  const idx = session.indices[session.pos];
+  if (state.weak[idx]) {
+    delete state.weak[idx];
+    showToast("취약 표시 해제");
+  } else {
+    state.weak[idx] = 1;
+    delete state.mastered[idx];
+    showToast("🔥 취약 단어에 추가됨");
+  }
+  saveState();
+  playTone(340, 0.06, "triangle");
+  renderCurrentItem();
+}
+
+function toggleShuffle() {
+  session.shuffled = !session.shuffled;
+  document.getElementById("btnShuffle").classList.toggle("on", session.shuffled);
+  if (session.shuffled) {
+    for (let i = session.indices.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [session.indices[i], session.indices[j]] = [session.indices[j], session.indices[i]];
+    }
+  } else {
+    session.indices.sort((a, b) => a - b);
+  }
+  session.pos = 0;
+  session.revealed = false;
+  session.quizAnswered = false;
+  showToast(session.shuffled ? "🔀 순서를 섞었습니다" : "오십음도 순으로 복원");
+  renderCurrentItem();
+}
+
+// 4-Choice Quiz
+function renderQuiz(idx, w, r, m) {
+  session.quizAnswered = false;
+  document.getElementById("qzWordNo").textContent = `No. ${String(idx + 1).padStart(4, "0")}`;
+  document.getElementById("qzWord").textContent = w;
+  document.getElementById("qzRead").textContent = "";
+
+  // Pick 3 unique distractors
+  const opts = [{ idx, text: m, correct: true }];
+  const used = new Set([m]);
+  while (opts.length < 4) {
+    const rIdx = Math.floor(Math.random() * RAW_WORDS.length);
+    const rm = RAW_WORDS[rIdx][2];
+    if (!used.has(rm)) {
+      used.add(rm);
+      opts.push({ idx: rIdx, text: rm, correct: false });
+    }
+  }
+  // Shuffle options
+  for (let i = opts.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [opts[i], opts[j]] = [opts[j], opts[i]];
+  }
+
+  const box = document.getElementById("qzOptions");
+  box.innerHTML = opts.map((o, n) => `
+    <button class="quiz-opt" data-correct="${o.correct ? "1" : "0"}" onclick="answerQuiz(this, ${o.correct}, ${idx})">
+      <span class="quiz-opt-num">${n + 1}</span>
+      <span>${o.text}</span>
+    </button>
+  `).join("");
+
+  const isLast = session.pos === session.indices.length - 1;
+  document.getElementById("qzNextBtn").textContent = isLast ? "퀴즈 완료 ✓" : "다음 문제 →";
+}
+
+function answerQuiz(btn, isCorrect, wordIdx) {
+  if (session.quizAnswered) return;
+  session.quizAnswered = true;
+  document.getElementById("qzRead").textContent = RAW_WORDS[wordIdx][1];
+
+  const allBtns = document.querySelectorAll("#qzOptions .quiz-opt");
+  allBtns.forEach(b => {
+    if (b.dataset.correct === "1") b.classList.add("correct");
+  });
+
+  if (isCorrect) {
+    session.quizScore++;
+    state.mastered[wordIdx] = 1;
+    delete state.weak[wordIdx];
+    playTone(740, 0.08, "sine", 0.06);
+  } else {
+    btn.classList.add("wrong");
+    state.weak[wordIdx] = 1;
+    delete state.mastered[wordIdx];
+    playTone(230, 0.14, "sawtooth", 0.05);
+  }
+  saveState();
+}
+
+// Complete Stage
+function finishSession() {
+  playTone(523, 0.08);
+  setTimeout(() => playTone(659, 0.08), 80);
+  setTimeout(() => playTone(784, 0.14), 160);
+
+  let loops = 0;
+  if (session.type === "stage") {
+    state.loops[session.stageIdx] = (state.loops[session.stageIdx] || 0) + 1;
+    loops = state.loops[session.stageIdx];
+    saveState();
+  }
+
+  let mCnt = 0, wCnt = 0;
+  session.indices.forEach(i => {
+    if (state.mastered[i]) mCnt++;
+    if (state.weak[i]) wCnt++;
+  });
+
+  const s = session.stageIdx;
+  const hasNext = s >= 0 && s < TOTAL_STAGES - 1;
+
+  document.getElementById("cmpBadge").textContent = session.type === "stage"
+    ? `STAGE ${String(s + 1).padStart(2, "0")} 회독 완료!`
+    : "집중 복습 완료!";
+  document.getElementById("cmpTitle").textContent = session.type === "stage"
+    ? `${loops}회독 달성 🎉`
+    : `${session.indices.length}단어 완주 🎉`;
+  document.getElementById("cmpSub").textContent = session.mode === "quiz"
+    ? `퀴즈 정답: ${session.quizScore} / ${session.indices.length}`
+    : `${session.indices.length}단어 흐름 학습을 마쳤습니다.`;
+
+  document.getElementById("cmpMastered").textContent = mCnt;
+  document.getElementById("cmpWeak").textContent = wCnt;
+  document.getElementById("cmpLoops").textContent = loops || "-";
+
+  const nextBtn = document.getElementById("cmpNextStageBtn");
+  if (hasNext) {
+    nextBtn.style.display = "block";
+    nextBtn.textContent = `다음 단계로 바로 이동 (STAGE ${String(s + 2).padStart(2, "0")} →)`;
+  } else {
+    nextBtn.style.display = "none";
+  }
+
+  const weakBtn = document.getElementById("cmpWeakBtn");
+  weakBtn.style.display = wCnt > 0 ? "block" : "none";
+  weakBtn.textContent = `🔥 이 단계 취약 단어만 복습 (${wCnt}개)`;
+
+  document.getElementById("completeModal").classList.add("open");
+}
+
+function completeGoNextStage() {
+  closeModal("completeModal");
+  if (session.stageIdx >= 0 && session.stageIdx < TOTAL_STAGES - 1) {
+    startStage(session.stageIdx + 1);
+  }
+}
+
+function completeReviewWeak() {
+  const weakList = session.indices.filter(i => state.weak[i]);
+  closeModal("completeModal");
+  if (weakList.length === 0) return;
+  session = {
+    type: session.stageIdx >= 0 ? "stage-weak" : "weak",
+    stageIdx: session.stageIdx,
+    indices: weakList,
+    pos: 0,
+    revealed: false,
+    shuffled: false,
+    mode: "card",
+    quizAnswered: false,
+    quizScore: 0
+  };
+  enterStudyView();
+}
+
+function completeRestart() {
+  closeModal("completeModal");
+  session.pos = 0;
+  session.revealed = false;
+  session.quizAnswered = false;
+  session.quizScore = 0;
+  updateStudyHeader();
+  renderCurrentItem();
+}
+
+function closeCompleteAndHome() {
+  closeModal("completeModal");
+  goHome();
+}
+
+// Wordlist Modal
+function openStageWordlist(stageIdx) {
+  const start = stageIdx * STAGE_SIZE;
+  const end = Math.min(start + STAGE_SIZE, RAW_WORDS.length);
+  const indices = [];
+  for (let i = start; i < end; i++) indices.push(i);
+  renderWordlistModal(`STAGE ${String(stageIdx + 1).padStart(2, "0")} (No.${start + 1}–${end})`, indices, stageIdx);
+}
+
+function openCurrentWordlist() {
+  const title = document.getElementById("studyTitle").textContent + " 목록";
+  renderWordlistModal(title, session.indices, session.stageIdx);
+}
+
+function renderWordlistModal(title, indices, stageIdx) {
+  document.getElementById("wlTitle").textContent = title;
+  const el = document.getElementById("wlList");
+  el.innerHTML = indices.map((idx, pos) => {
+    const [w, r, m] = RAW_WORDS[idx];
+    const isWeak = !!state.weak[idx];
+    const isFav = !!state.fav[idx];
+    return `
+      <div class="wl-row">
+        <div class="wl-left" onclick="jumpFromWordlist(${stageIdx}, ${idx}, ${pos})" style="cursor:pointer;flex:1">
+          <div><span class="wl-w">${w}</span><span class="wl-r">${r}</span></div>
+          <div class="wl-m">${m}</div>
+        </div>
+        <div class="wl-right">
+          ${isWeak ? `<span style="font-size:13px">🔥</span>` : ""}
+          ${isFav ? `<span style="font-size:13px;color:var(--warn)">★</span>` : ""}
+          <button class="tag-btn" style="padding:5px 8px;font-size:12px" onclick="speakWord('${r.replace(/'/g,"")}')">🔊</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+  document.getElementById("wordlistModal").classList.add("open");
+}
+
+function jumpFromWordlist(stageIdx, wordIdx, pos) {
+  closeModal("wordlistModal");
+  if (document.getElementById("studyView").classList.contains("active")) {
+    session.pos = pos;
+    session.revealed = false;
+    renderCurrentItem();
+  } else if (stageIdx >= 0) {
+    startStage(stageIdx, wordIdx);
+  }
+}
+
+// Settings & Backup
+function openSettings() {
+  syncSettingsUI();
+  document.getElementById("settingsModal").classList.add("open");
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove("open");
+}
+function syncSettingsUI() {
+  const autoEl = document.getElementById("setAutoTTS");
+  autoEl.textContent = state.autoTTS ? "ON" : "OFF";
+  autoEl.classList.toggle("on", state.autoTTS);
+  document.getElementById("btnAutoTTS").classList.toggle("on", state.autoTTS);
+
+  document.getElementById("setRate").textContent = state.ttsRate.toFixed(1) + "x";
+
+  const sfxEl = document.getElementById("setSfx");
+  sfxEl.textContent = state.sfx ? "ON" : "OFF";
+  sfxEl.classList.toggle("on", state.sfx);
+}
+function toggleAutoTTS() {
+  state.autoTTS = !state.autoTTS;
+  saveState();
+  syncSettingsUI();
+  showToast(state.autoTTS ? "🔊 자동 발음 켜짐" : "자동 발음 꺼짐");
+}
+function cycleRate() {
+  const rates = [0.8, 1.0, 1.2];
+  const next = rates[(rates.indexOf(state.ttsRate) + 1) % rates.length];
+  state.ttsRate = next;
+  saveState();
+  syncSettingsUI();
+}
+function toggleSfx() {
+  state.sfx = !state.sfx;
+  saveState();
+  syncSettingsUI();
+}
+
+function downloadBlob(content, filename, mime) {
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function exportBackup() {
+  downloadBlob(JSON.stringify(state, null, 2), "kotoba_flow_n1_backup.json", "application/json");
+  showToast("백업 파일이 저장되었습니다.");
+}
+
+function importBackup(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      state = Object.assign(state, parsed);
+      saveState();
+      applyTheme();
+      syncSettingsUI();
+      renderHub();
+      showToast("백업을 복원했습니다!");
+    } catch (err) {
+      showToast("올바른 JSON 백업 파일이 아닙니다.");
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = "";
+}
+
+function exportWordsCSV() {
+  const csv = "\uFEFF" + RAW_WORDS.map(r => r.join(",")).join("\n");
+  downloadBlob(csv, "kotoba_flow_n1_2900.csv", "text/csv;charset=utf-8");
+  showToast("2,900단어 CSV를 저장했습니다.");
+}
+
+function resetProgress() {
+  if (!confirm("모든 회독 기록, 암기 표시, 취약/즐겨찾기를 초기화할까요?")) return;
+  state.loops = {};
+  state.mastered = {};
+  state.weak = {};
+  state.fav = {};
+  saveState();
+  closeModal("settingsModal");
+  goHome();
+  showToast("학습 기록이 초기화되었습니다.");
+}
+
+// Touch Swipe & Keyboard Navigation
+let touchX = 0, touchY = 0;
+const fcEl = document.getElementById("flashcard");
+fcEl.addEventListener("touchstart", e => {
+  touchX = e.changedTouches[0].clientX;
+  touchY = e.changedTouches[0].clientY;
+}, { passive: true });
+fcEl.addEventListener("touchend", e => {
+  const dx = e.changedTouches[0].clientX - touchX;
+  const dy = e.changedTouches[0].clientY - touchY;
+  if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+    if (dx < 0) nextCard();
+    else prevCard();
+  }
+}, { passive: true });
+
+document.addEventListener("keydown", e => {
+  if (!document.getElementById("studyView").classList.contains("active")) return;
+  if (document.querySelector(".modal-backdrop.open")) return;
+  if (e.key === "ArrowRight") { e.preventDefault(); nextCard(); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); prevCard(); }
+  else if (e.key === " " && session.mode === "card") { e.preventDefault(); toggleReveal(); }
+});
+
+// Init
+loadState();
+renderHub();
+</script>
+</body>
+</html>
