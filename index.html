@@ -276,8 +276,8 @@
     --cat-grad: var(--accent-grad);
     --cat-glow: rgba(99, 102, 241, 0.28);
     --cat-on-text: #ffffff;
-    background: color-mix(in srgb, var(--cat-color) 10%, var(--bg-card));
-    border: 1.5px solid color-mix(in srgb, var(--cat-color) 42%, var(--border));
+    background: color-mix(in srgb, var(--cat-color) 12%, var(--bg-card));
+    border: 1.5px solid color-mix(in srgb, var(--cat-color) 48%, var(--border));
     border-radius: 16px;
     padding: 13px 14px;
     text-align: left;
@@ -367,14 +367,141 @@
     transition: width .3s ease;
   }
 
-  /* 7 Unique Category Palettes */
-  .cat-btn.cat-n5   { --cat-color: #10B981; --cat-grad: linear-gradient(135deg, #059669 0%, #34D399 100%); --cat-glow: rgba(16, 185, 129, 0.30); }
-  .cat-btn.cat-n4   { --cat-color: #3B82F6; --cat-grad: linear-gradient(135deg, #2563EB 0%, #60A5FA 100%); --cat-glow: rgba(59, 130, 246, 0.30); }
-  .cat-btn.cat-n3   { --cat-color: #EAB308; --cat-grad: linear-gradient(135deg, #CA8A04 0%, #FACC15 100%); --cat-glow: rgba(234, 179, 8, 0.30);  --cat-on-text: #0F172A; }
-  .cat-btn.cat-n2   { --cat-color: #F97316; --cat-grad: linear-gradient(135deg, #EA580C 0%, #FB923C 100%); --cat-glow: rgba(249, 115, 22, 0.30); }
-  .cat-btn.cat-n1   { --cat-color: #F43F5E; --cat-grad: linear-gradient(135deg, #E11D48 0%, #FB7185 100%); --cat-glow: rgba(244, 63, 94, 0.30); }
-  .cat-btn.cat-ono  { --cat-color: #EC4899; --cat-grad: linear-gradient(135deg, #DB2777 0%, #F472B6 100%); --cat-glow: rgba(236, 72, 153, 0.30); }
-  .cat-btn.cat-comp { --cat-color: #8B5CF6; --cat-grad: linear-gradient(135deg, #7C3AED 0%, #A78BFA 100%); --cat-glow: rgba(139, 92, 246, 0.30); }
+  /* 7 Unique Category Palettes (shared by home buttons & chapter view) */
+  .cat-n5   { --cat-color: #10B981; --cat-grad: linear-gradient(135deg, #059669 0%, #34D399 100%); --cat-glow: rgba(16, 185, 129, 0.30); }
+  .cat-n4   { --cat-color: #3B82F6; --cat-grad: linear-gradient(135deg, #2563EB 0%, #60A5FA 100%); --cat-glow: rgba(59, 130, 246, 0.30); }
+  .cat-n3   { --cat-color: #EAB308; --cat-grad: linear-gradient(135deg, #CA8A04 0%, #FACC15 100%); --cat-glow: rgba(234, 179, 8, 0.30);  --cat-on-text: #0F172A; }
+  .cat-n2   { --cat-color: #F97316; --cat-grad: linear-gradient(135deg, #EA580C 0%, #FB923C 100%); --cat-glow: rgba(249, 115, 22, 0.30); }
+  .cat-n1   { --cat-color: #F43F5E; --cat-grad: linear-gradient(135deg, #E11D48 0%, #FB7185 100%); --cat-glow: rgba(244, 63, 94, 0.30); }
+  .cat-ono  { --cat-color: #EC4899; --cat-grad: linear-gradient(135deg, #DB2777 0%, #F472B6 100%); --cat-glow: rgba(236, 72, 153, 0.30); }
+  .cat-comp { --cat-color: #8B5CF6; --cat-grad: linear-gradient(135deg, #7C3AED 0%, #A78BFA 100%); --cat-glow: rgba(139, 92, 246, 0.30); }
+
+  .cat-btn:active {
+    border-color: var(--cat-color);
+    background: color-mix(in srgb, var(--cat-color) 20%, var(--bg-card));
+    box-shadow: 0 5px 16px var(--cat-glow);
+  }
+  .cat-go-cue {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--cat-color);
+    white-space: nowrap;
+  }
+  [data-theme="light"] .cat-btn.cat-n3 .cat-go-cue {
+    color: #A16207;
+  }
+
+  /* Dedicated Chapter View Screen */
+  .chapter-view {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    padding: 12px 16px 26px;
+    gap: 12px;
+    animation: viewSlideIn .18s ease;
+  }
+  .chapter-view.active { display: flex; }
+  @keyframes viewSlideIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .chapter-mock-btn {
+    padding: 8px 11px;
+    border-radius: 11px;
+    background: color-mix(in srgb, var(--cat-color) 18%, var(--bg-card));
+    border: 1px solid color-mix(in srgb, var(--cat-color) 48%, var(--border));
+    color: var(--cat-color);
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+    transition: transform .12s;
+  }
+  .chapter-mock-btn:active { transform: scale(0.94); }
+  [data-theme="light"] .chapter-view.cat-n3 .chapter-mock-btn { color: #A16207; }
+
+  .chapter-hero {
+    background: color-mix(in srgb, var(--cat-color) 11%, var(--bg-card));
+    border: 1.5px solid color-mix(in srgb, var(--cat-color) 40%, var(--border));
+    border-radius: 18px;
+    padding: 14px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  [data-theme="light"] .chapter-hero {
+    background: color-mix(in srgb, var(--cat-color) 8%, #ffffff);
+  }
+  .chapter-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 4px;
+    background: var(--cat-grad);
+  }
+  .ch-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .ch-name {
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: var(--cat-color);
+  }
+  [data-theme="light"] .chapter-view.cat-n3 .ch-name { color: #A16207; }
+  .ch-meta {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-sub);
+    margin-top: 2px;
+  }
+  .ch-badges {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    flex: 0 0 auto;
+  }
+  .ch-pct-pill {
+    font-size: 12px;
+    font-weight: 900;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--cat-color);
+    color: var(--cat-on-text);
+  }
+  .ch-acc-pill {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--ok);
+  }
+
+  /* Match chapter screen elements to selected category color */
+  .chapter-view .jump-chip.active {
+    background: var(--cat-color);
+    border-color: var(--cat-color);
+    color: var(--cat-on-text);
+  }
+  .chapter-view .stage-card {
+    border-color: color-mix(in srgb, var(--cat-color) 18%, var(--border));
+  }
+  .chapter-view .ring-fg {
+    stroke: var(--cat-color);
+  }
+  .chapter-view .stage-badge {
+    color: var(--cat-color);
+  }
+  [data-theme="light"] .chapter-view.cat-n3 .stage-badge { color: #A16207; }
+  .chapter-view .go-arrow-btn {
+    background: var(--cat-grad);
+    color: var(--cat-on-text);
+    box-shadow: 0 4px 12px var(--cat-glow);
+  }
 
   /* Search & Jump */
   .search-wrap {
@@ -1701,25 +1828,51 @@
       </div>
     </section>
 
-    <div class="cat-section-label">📚 카테고리 선택</div>
+    <div class="cat-section-label">📚 카테고리 선택 · 눌러서 학습 챕터 열기</div>
     <div class="cat-grid" id="catGrid"></div>
 
     <div class="search-wrap">
       <span class="search-icon">🔍</span>
-      <input class="search-input" id="searchInput" type="search" placeholder="전체 단어 검색 (한자·히라가나·뜻)..." oninput="onSearchInput()">
+      <input class="search-input" id="searchInput" type="search" placeholder="전체 19,000단어 검색 (한자·히라가나·뜻)..." oninput="onSearchInput()">
       <button class="search-clear" id="searchClear" onclick="clearSearch()">✕</button>
     </div>
 
-    <div class="jump-bar" id="jumpBar"></div>
-
-    <div class="stage-list" id="stageList"></div>
     <div class="search-results" id="searchResults" style="display:none"></div>
   </main>
+
+  <!-- CHAPTER VIEW (Shown only after tapping N5, N4, N3, N2, N1, 의성어·의태어, 복합동사) -->
+  <section class="chapter-view" id="chapterView">
+    <div class="study-nav">
+      <button class="back-btn" onclick="backToHub()">← 홈</button>
+      <div class="stage-title-center">
+        <div class="stc-main" id="chapterTitle">🌱 N5 챕터</div>
+        <div class="stc-sub" id="chapterSub">800단어 · 16스테이지</div>
+      </div>
+      <button class="chapter-mock-btn" id="chapterMockBtn" onclick="openMockFromChapter()">📝 시험</button>
+    </div>
+
+    <div class="chapter-hero" id="chapterHero">
+      <div class="ch-top">
+        <div style="min-width:0">
+          <div class="ch-name" id="chName">🌱 N5 기초 필수</div>
+          <div class="ch-meta" id="chMeta">암기 0 / 800 단어 · 0회독</div>
+        </div>
+        <div class="ch-badges">
+          <span class="ch-pct-pill" id="chMemPct">0%</span>
+          <span class="ch-acc-pill" id="chAccPct">정답 —</span>
+        </div>
+      </div>
+      <div class="cat-bar" style="height:6px;margin-top:0;"><div class="cat-bar-fill" id="chBarFill" style="width:0%"></div></div>
+    </div>
+
+    <div class="jump-bar" id="jumpBar"></div>
+    <div class="stage-list" id="stageList"></div>
+  </section>
 
   <!-- STUDY VIEW -->
   <section class="study-view" id="studyView">
     <div class="study-nav">
-      <button class="back-btn" onclick="playSfx('nav_back');goHome(true)">← 목록</button>
+      <button class="back-btn" id="studyBackBtn" onclick="backFromStudy()">← 목록</button>
       <div class="stage-title-center">
         <div class="stc-main" id="studyTitle">STAGE 01</div>
         <div class="stc-sub" id="studySub">No. 1–50 · 0회독</div>
@@ -1999,7 +2152,7 @@
     <button class="primary-full" id="cmpNextStageBtn" onclick="completeGoNextStage()">다음 단계로 바로 이동 →</button>
     <button class="secondary-full" id="cmpWeakBtn" onclick="completeReviewWeak()">🔥 이 단계 취약 단어만 복습</button>
     <button class="secondary-full" onclick="completeRestart()">↻ 이 단계 처음부터 다시 회독</button>
-    <button class="secondary-full" onclick="closeCompleteAndHome()">스테이지 허브로 돌아가기</button>
+    <button class="secondary-full" id="cmpHomeBtn" onclick="closeCompleteAndHome()">챕터 목록으로 돌아가기</button>
   </div>
 </div>
 
@@ -2155,7 +2308,8 @@ let session = {
   shuffled: false,
   mode: "card",    // 'card' | 'quiz'
   quizAnswered: false,
-  quizScore: 0
+  quizScore: 0,
+  returnTo: "hub"  // 'hub' | 'chapters'
 };
 
 // Audio Context & Unique Multi-Button Sound Engine
@@ -2310,7 +2464,9 @@ const SFX_MAP = {
   mock_filter_all:  () => { playNote(640, { dur: 0.055, type: "sine", vol: 0.05 }); },
   mock_review_wrong:() => { playNote(440, { dur: 0.055, type: "sawtooth", vol: 0.028 }); playNote(659, { dur: 0.09, delay: 0.05, type: "sine", vol: 0.055 }); },
   mock_retry:       () => { playNote(680, { dur: 0.05, type: "sine", vol: 0.05, glideTo: 480 }); playNote(760, { dur: 0.08, delay: 0.055, type: "sine", vol: 0.055 }); },
-  stat_cat_mock:    () => { playNote(587, { dur: 0.05, type: "triangle", vol: 0.055 }); playNote(880, { dur: 0.085, delay: 0.045, type: "sine", vol: 0.055 }); }
+  stat_cat_mock:    () => { playNote(587, { dur: 0.05, type: "triangle", vol: 0.055 }); playNote(880, { dur: 0.085, delay: 0.045, type: "sine", vol: 0.055 }); },
+  chapter_back:     () => { playNote(560, { dur: 0.045, type: "triangle", vol: 0.05 }); playNote(410, { dur: 0.08, delay: 0.045, type: "sine", vol: 0.055 }); },
+  chapter_mock:     () => { playNote(494, { dur: 0.05, type: "triangle", vol: 0.055 }); playNote(740, { dur: 0.05, delay: 0.045, type: "triangle", vol: 0.055 }); playNote(988, { dur: 0.09, delay: 0.09, type: "sine", vol: 0.06 }); }
 };
 
 function playSfx(name, arg) {
@@ -2760,15 +2916,22 @@ function renderHub() {
   document.getElementById("favTotalCount").textContent = favCnt.toLocaleString();
 
   renderCategoryGrid();
-  renderJumpBar();
-  renderStages();
+  if (document.getElementById("chapterView").classList.contains("active")) {
+    renderChapterView();
+  }
+}
+
+function showScreen(name) {
+  document.getElementById("hubView").classList.toggle("hidden", name !== "hub");
+  document.getElementById("chapterView").classList.toggle("active", name === "chapters");
+  document.getElementById("studyView").classList.toggle("active", name === "study");
+  document.getElementById("mockView").classList.toggle("active", name === "mock");
 }
 
 function renderCategoryGrid() {
   const grid = document.getElementById("catGrid");
   if (!grid) return;
   ensureStatsShape();
-  const curCat = getActiveCategory();
   grid.innerHTML = CATEGORIES.map(c => {
     const startIdx = c.startStage * STAGE_SIZE;
     const endIdx = Math.min((c.startStage + c.stageCount) * STAGE_SIZE, RAW_WORDS.length);
@@ -2779,17 +2942,18 @@ function renderCategoryGrid() {
     }
     const pct = totalWords > 0 ? Math.round((mCnt / totalWords) * 100) : 0;
     const cs = state.stats.byCat[c.id];
-    const accTag = (cs && cs.a > 0) ? `<span class="cat-acc-tag">정답 ${Math.round((cs.c / cs.a) * 100)}%</span>` : "";
-    const isActive = curCat.id === c.id;
+    const rightCue = (cs && cs.a > 0)
+      ? `<span class="cat-acc-tag">정답 ${Math.round((cs.c / cs.a) * 100)}% ›</span>`
+      : `<span class="cat-go-cue">열기 ›</span>`;
     return `
-      <button class="cat-btn cat-${c.id} ${isActive ? "active" : ""}" onclick="selectCategory('${c.id}')">
+      <button class="cat-btn cat-${c.id}" onclick="selectCategory('${c.id}')">
         <div class="cat-top">
           <span class="cat-name">${c.icon} ${c.name}</span>
           <span class="cat-pct">암기 ${pct}%</span>
         </div>
         <div class="cat-subrow">
           <span class="cat-meta">${totalWords.toLocaleString()}단어 · ${c.stageCount}ST</span>
-          ${accTag}
+          ${rightCue}
         </div>
         <div class="cat-bar"><div class="cat-bar-fill" style="width:${pct}%"></div></div>
       </button>
@@ -2799,13 +2963,58 @@ function renderCategoryGrid() {
 
 function selectCategory(catId) {
   playSfx("cat_" + catId);
-  if (state.activeCat === catId) return;
+  const changed = state.activeCat !== catId;
   state.activeCat = catId;
-  activeGroup = 0;
+  if (changed) activeGroup = 0;
   saveState();
-  renderCategoryGrid();
+  clearSearch(true);
+  renderChapterView();
+  showScreen("chapters");
+  window.scrollTo(0, 0);
+}
+
+function renderChapterView() {
+  const cat = getActiveCategory();
+  const cv = document.getElementById("chapterView");
+  cv.className = `chapter-view cat-${cat.id}` + (cv.classList.contains("active") ? " active" : "");
+
+  const startIdx = cat.startStage * STAGE_SIZE;
+  const endIdx = Math.min((cat.startStage + cat.stageCount) * STAGE_SIZE, RAW_WORDS.length);
+  const totalWords = endIdx - startIdx;
+  let mCnt = 0, wCnt = 0;
+  for (let i = startIdx; i < endIdx; i++) {
+    if (state.mastered[i]) mCnt++;
+    if (state.weak[i]) wCnt++;
+  }
+  let loopSum = 0;
+  for (let s = cat.startStage; s < cat.startStage + cat.stageCount; s++) {
+    loopSum += (Number(state.loops[s]) || 0);
+  }
+  const pct = totalWords > 0 ? Math.round((mCnt / totalWords) * 100) : 0;
+  const cs = state.stats.byCat[cat.id];
+  const accText = (cs && cs.a > 0) ? `정답 ${Math.round((cs.c / cs.a) * 100)}% (${cs.c}/${cs.a})` : "정답 —";
+
+  document.getElementById("chapterTitle").textContent = `${cat.icon} ${cat.name} 챕터`;
+  document.getElementById("chapterSub").textContent = `${totalWords.toLocaleString()}단어 · ${cat.stageCount}스테이지`;
+  document.getElementById("chName").textContent = `${cat.icon} ${cat.name} · ${cat.desc}`;
+  document.getElementById("chMeta").textContent = `암기 ${mCnt.toLocaleString()} / ${totalWords.toLocaleString()} · 누적 ${loopSum}회독` + (wCnt > 0 ? ` · 취약 ${wCnt}` : "");
+  document.getElementById("chMemPct").textContent = `${pct}%`;
+  document.getElementById("chAccPct").textContent = accText;
+  document.getElementById("chBarFill").style.width = `${pct}%`;
+
   renderJumpBar();
   renderStages();
+}
+
+function backToHub() {
+  playSfx("chapter_back");
+  goHome(true);
+}
+
+function openMockFromChapter() {
+  playSfx("chapter_mock");
+  mockRun.returnTo = "chapters";
+  openMockSetup(getActiveCategory().id, true);
 }
 
 function renderJumpBar() {
@@ -2885,24 +3094,18 @@ function renderStages() {
   list.innerHTML = html;
 }
 
-// Search across all 13,800 words
+// Search across all 19,000 words
 function onSearchInput() {
   const q = document.getElementById("searchInput").value.trim().toLowerCase();
   const clearBtn = document.getElementById("searchClear");
-  const stageList = document.getElementById("stageList");
-  const jumpBar = document.getElementById("jumpBar");
   const resEl = document.getElementById("searchResults");
 
   if (!q) {
     clearBtn.classList.remove("show");
-    stageList.style.display = "flex";
-    jumpBar.style.display = "flex";
     resEl.style.display = "none";
     return;
   }
   clearBtn.classList.add("show");
-  stageList.style.display = "none";
-  jumpBar.style.display = "none";
   resEl.style.display = "flex";
 
   const matches = [];
@@ -2941,7 +3144,7 @@ function clearSearch(silent = false) {
 }
 
 // Start Sessions
-function startStage(stageIdx, startAtWordIdx = -1) {
+function startStage(stageIdx, startAtWordIdx = -1, returnTo = "chapters") {
   const start = stageIdx * STAGE_SIZE;
   const end = Math.min(start + STAGE_SIZE, RAW_WORDS.length);
   const indices = [];
@@ -2956,14 +3159,15 @@ function startStage(stageIdx, startAtWordIdx = -1) {
     shuffled: false,
     mode: "card",
     quizAnswered: false,
-    quizScore: 0
+    quizScore: 0,
+    returnTo
   };
   enterStudyView();
 }
 
 function startStageAtWord(stageIdx, wordIdx) {
   clearSearch(true);
-  startStage(stageIdx, wordIdx);
+  startStage(stageIdx, wordIdx, "hub");
 }
 
 function startSpecialDeck(type) {
@@ -2984,32 +3188,45 @@ function startSpecialDeck(type) {
     shuffled: false,
     mode: "card",
     quizAnswered: false,
-    quizScore: 0
+    quizScore: 0,
+    returnTo: "hub"
   };
   enterStudyView();
 }
 
 function enterStudyView() {
   stopMockTimer();
-  document.getElementById("mockView").classList.remove("active");
-  document.getElementById("hubView").classList.add("hidden");
-  document.getElementById("studyView").classList.add("active");
+  showScreen("study");
+  const backBtn = document.getElementById("studyBackBtn");
+  if (backBtn) backBtn.textContent = session.returnTo === "chapters" ? "← 챕터" : "← 홈";
   document.getElementById("btnShuffle").classList.toggle("on", session.shuffled);
   updateStudyHeader();
   setStudyMode(session.mode, true);
   window.scrollTo(0, 0);
 }
 
+function backFromStudy(silent = false) {
+  if (!silent) playSfx("nav_back");
+  stopMockTimer();
+  closeModal("completeModal");
+  if (session.returnTo === "chapters") {
+    showScreen("chapters");
+    renderChapterView();
+    window.scrollTo(0, 0);
+  } else {
+    goHome(true);
+  }
+}
+
 function goHome(silent = false) {
   stopMockTimer();
-  document.getElementById("mockView").classList.remove("active");
-  document.getElementById("studyView").classList.remove("active");
-  document.getElementById("hubView").classList.remove("hidden");
+  showScreen("hub");
   closeModal("completeModal");
   closeModal("mockResultModal");
   closeModal("mockSetupModal");
   closeModal("statsModal");
   renderHub();
+  window.scrollTo(0, 0);
 }
 
 function hasNextInCategory(stageIdx) {
@@ -3059,7 +3276,7 @@ function jumpToNextStage() {
     const nextIdx = session.stageIdx + 1;
     const { cat, localStage } = getCategoryByStage(nextIdx);
     playSfx("nav_next_stage");
-    startStage(nextIdx);
+    startStage(nextIdx, -1, session.returnTo || "chapters");
     showToast(`${cat.short} STAGE ${String(localStage).padStart(2, "0")} 시작!`);
   }
 }
@@ -3337,6 +3554,9 @@ function finishSession() {
   weakBtn.style.display = wCnt > 0 ? "block" : "none";
   weakBtn.textContent = `🔥 이 단계 취약 단어만 복습 (${wCnt}개)`;
 
+  const homeBtn = document.getElementById("cmpHomeBtn");
+  if (homeBtn) homeBtn.textContent = session.returnTo === "chapters" ? "챕터 목록으로 돌아가기" : "홈으로 돌아가기";
+
   document.getElementById("completeModal").classList.add("open");
 }
 
@@ -3344,7 +3564,7 @@ function completeGoNextStage() {
   playSfx("cmp_next");
   closeModal("completeModal");
   if (hasNextInCategory(session.stageIdx)) {
-    startStage(session.stageIdx + 1);
+    startStage(session.stageIdx + 1, -1, session.returnTo || "chapters");
   }
 }
 
@@ -3362,7 +3582,8 @@ function completeReviewWeak() {
     shuffled: false,
     mode: "card",
     quizAnswered: false,
-    quizScore: 0
+    quizScore: 0,
+    returnTo: session.returnTo || "chapters"
   };
   enterStudyView();
 }
@@ -3380,8 +3601,7 @@ function completeRestart() {
 
 function closeCompleteAndHome() {
   playSfx("cmp_home");
-  closeModal("completeModal");
-  goHome(true);
+  backFromStudy(true);
 }
 
 // Wordlist Modal
@@ -3464,7 +3684,8 @@ let mockRun = {
   elapsedSec: 0,
   timerId: null,
   resFilter: "wrong",
-  lastResult: null
+  lastResult: null,
+  returnTo: "hub"
 };
 
 function getPoolRange(catId) {
@@ -3482,8 +3703,11 @@ function getMockTypeLabel(t) {
   return t === "mixed" ? "혼합 실전" : t === "meaning" ? "한자 → 뜻" : t === "reading" ? "한자 → 읽기" : "뜻 → 일본어";
 }
 
-function openMockSetup(presetCatId) {
-  playSfx("open_mock_setup");
+function openMockSetup(presetCatId, fromChapter = false) {
+  if (!fromChapter) {
+    playSfx("open_mock_setup");
+    mockRun.returnTo = "hub";
+  }
   mockCfg.catId = presetCatId || state.activeCat || "n5";
   renderMockSetupUI();
   document.getElementById("mockSetupModal").classList.add("open");
@@ -3652,6 +3876,7 @@ function startMockExam() {
     return buildMockQuestion(wIdx, qt, pool.start, pool.end);
   });
 
+  const prevReturnTo = mockRun.returnTo || "hub";
   const totalSec = mockCfg.secPerQ > 0 ? questions.length * mockCfg.secPerQ : 0;
   stopMockTimer();
   mockRun = {
@@ -3666,12 +3891,11 @@ function startMockExam() {
     elapsedSec: 0,
     timerId: null,
     resFilter: "wrong",
-    lastResult: null
+    lastResult: null,
+    returnTo: prevReturnTo
   };
 
-  document.getElementById("hubView").classList.add("hidden");
-  document.getElementById("studyView").classList.remove("active");
-  document.getElementById("mockView").classList.add("active");
+  showScreen("mock");
   document.getElementById("mockTitle").textContent = `${pool.label} 모의시험`;
   document.getElementById("mockSub").textContent = `${getMockTypeLabel(mockCfg.qType)} · ${questions.length}문항`;
   syncMockAutoAdvUI();
@@ -3831,7 +4055,13 @@ function exitMockExam() {
   clearTimeout(mockAdvTimer);
   mockRun.active = false;
   stopMockTimer();
-  goHome(true);
+  if (mockRun.returnTo === "chapters") {
+    showScreen("chapters");
+    renderChapterView();
+    window.scrollTo(0, 0);
+  } else {
+    goHome(true);
+  }
 }
 
 function confirmSubmitMock() {
@@ -4022,7 +4252,8 @@ function reviewMockWrongWords() {
     shuffled: false,
     mode: "card",
     quizAnswered: false,
-    quizScore: 0
+    quizScore: 0,
+    returnTo: mockRun.returnTo || "hub"
   };
   enterStudyView();
   showToast(`🔥 오답 ${uniqueWrong.length}단어 집중 복습 시작!`);
@@ -4043,7 +4274,13 @@ function openStatsFromResult() {
 function closeMockResultHome() {
   playSfx("cmp_home");
   closeModal("mockResultModal");
-  goHome(true);
+  if (mockRun.returnTo === "chapters") {
+    showScreen("chapters");
+    renderChapterView();
+    window.scrollTo(0, 0);
+  } else {
+    goHome(true);
+  }
 }
 
 // =========================================================================
@@ -4128,8 +4365,9 @@ function renderStatsModal() {
 
 function startMockFromStats(catId) {
   playSfx("stat_cat_mock");
+  mockRun.returnTo = "hub";
   closeModal("statsModal");
-  openMockSetup(catId);
+  openMockSetup(catId, true);
 }
 
 // Settings & Backup
@@ -4280,6 +4518,10 @@ document.addEventListener("keydown", e => {
     if (e.key === "ArrowRight") { e.preventDefault(); nextMockQ(); }
     else if (e.key === "ArrowLeft") { e.preventDefault(); prevMockQ(); }
     else if (["1", "2", "3", "4"].includes(e.key)) { e.preventDefault(); selectMockOption(Number(e.key) - 1); }
+    return;
+  }
+  if (document.getElementById("chapterView").classList.contains("active")) {
+    if (e.key === "Escape") { e.preventDefault(); backToHub(); }
     return;
   }
   if (!document.getElementById("studyView").classList.contains("active")) return;
