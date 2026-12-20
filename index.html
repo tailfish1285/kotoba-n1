@@ -1637,6 +1637,78 @@
     opacity: 0.18;
     user-select: none;
   }
+  /* Per-Level JSON Example Sentence Box (Flashcard & Quiz & Wordlist) */
+  .fc-example-box {
+    width: 100%;
+    margin-top: 4px;
+    padding: 11px 13px;
+    border-radius: 15px;
+    background: color-mix(in srgb, var(--cat-color, var(--accent)) 9%, var(--bg-elev));
+    border: 1.2px solid color-mix(in srgb, var(--cat-color, var(--accent)) 36%, var(--border));
+    border-left: 3.5px solid var(--cat-color, var(--accent));
+    text-align: left;
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .fc-example-box.show { display: flex; }
+  .fc-ex-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .fc-ex-tag {
+    font-size: 10.5px;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    color: var(--cat-ink, var(--accent-2));
+  }
+  .fc-ex-speak {
+    padding: 3px 9px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--cat-color, var(--accent)) 16%, var(--bg-card));
+    border: 1px solid color-mix(in srgb, var(--cat-color, var(--accent)) 42%, var(--border));
+    color: var(--cat-ink, var(--text));
+    font-size: 11px;
+    font-weight: 800;
+    transition: transform .1s;
+  }
+  .fc-ex-speak:active { transform: scale(0.93); }
+  .fc-ex-jp {
+    font-size: 14.5px;
+    font-weight: 700;
+    line-height: 1.5;
+    color: var(--text);
+    word-break: keep-all;
+    transition: opacity .15s, filter .15s;
+  }
+  .fc-ex-ko {
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--text-sub);
+    transition: opacity .15s, filter .15s;
+  }
+  .qz-example-box {
+    margin-top: 12px;
+  }
+  .wl-ex {
+    margin-top: 5px;
+    padding-top: 5px;
+    border-top: 1px dashed color-mix(in srgb, var(--cat-color, var(--border)) 30%, var(--border));
+    font-size: 11.5px;
+    line-height: 1.45;
+  }
+  .wl-ex-jp {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .wl-ex-ko {
+    color: var(--text-muted);
+    margin-top: 1px;
+  }
+
   .tap-hint {
     text-align: center;
     font-size: 11px;
@@ -2614,6 +2686,14 @@
             <div class="fc-word" id="fcWord">相変わらず</div>
             <div class="fc-reading" id="fcReading">あいかわらず</div>
             <div class="fc-meaning" id="fcMeaning">여전히·변함없이</div>
+            <div class="fc-example-box" id="fcExampleBox">
+              <div class="fc-ex-head">
+                <span class="fc-ex-tag">📖 예문</span>
+                <button class="fc-ex-speak" onclick="event.stopPropagation();speakCurrentExample()">🔊 예문 듣기</button>
+              </div>
+              <div class="fc-ex-jp" id="fcExJp"></div>
+              <div class="fc-ex-ko" id="fcExKo"></div>
+            </div>
           </div>
 
           <div class="tap-hint" id="tapHint">카드를 탭하면 가려진 항목이 보입니다 · 좌우 스와이프 지원</div>
@@ -2642,6 +2722,14 @@
         </div>
         <div class="quiz-word" id="qzWord">相変わらず</div>
         <div class="quiz-read" id="qzRead"></div>
+        <div class="fc-example-box qz-example-box" id="qzExampleBox">
+          <div class="fc-ex-head">
+            <span class="fc-ex-tag">📖 예문</span>
+            <button class="fc-ex-speak" onclick="event.stopPropagation();speakCurrentExample()">🔊 예문 듣기</button>
+          </div>
+          <div class="fc-ex-jp" id="qzExJp"></div>
+          <div class="fc-ex-ko" id="qzExKo"></div>
+        </div>
       </div>
       <div class="quiz-options" id="qzOptions"></div>
       <div class="arrow-dock" style="grid-template-columns:1fr 1.6fr;margin-top:auto;">
@@ -3583,7 +3671,8 @@ const SFX_MAP = {
   carousel_step:    () => { playNote(600, { dur: 0.045, type: "triangle", vol: 0.05, glideTo: 720 }); },
   search_toggle:    () => { playNote(540, { dur: 0.05, type: "sine", vol: 0.05, glideTo: 690 }); },
   revolver_tick:    (v = 1) => playRevolverTick(v, Math.max(0, CATEGORIES.findIndex(c => c.id === state.activeCat))),
-  revolver_lock:    (idx) => playRevolverLock(idx)
+  revolver_lock:    (idx) => playRevolverLock(idx),
+  speak_example:    () => { playNote(587, { dur: 0.045, type: "sine", vol: 0.045 }); playNote(784, { dur: 0.06, delay: 0.04, type: "triangle", vol: 0.045 }); }
 };
 
 function playSfx(name, arg) {
@@ -3790,6 +3879,133 @@ function speakCurrent() {
   const idx = session.indices[session.pos];
   if (idx === undefined) return;
   speakWord(RAW_WORDS[idx][1]);
+}
+
+// =========================================================================
+// Per-Level External JSON Example Loader (examples_n5.json .. examples_comp.json)
+// =========================================================================
+const examplesCache = {};    // catId -> { word: { jp, ko } }
+const examplesPending = {};  // catId -> Promise
+
+function escapeHtmlStr(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function loadCategoryExamples(catId) {
+  if (!catId) return Promise.resolve({});
+  if (examplesCache[catId]) return Promise.resolve(examplesCache[catId]);
+  if (examplesPending[catId]) return examplesPending[catId];
+
+  const url = `examples_${catId}.json`;
+  examplesPending[catId] = fetch(url, { cache: "no-cache" })
+    .then(res => (res.ok ? res.json() : {}))
+    .then(data => {
+      examplesCache[catId] = (data && typeof data === "object") ? data : {};
+      delete examplesPending[catId];
+      return examplesCache[catId];
+    })
+    .catch(() => {
+      examplesCache[catId] = {};
+      delete examplesPending[catId];
+      return {};
+    });
+
+  return examplesPending[catId];
+}
+
+function getWordExample(wordIdx) {
+  if (wordIdx === undefined || wordIdx < 0 || wordIdx >= RAW_WORDS.length) return null;
+  const catId = getCategoryByStage(Math.floor(wordIdx / STAGE_SIZE)).cat.id;
+  const map = examplesCache[catId];
+  if (!map) return null;
+  const [w, r] = RAW_WORDS[wordIdx];
+  const entry = map[`${w}|${r}`] || map[w];
+  if (!entry || typeof entry !== "object" || !entry.jp) return null;
+  return entry;
+}
+
+function getCategoryExampleCount(catId) {
+  const map = examplesCache[catId];
+  return map ? Object.keys(map).length : 0;
+}
+
+function ensureExamplesForIndices(indices, onReady) {
+  if (!indices || !indices.length) return;
+  const catIds = new Set();
+  for (let i = 0; i < indices.length; i++) {
+    const wIdx = indices[i];
+    if (wIdx >= 0 && wIdx < RAW_WORDS.length) {
+      catIds.add(getCategoryByStage(Math.floor(wIdx / STAGE_SIZE)).cat.id);
+    }
+  }
+  const toLoad = Array.from(catIds).filter(id => !examplesCache[id]);
+  if (toLoad.length === 0) return;
+  Promise.all(toLoad.map(id => loadCategoryExamples(id))).then(() => {
+    if (typeof onReady === "function") onReady();
+  });
+}
+
+function renderFlashcardExample(idx) {
+  const box = document.getElementById("fcExampleBox");
+  if (!box) return;
+  const ex = getWordExample(idx);
+  if (!ex) {
+    box.classList.remove("show");
+    return;
+  }
+  const jpEl = document.getElementById("fcExJp");
+  const koEl = document.getElementById("fcExKo");
+  jpEl.textContent = ex.jp || "";
+  koEl.textContent = ex.ko || "";
+
+  const mask = state.mask;
+  const rev = session.revealed || mask === "fast";
+  // Smart mask: keep context useful without spoiling the hidden answer
+  jpEl.classList.toggle("masked", mask === "meaning" && !rev);
+  koEl.classList.toggle("masked", mask === "kanji" && !rev);
+  box.classList.add("show");
+}
+
+function renderQuizExample(idx, showNow) {
+  const box = document.getElementById("qzExampleBox");
+  if (!box) return;
+  if (!showNow) {
+    box.classList.remove("show");
+    return;
+  }
+  const ex = getWordExample(idx);
+  if (!ex) {
+    box.classList.remove("show");
+    return;
+  }
+  document.getElementById("qzExJp").textContent = ex.jp || "";
+  document.getElementById("qzExKo").textContent = ex.ko || "";
+  box.classList.add("show");
+}
+
+function refreshVisibleExampleUI() {
+  const sv = document.getElementById("studyView");
+  if (!sv || !sv.classList.contains("active")) return;
+  const idx = session.indices[session.pos];
+  if (idx === undefined) return;
+  if (session.mode === "card") {
+    renderFlashcardExample(idx);
+  } else {
+    renderQuizExample(idx, session.quizAnswered);
+  }
+}
+
+function speakCurrentExample() {
+  const idx = session.indices[session.pos];
+  const ex = getWordExample(idx);
+  if (!ex || !ex.jp) return;
+  playSfx("speak_example");
+  speakWord(ex.jp);
 }
 
 function testVoice() {
@@ -4526,7 +4742,19 @@ function renderChapterView() {
   document.getElementById("chapterTitle").textContent = `${cat.icon} ${cat.name} 챕터`;
   document.getElementById("chapterSub").textContent = `${totalWords.toLocaleString()}단어 · ${cat.stageCount}스테이지`;
   document.getElementById("chName").textContent = `${cat.icon} ${cat.name} · ${cat.desc}`;
-  document.getElementById("chMeta").textContent = `암기 ${mCnt.toLocaleString()} / ${totalWords.toLocaleString()} · 누적 ${loopSum}회독` + (wCnt > 0 ? ` · 취약 ${wCnt}` : "");
+  const exCnt = getCategoryExampleCount(cat.id);
+  document.getElementById("chMeta").textContent = `암기 ${mCnt.toLocaleString()} / ${totalWords.toLocaleString()} · 누적 ${loopSum}회독`
+    + (wCnt > 0 ? ` · 취약 ${wCnt}` : "")
+    + (exCnt > 0 ? ` · 📖 예문 ${exCnt.toLocaleString()}개` : "");
+  if (!examplesCache[cat.id]) {
+    loadCategoryExamples(cat.id).then(data => {
+      const cnt = data ? Object.keys(data).length : 0;
+      const cvNow = document.getElementById("chapterView");
+      if (cnt > 0 && cvNow && cvNow.classList.contains("active") && getActiveCategory().id === cat.id) {
+        renderChapterView();
+      }
+    });
+  }
   document.getElementById("chMemPct").textContent = `${pct}%`;
   document.getElementById("chAccPct").textContent = accText;
   document.getElementById("chBarFill").style.width = `${pct}%`;
@@ -4751,6 +4979,7 @@ function enterStudyView() {
   document.getElementById("btnShuffle").classList.toggle("on", session.shuffled);
   updateStudyHeader();
   setStudyMode(session.mode, true);
+  ensureExamplesForIndices(session.indices, refreshVisibleExampleUI);
   window.scrollTo(0, 0);
 }
 
@@ -4896,6 +5125,7 @@ function renderFlashcard(idx, w, r, m) {
   wEl.classList.toggle("masked", mask === "meaning" && !rev);
   rEl.classList.toggle("masked", (mask === "kanji" || mask === "reading" || mask === "meaning") && !rev);
   mEl.classList.toggle("masked", mask === "kanji" && !rev);
+  renderFlashcardExample(idx);
 
   document.querySelectorAll(".mask-chip").forEach(el => {
     el.classList.toggle("active", el.dataset.mask === mask);
@@ -4996,6 +5226,7 @@ function renderQuiz(idx, w, r, m) {
   document.getElementById("qzWordNo").textContent = `No. ${String(idx + 1).padStart(4, "0")}`;
   document.getElementById("qzWord").textContent = w;
   document.getElementById("qzRead").textContent = "";
+  renderQuizExample(idx, false);
 
   // Pick 3 unique distractors from the same category
   const opts = [{ idx, text: m, correct: true }];
@@ -5035,6 +5266,7 @@ function answerQuiz(btn, isCorrect, wordIdx) {
   if (session.quizAnswered) return;
   session.quizAnswered = true;
   document.getElementById("qzRead").textContent = RAW_WORDS[wordIdx][1];
+  renderQuizExample(wordIdx, true);
 
   const allBtns = document.querySelectorAll("#qzOptions .quiz-opt");
   allBtns.forEach(b => {
@@ -5183,11 +5415,18 @@ function renderWordlistModal(title, indices, stageIdx) {
     const [w, r, m] = RAW_WORDS[idx];
     const isWeak = !!state.weak[idx];
     const isFav = !!state.fav[idx];
+    const ex = getWordExample(idx);
+    const exHtml = ex ? `
+      <div class="wl-ex">
+        <div class="wl-ex-jp">${escapeHtmlStr(ex.jp)}</div>
+        ${ex.ko ? `<div class="wl-ex-ko">${escapeHtmlStr(ex.ko)}</div>` : ""}
+      </div>` : "";
     return `
       <div class="wl-row">
         <div class="wl-left" onclick="jumpFromWordlist(${stageIdx}, ${idx}, ${pos})" style="cursor:pointer;flex:1">
           <div><span class="wl-w">${w}</span><span class="wl-r">${r}</span></div>
           <div class="wl-m">${m}</div>
+          ${exHtml}
         </div>
         <div class="wl-right">
           ${isWeak ? `<span style="font-size:13px">🔥</span>` : ""}
@@ -5198,6 +5437,12 @@ function renderWordlistModal(title, indices, stageIdx) {
     `;
   }).join("");
   document.getElementById("wordlistModal").classList.add("open");
+  ensureExamplesForIndices(indices, () => {
+    const mEl = document.getElementById("wordlistModal");
+    if (mEl && mEl.classList.contains("open")) {
+      renderWordlistModal(title, indices, stageIdx);
+    }
+  });
 }
 
 function jumpFromWordlist(stageIdx, wordIdx, pos) {
