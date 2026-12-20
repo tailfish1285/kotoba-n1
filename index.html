@@ -1637,21 +1637,30 @@
     opacity: 0.18;
     user-select: none;
   }
-  /* Per-Level JSON Example Sentence Box (Flashcard & Quiz & Wordlist) */
+  /* Per-Level JSON Example Sentence Box (Tap-to-Open Collapsible UI) */
   .fc-example-box {
     width: 100%;
-    margin-top: 4px;
-    padding: 11px 13px;
+    margin-top: 6px;
+    padding: 10px 13px;
     border-radius: 15px;
-    background: color-mix(in srgb, var(--cat-color, var(--accent)) 9%, var(--bg-elev));
-    border: 1.2px solid color-mix(in srgb, var(--cat-color, var(--accent)) 36%, var(--border));
+    background: color-mix(in srgb, var(--cat-color, var(--accent)) 10%, var(--bg-elev));
+    border: 1.5px solid color-mix(in srgb, var(--cat-color, var(--accent)) 44%, var(--border));
     border-left: 3.5px solid var(--cat-color, var(--accent));
     text-align: left;
     display: none;
     flex-direction: column;
-    gap: 5px;
+    gap: 0;
+    cursor: pointer;
+    transition: background .15s ease, border-color .15s ease, transform .1s ease;
   }
   .fc-example-box.show { display: flex; }
+  .fc-example-box:not(.open):active { transform: scale(0.98); }
+  .fc-example-box.open {
+    gap: 7px;
+    padding: 11px 13px 12px;
+    background: color-mix(in srgb, var(--cat-color, var(--accent)) 13%, var(--bg-elev));
+    border-color: color-mix(in srgb, var(--cat-color, var(--accent)) 62%, var(--border));
+  }
   .fc-ex-head {
     display: flex;
     align-items: center;
@@ -1659,36 +1668,66 @@
     gap: 8px;
   }
   .fc-ex-tag {
-    font-size: 10.5px;
+    font-size: 12px;
     font-weight: 900;
-    letter-spacing: 0.02em;
+    letter-spacing: -0.01em;
     color: var(--cat-ink, var(--accent-2));
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .fc-ex-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .fc-ex-chev {
+    font-size: 12px;
+    font-weight: 900;
+    color: var(--cat-ink, var(--accent-2));
+    transition: transform .18s ease;
+  }
+  .fc-example-box.open .fc-ex-chev {
+    transform: rotate(180deg);
   }
   .fc-ex-speak {
+    display: none;
     padding: 3px 9px;
     border-radius: 8px;
-    background: color-mix(in srgb, var(--cat-color, var(--accent)) 16%, var(--bg-card));
-    border: 1px solid color-mix(in srgb, var(--cat-color, var(--accent)) 42%, var(--border));
+    background: color-mix(in srgb, var(--cat-color, var(--accent)) 18%, var(--bg-card));
+    border: 1px solid color-mix(in srgb, var(--cat-color, var(--accent)) 48%, var(--border));
     color: var(--cat-ink, var(--text));
     font-size: 11px;
     font-weight: 800;
     transition: transform .1s;
   }
+  .fc-example-box.open .fc-ex-speak { display: inline-flex; align-items: center; gap: 3px; }
   .fc-ex-speak:active { transform: scale(0.93); }
+  .fc-ex-body {
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 6px;
+    border-top: 1px dashed color-mix(in srgb, var(--cat-color, var(--accent)) 34%, var(--border));
+    animation: exFadeIn .16s ease;
+  }
+  .fc-example-box.open .fc-ex-body { display: flex; }
+  @keyframes exFadeIn {
+    from { opacity: 0; transform: translateY(-3px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
   .fc-ex-jp {
-    font-size: 14.5px;
+    font-size: 15px;
     font-weight: 700;
-    line-height: 1.5;
+    line-height: 1.52;
     color: var(--text);
     word-break: keep-all;
-    transition: opacity .15s, filter .15s;
   }
   .fc-ex-ko {
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 600;
     line-height: 1.45;
     color: var(--text-sub);
-    transition: opacity .15s, filter .15s;
   }
   .qz-example-box {
     margin-top: 12px;
@@ -2686,13 +2725,18 @@
             <div class="fc-word" id="fcWord">相変わらず</div>
             <div class="fc-reading" id="fcReading">あいかわらず</div>
             <div class="fc-meaning" id="fcMeaning">여전히·변함없이</div>
-            <div class="fc-example-box" id="fcExampleBox">
+            <div class="fc-example-box" id="fcExampleBox" onclick="event.stopPropagation();toggleExampleOpen()">
               <div class="fc-ex-head">
-                <span class="fc-ex-tag">📖 예문</span>
-                <button class="fc-ex-speak" onclick="event.stopPropagation();speakCurrentExample()">🔊 예문 듣기</button>
+                <span class="fc-ex-tag" id="fcExTag">📖 예문 보기</span>
+                <div class="fc-ex-right">
+                  <button class="fc-ex-speak" onclick="event.stopPropagation();speakCurrentExample()">🔊 예문 듣기</button>
+                  <span class="fc-ex-chev" aria-hidden="true">▾</span>
+                </div>
               </div>
-              <div class="fc-ex-jp" id="fcExJp"></div>
-              <div class="fc-ex-ko" id="fcExKo"></div>
+              <div class="fc-ex-body">
+                <div class="fc-ex-jp" id="fcExJp"></div>
+                <div class="fc-ex-ko" id="fcExKo"></div>
+              </div>
             </div>
           </div>
 
@@ -2722,13 +2766,18 @@
         </div>
         <div class="quiz-word" id="qzWord">相変わらず</div>
         <div class="quiz-read" id="qzRead"></div>
-        <div class="fc-example-box qz-example-box" id="qzExampleBox">
+        <div class="fc-example-box qz-example-box" id="qzExampleBox" onclick="event.stopPropagation();toggleExampleOpen()">
           <div class="fc-ex-head">
-            <span class="fc-ex-tag">📖 예문</span>
-            <button class="fc-ex-speak" onclick="event.stopPropagation();speakCurrentExample()">🔊 예문 듣기</button>
+            <span class="fc-ex-tag" id="qzExTag">📖 예문 보기</span>
+            <div class="fc-ex-right">
+              <button class="fc-ex-speak" onclick="event.stopPropagation();speakCurrentExample()">🔊 예문 듣기</button>
+              <span class="fc-ex-chev" aria-hidden="true">▾</span>
+            </div>
           </div>
-          <div class="fc-ex-jp" id="qzExJp"></div>
-          <div class="fc-ex-ko" id="qzExKo"></div>
+          <div class="fc-ex-body">
+            <div class="fc-ex-jp" id="qzExJp"></div>
+            <div class="fc-ex-ko" id="qzExKo"></div>
+          </div>
         </div>
       </div>
       <div class="quiz-options" id="qzOptions"></div>
@@ -3097,6 +3146,8 @@ let session = {
   mode: "card",    // 'card' | 'quiz'
   quizAnswered: false,
   quizScore: 0,
+  exampleOpen: false,
+  exampleWordIdx: -1,
   returnTo: "hub"  // 'hub' | 'chapters'
 };
 
@@ -3672,7 +3723,9 @@ const SFX_MAP = {
   search_toggle:    () => { playNote(540, { dur: 0.05, type: "sine", vol: 0.05, glideTo: 690 }); },
   revolver_tick:    (v = 1) => playRevolverTick(v, Math.max(0, CATEGORIES.findIndex(c => c.id === state.activeCat))),
   revolver_lock:    (idx) => playRevolverLock(idx),
-  speak_example:    () => { playNote(587, { dur: 0.045, type: "sine", vol: 0.045 }); playNote(784, { dur: 0.06, delay: 0.04, type: "triangle", vol: 0.045 }); }
+  speak_example:    () => { playNote(587, { dur: 0.045, type: "sine", vol: 0.045 }); playNote(784, { dur: 0.06, delay: 0.04, type: "triangle", vol: 0.045 }); },
+  example_open:     () => { playNote(523, { dur: 0.045, type: "sine", vol: 0.042 }); playNote(659, { dur: 0.06, delay: 0.038, type: "triangle", vol: 0.042 }); },
+  example_close:    () => { playNote(587, { dur: 0.045, type: "sine", vol: 0.038, glideTo: 440 }); }
 };
 
 function playSfx(name, arg) {
@@ -3950,42 +4003,46 @@ function ensureExamplesForIndices(indices, onReady) {
   });
 }
 
-function renderFlashcardExample(idx) {
-  const box = document.getElementById("fcExampleBox");
+function syncExampleBoxState(boxId, tagId, jpId, koId, idx, allowShow) {
+  const box = document.getElementById(boxId);
   if (!box) return;
-  const ex = getWordExample(idx);
-  if (!ex) {
-    box.classList.remove("show");
+  if (session.exampleWordIdx !== idx) {
+    session.exampleWordIdx = idx;
+    session.exampleOpen = false;
+  }
+  if (!allowShow) {
+    box.classList.remove("show", "open");
     return;
   }
-  const jpEl = document.getElementById("fcExJp");
-  const koEl = document.getElementById("fcExKo");
-  jpEl.textContent = ex.jp || "";
-  koEl.textContent = ex.ko || "";
-
-  const mask = state.mask;
-  const rev = session.revealed || mask === "fast";
-  // Smart mask: keep context useful without spoiling the hidden answer
-  jpEl.classList.toggle("masked", mask === "meaning" && !rev);
-  koEl.classList.toggle("masked", mask === "kanji" && !rev);
+  const ex = getWordExample(idx);
+  if (!ex) {
+    box.classList.remove("show", "open");
+    return;
+  }
+  document.getElementById(jpId).textContent = ex.jp || "";
+  document.getElementById(koId).textContent = ex.ko || "";
+  const isOpen = !!session.exampleOpen;
   box.classList.add("show");
+  box.classList.toggle("open", isOpen);
+  const tagEl = document.getElementById(tagId);
+  if (tagEl) tagEl.textContent = isOpen ? "📖 예문 닫기" : "📖 예문 보기";
+}
+
+function renderFlashcardExample(idx) {
+  syncExampleBoxState("fcExampleBox", "fcExTag", "fcExJp", "fcExKo", idx, true);
 }
 
 function renderQuizExample(idx, showNow) {
-  const box = document.getElementById("qzExampleBox");
-  if (!box) return;
-  if (!showNow) {
-    box.classList.remove("show");
-    return;
-  }
-  const ex = getWordExample(idx);
-  if (!ex) {
-    box.classList.remove("show");
-    return;
-  }
-  document.getElementById("qzExJp").textContent = ex.jp || "";
-  document.getElementById("qzExKo").textContent = ex.ko || "";
-  box.classList.add("show");
+  syncExampleBoxState("qzExampleBox", "qzExTag", "qzExJp", "qzExKo", idx, !!showNow);
+}
+
+function toggleExampleOpen() {
+  const idx = session.indices[session.pos];
+  if (idx === undefined || !getWordExample(idx)) return;
+  session.exampleWordIdx = idx;
+  session.exampleOpen = !session.exampleOpen;
+  playSfx(session.exampleOpen ? "example_open" : "example_close");
+  refreshVisibleExampleUI();
 }
 
 function refreshVisibleExampleUI() {
@@ -4972,6 +5029,8 @@ function applyStudyTheme() {
 
 function enterStudyView() {
   stopMockTimer();
+  session.exampleOpen = false;
+  session.exampleWordIdx = -1;
   showScreen("study");
   applyStudyTheme();
   const backBtn = document.getElementById("studyBackBtn");
@@ -5061,6 +5120,8 @@ function jumpToNextStage() {
 
 function setStudyMode(mode, silent = false) {
   session.mode = mode;
+  session.exampleOpen = false;
+  session.exampleWordIdx = -1;
   document.getElementById("tabCard").classList.toggle("active", mode === "card");
   document.getElementById("tabQuiz").classList.toggle("active", mode === "quiz");
   document.getElementById("maskBar").style.display = mode === "card" ? "flex" : "none";
