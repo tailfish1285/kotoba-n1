@@ -644,8 +644,27 @@
   }
   @keyframes revLockPop {
     0% { transform: scale(1.13); }
-    45% { transform: scale(1.21); }
+    35% { transform: scale(1.24); }
+    68% { transform: scale(1.10); }
     100% { transform: scale(1.13); }
+  }
+  .revolver-casing.lock-recoil {
+    animation: revCasingRecoil .26s cubic-bezier(0.22, 1.4, 0.36, 1);
+  }
+  @keyframes revCasingRecoil {
+    0%   { transform: scale(1) translateY(0); }
+    24%  { transform: scale(0.972) translateY(2.5px); filter: brightness(1.16); }
+    58%  { transform: scale(1.018) translateY(-1px); filter: brightness(1.08); }
+    100% { transform: scale(1) translateY(0); filter: brightness(1); }
+  }
+  .revolver-sight-tri.sight-snap {
+    animation: revSightSnap .24s cubic-bezier(0.2, 1.5, 0.35, 1);
+  }
+  @keyframes revSightSnap {
+    0%   { transform: translateY(0) scale(1); }
+    30%  { transform: translateY(5px) scale(1.22); }
+    65%  { transform: translateY(-1px) scale(1.05); }
+    100% { transform: translateY(0) scale(1); }
   }
   .rev-chamber-label {
     display: flex;
@@ -3815,18 +3834,29 @@ function playTone(freq, dur = 0.06, type = "sine", vol = 0.05) {
   playNote(freq, { dur, type, vol });
 }
 
-// Reusable White Noise Buffer & Heavy Steel Master Bus for Revolver Mechanical SFX
+// Reusable White Noise Buffer & Heavy Steel Master Buses for Revolver Mechanical SFX
 let revolverNoiseBuf = null;
 let revolverBus = null;
+let chamberLockBus = null;
 
 function getRevolverNoiseBuffer(ctx) {
   if (revolverNoiseBuf && revolverNoiseBuf.sampleRate === ctx.sampleRate) return revolverNoiseBuf;
-  const len = Math.floor(ctx.sampleRate * 0.16);
+  const len = Math.floor(ctx.sampleRate * 0.40);
   const buf = ctx.createBuffer(1, len, ctx.sampleRate);
   const data = buf.getChannelData(0);
   for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
   revolverNoiseBuf = buf;
   return buf;
+}
+
+function makeSteelSaturationCurve(drive = 2.6) {
+  const n = 512;
+  const curve = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const x = (i * 2) / n - 1;
+    curve[i] = Math.tanh(x * drive) / Math.tanh(drive);
+  }
+  return curve;
 }
 
 function getRevolverBus(ctx) {
@@ -3838,11 +3868,84 @@ function getRevolverBus(ctx) {
   comp.attack.setValueAtTime(0.001, ctx.currentTime);
   comp.release.setValueAtTime(0.08, ctx.currentTime);
   const master = ctx.createGain();
-  master.gain.setValueAtTime(1.5, ctx.currentTime);
+  master.gain.setValueAtTime(1.35, ctx.currentTime);
   comp.connect(master);
   master.connect(ctx.destination);
   revolverBus = comp;
   return comp;
+}
+
+// High-impact, loud gunmetal saturation + micro-room bus exclusively for final "철-커-덕!" lock
+function getChamberLockBus(ctx) {
+  if (chamberLockBus && chamberLockBus.context === ctx) return chamberLockBus;
+  const input = ctx.createGain();
+  input.gain.setValueAtTime(1.25, ctx.currentTime);
+
+  // Subtle steel harmonic crunch so iPhone speakers deliver loud, realistic metallic bite
+  const shaper = ctx.createWaveShaper();
+  shaper.curve = makeSteelSaturationCurve(2.8);
+  shaper.oversample = "2x";
+
+  // Crisp presence boost around 2.2kHz (metallic clack clarity) + punchy low-mid weight
+  const eqLow = ctx.createBiquadFilter();
+  eqLow.type = "lowshelf";
+  eqLow.frequency.setValueAtTime(220, ctx.currentTime);
+  eqLow.gain.setValueAtTime(4.5, ctx.currentTime);
+
+  const eqSteel = ctx.createBiquadFilter();
+  eqSteel.type = "peaking";
+  eqSteel.frequency.setValueAtTime(2400, ctx.currentTime);
+  eqSteel.Q.setValueAtTime(1.1, ctx.currentTime);
+  eqSteel.gain.setValueAtTime(5.0, ctx.currentTime);
+
+  const limiter = ctx.createDynamicsCompressor();
+  limiter.threshold.setValueAtTime(-5, ctx.currentTime);
+  limiter.knee.setValueAtTime(6, ctx.currentTime);
+  limiter.ratio.setValueAtTime(8, ctx.currentTime);
+  limiter.attack.setValueAtTime(0.0008, ctx.currentTime);
+  limiter.release.setValueAtTime(0.09, ctx.currentTime);
+
+  const master = ctx.createGain();
+  master.gain.setValueAtTime(2.35, ctx.currentTime);
+
+  // Short metallic room slapback reflections (18ms & 41ms) for realistic gun chamber weight
+  const d1 = ctx.createDelay(0.1);
+  d1.delayTime.setValueAtTime(0.018, ctx.currentTime);
+  const d1Filt = ctx.createBiquadFilter();
+  d1Filt.type = "bandpass";
+  d1Filt.frequency.setValueAtTime(1900, ctx.currentTime);
+  d1Filt.Q.setValueAtTime(0.9, ctx.currentTime);
+  const d1Gain = ctx.createGain();
+  d1Gain.gain.setValueAtTime(0.26, ctx.currentTime);
+
+  const d2 = ctx.createDelay(0.1);
+  d2.delayTime.setValueAtTime(0.041, ctx.currentTime);
+  const d2Filt = ctx.createBiquadFilter();
+  d2Filt.type = "lowpass";
+  d2Filt.frequency.setValueAtTime(2600, ctx.currentTime);
+  const d2Gain = ctx.createGain();
+  d2Gain.gain.setValueAtTime(0.16, ctx.currentTime);
+
+  input.connect(shaper);
+  shaper.connect(eqLow);
+  eqLow.connect(eqSteel);
+  eqSteel.connect(limiter);
+
+  // Parallel micro-reflections into limiter
+  eqSteel.connect(d1);
+  d1.connect(d1Filt);
+  d1Filt.connect(d1Gain);
+  d1Gain.connect(limiter);
+
+  eqSteel.connect(d2);
+  d2.connect(d2Filt);
+  d2Filt.connect(d2Gain);
+  d2Gain.connect(limiter);
+
+  limiter.connect(master);
+  master.connect(ctx.destination);
+  chamberLockBus = input;
+  return input;
 }
 
 // 7 Distinct Per-Chapter Mechanical Revolver Sound Profiles (0:N5 .. 6:복합동사)
@@ -4100,131 +4203,203 @@ function playRevolverSubTick(slotIdx = 0) {
   } catch (e) {}
 }
 
-// Heavy two-stage revolver cylinder bolt lock ("철—컥!") uniquely voiced per chapter
+// Loud, realistic 3-stage real-firearm chambering & cylinder lock ("철—커—덕!")
 function playRevolverLock(slotIdx) {
   if (!state.sfx) return;
   try {
     const ctx = getAudioCtx();
-    const out = getRevolverBus(ctx);
+    const out = getChamberLockBus(ctx);
+    const noiseBuf = getRevolverNoiseBuffer(ctx);
     const resolvedIdx = typeof slotIdx === "number"
       ? slotIdx
       : Math.max(0, CATEGORIES.findIndex(c => c.id === state.activeCat));
     const p = getRevolverProfile(resolvedIdx);
     const now = ctx.currentTime;
+    const calScale = p.special === "magnum" ? 0.80 : (p.special === "heavy" ? 0.90 : 1.0);
+    const isHeavy = p.special === "magnum" || p.special === "heavy";
 
-    // Stage 1: Steel bolt release snap ("철")
-    const n1 = ctx.createBufferSource();
-    n1.buffer = getRevolverNoiseBuffer(ctx);
-    const f1 = ctx.createBiquadFilter();
-    f1.type = "bandpass";
-    f1.frequency.setValueAtTime(p.lockPreFreq, now);
-    f1.Q.setValueAtTime(2.1, now);
-    const g1 = ctx.createGain();
-    g1.gain.setValueAtTime(0.0001, now);
-    g1.gain.linearRampToValueAtTime(0.46, now + 0.002);
-    g1.gain.exponentialRampToValueAtTime(0.0001, now + 0.025);
-    n1.connect(f1); f1.connect(g1); g1.connect(out);
-    n1.start(now); n1.stop(now + 0.032);
+    // =========================================================================
+    // STAGE 1: "철—" (0ms ~ 54ms) — Steel Slide & Cylinder Swing-In Scrape
+    // =========================================================================
+    const s1Noise = ctx.createBufferSource();
+    s1Noise.buffer = noiseBuf;
+    const s1Filt = ctx.createBiquadFilter();
+    s1Filt.type = "bandpass";
+    s1Filt.frequency.setValueAtTime(1650 * calScale, now);
+    s1Filt.frequency.exponentialRampToValueAtTime(4300 * calScale, now + 0.046);
+    s1Filt.Q.setValueAtTime(2.6, now);
+    const s1Gain = ctx.createGain();
+    s1Gain.gain.setValueAtTime(0.0001, now);
+    s1Gain.gain.linearRampToValueAtTime(0.72, now + 0.004);
+    s1Gain.gain.setValueAtTime(0.62, now + 0.022);
+    s1Gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.052);
+    s1Noise.connect(s1Filt); s1Filt.connect(s1Gain); s1Gain.connect(out);
+    s1Noise.start(now); s1Noise.stop(now + 0.058);
 
-    const preOsc = ctx.createOscillator();
-    const preG = ctx.createGain();
-    preOsc.type = p.toothType;
-    preOsc.frequency.setValueAtTime(p.toothHi * 0.72, now);
-    preOsc.frequency.exponentialRampToValueAtTime(p.toothLo * 0.72, now + 0.022);
-    preG.gain.setValueAtTime(0.0001, now);
-    preG.gain.linearRampToValueAtTime(0.22, now + 0.002);
-    preG.gain.exponentialRampToValueAtTime(0.0001, now + 0.025);
-    preOsc.connect(preG); preG.connect(out);
-    preOsc.start(now); preOsc.stop(now + 0.030);
+    // Sharp steel latch edge click at start of "철"
+    const s1Metal = ctx.createOscillator();
+    const s1MetalF = ctx.createBiquadFilter();
+    s1MetalF.type = "highpass";
+    s1MetalF.frequency.setValueAtTime(1100 * calScale, now);
+    const s1MetalG = ctx.createGain();
+    s1Metal.type = "sawtooth";
+    s1Metal.frequency.setValueAtTime(p.lockPreFreq * 1.15, now);
+    s1Metal.frequency.exponentialRampToValueAtTime(p.lockPreFreq * 0.42, now + 0.028);
+    s1MetalG.gain.setValueAtTime(0.0001, now);
+    s1MetalG.gain.linearRampToValueAtTime(0.46, now + 0.0018);
+    s1MetalG.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
+    s1Metal.connect(s1MetalF); s1MetalF.connect(s1MetalG); s1MetalG.connect(out);
+    s1Metal.start(now); s1Metal.stop(now + 0.038);
 
-    // Stage 2: Deep heavy cylinder stop slam ("컥!") tuned per chapter
-    const t2 = now + p.lockGap;
-    const n2 = ctx.createBufferSource();
-    n2.buffer = getRevolverNoiseBuffer(ctx);
-    const f2 = ctx.createBiquadFilter();
-    f2.type = "bandpass";
-    f2.frequency.setValueAtTime(p.lockSlamFreq, t2);
-    f2.Q.setValueAtTime(1.5, t2);
-    const g2 = ctx.createGain();
-    g2.gain.setValueAtTime(0.0001, t2);
-    g2.gain.linearRampToValueAtTime(0.56, t2 + 0.0025);
-    g2.gain.exponentialRampToValueAtTime(0.0001, t2 + 0.048);
-    n2.connect(f2); f2.connect(g2); g2.connect(out);
-    n2.start(t2); n2.stop(t2 + 0.056);
+    // =========================================================================
+    // STAGE 2: "커—" (+54ms) — Heavy Hammer & Sear Metallic Catch ("CLACK!")
+    // =========================================================================
+    const t2 = now + (isHeavy ? 0.060 : 0.052);
 
-    // Heavy low sub-bass steel slam
+    // Crisp mid-high steel-on-steel crack
+    const s2Noise = ctx.createBufferSource();
+    s2Noise.buffer = noiseBuf;
+    const s2Filt = ctx.createBiquadFilter();
+    s2Filt.type = "bandpass";
+    s2Filt.frequency.setValueAtTime(2450 * calScale, t2);
+    s2Filt.Q.setValueAtTime(1.8, t2);
+    const s2Gain = ctx.createGain();
+    s2Gain.gain.setValueAtTime(0.0001, t2);
+    s2Gain.gain.linearRampToValueAtTime(0.88, t2 + 0.002);
+    s2Gain.gain.exponentialRampToValueAtTime(0.0001, t2 + 0.044);
+    s2Noise.connect(s2Filt); s2Filt.connect(s2Gain); s2Gain.connect(out);
+    s2Noise.start(t2, 0.05); s2Noise.stop(t2 + 0.052);
+
+    // High steel sheen transient for unmistakable metallic "커!"
+    const s2Hi = ctx.createBufferSource();
+    s2Hi.buffer = noiseBuf;
+    const s2HiF = ctx.createBiquadFilter();
+    s2HiF.type = "highpass";
+    s2HiF.frequency.setValueAtTime(3400 * calScale, t2);
+    const s2HiG = ctx.createGain();
+    s2HiG.gain.setValueAtTime(0.0001, t2);
+    s2HiG.gain.linearRampToValueAtTime(0.55, t2 + 0.0015);
+    s2HiG.gain.exponentialRampToValueAtTime(0.0001, t2 + 0.028);
+    s2Hi.connect(s2HiF); s2HiF.connect(s2HiG); s2HiG.connect(out);
+    s2Hi.start(t2, 0.11); s2Hi.stop(t2 + 0.034);
+
+    // Steel sear knock body
+    const s2Body = ctx.createOscillator();
+    const s2BodyG = ctx.createGain();
+    s2Body.type = "triangle";
+    s2Body.frequency.setValueAtTime(780 * calScale, t2);
+    s2Body.frequency.exponentialRampToValueAtTime(190 * calScale, t2 + 0.038);
+    s2BodyG.gain.setValueAtTime(0.0001, t2);
+    s2BodyG.gain.linearRampToValueAtTime(0.68, t2 + 0.002);
+    s2BodyG.gain.exponentialRampToValueAtTime(0.0001, t2 + 0.042);
+    s2Body.connect(s2BodyG); s2BodyG.connect(out);
+    s2Body.start(t2); s2Body.stop(t2 + 0.048);
+
+    // =========================================================================
+    // STAGE 3: "덕!!" (+114ms) — Heavy Chamber Bolt Slam & Recoil Lock ("CHUNK!")
+    // =========================================================================
+    const t3 = t2 + (isHeavy ? 0.068 : 0.058);
+
+    // [3A] Massive wide-band steel impact crack
+    const s3Noise = ctx.createBufferSource();
+    s3Noise.buffer = noiseBuf;
+    const s3Filt = ctx.createBiquadFilter();
+    s3Filt.type = "bandpass";
+    s3Filt.frequency.setValueAtTime(p.lockSlamFreq * 1.15, t3);
+    s3Filt.Q.setValueAtTime(1.15, t3);
+    const s3Gain = ctx.createGain();
+    s3Gain.gain.setValueAtTime(0.0001, t3);
+    s3Gain.gain.linearRampToValueAtTime(1.05, t3 + 0.0022);
+    s3Gain.gain.exponentialRampToValueAtTime(0.0001, t3 + 0.068);
+    s3Noise.connect(s3Filt); s3Filt.connect(s3Gain); s3Gain.connect(out);
+    s3Noise.start(t3, 0.16); s3Noise.stop(t3 + 0.078);
+
+    // [3B] Razor-sharp high steel bolt snap transient
+    const s3Crack = ctx.createBufferSource();
+    s3Crack.buffer = noiseBuf;
+    const s3CrackF = ctx.createBiquadFilter();
+    s3CrackF.type = "highpass";
+    s3CrackF.frequency.setValueAtTime(2400 * calScale, t3);
+    const s3CrackG = ctx.createGain();
+    s3CrackG.gain.setValueAtTime(0.0001, t3);
+    s3CrackG.gain.linearRampToValueAtTime(0.75, t3 + 0.0014);
+    s3CrackG.gain.exponentialRampToValueAtTime(0.0001, t3 + 0.036);
+    s3Crack.connect(s3CrackF); s3CrackF.connect(s3CrackG); s3CrackG.connect(out);
+    s3Crack.start(t3, 0.22); s3Crack.stop(t3 + 0.044);
+
+    // [3C] Heavy chest-hitting gunmetal sub-bass slam ("덕!")
     const subOsc = ctx.createOscillator();
     const subG = ctx.createGain();
     subOsc.type = "sine";
-    subOsc.frequency.setValueAtTime(p.lockSubHi, t2);
-    subOsc.frequency.exponentialRampToValueAtTime(p.lockSubLo, t2 + 0.072);
-    subG.gain.setValueAtTime(0.0001, t2);
-    subG.gain.linearRampToValueAtTime(0.60, t2 + 0.0025);
-    subG.gain.exponentialRampToValueAtTime(0.0001, t2 + 0.078);
+    subOsc.frequency.setValueAtTime(p.lockSubHi * 1.05, t3);
+    subOsc.frequency.exponentialRampToValueAtTime(Math.max(38, p.lockSubLo * 0.72), t3 + 0.105);
+    subG.gain.setValueAtTime(0.0001, t3);
+    subG.gain.linearRampToValueAtTime(1.05, t3 + 0.0025);
+    subG.gain.exponentialRampToValueAtTime(0.0001, t3 + 0.118);
     subOsc.connect(subG); subG.connect(out);
-    subOsc.start(t2); subOsc.stop(t2 + 0.086);
+    subOsc.start(t3); subOsc.stop(t3 + 0.128);
 
-    // Mid-low steel body knock
+    // [3D] Heavy forged-iron frame punch (cuts loudly on iPhone speakers!)
     const bodyOsc = ctx.createOscillator();
     const bodyGain = ctx.createGain();
     bodyOsc.type = "triangle";
-    bodyOsc.frequency.setValueAtTime(p.lockBodyHi, t2);
-    bodyOsc.frequency.exponentialRampToValueAtTime(p.lockBodyLo, t2 + 0.054);
-    bodyGain.gain.setValueAtTime(0.0001, t2);
-    bodyGain.gain.linearRampToValueAtTime(0.38, t2 + 0.002);
-    bodyGain.gain.exponentialRampToValueAtTime(0.0001, t2 + 0.058);
+    bodyOsc.frequency.setValueAtTime(p.lockBodyHi * 1.08, t3);
+    bodyOsc.frequency.exponentialRampToValueAtTime(p.lockBodyLo * 0.85, t3 + 0.074);
+    bodyGain.gain.setValueAtTime(0.0001, t3);
+    bodyGain.gain.linearRampToValueAtTime(0.84, t3 + 0.002);
+    bodyGain.gain.exponentialRampToValueAtTime(0.0001, t3 + 0.084);
     bodyOsc.connect(bodyGain); bodyGain.connect(out);
-    bodyOsc.start(t2); bodyOsc.stop(t2 + 0.066);
+    bodyOsc.start(t3); bodyOsc.stop(t3 + 0.092);
 
-    // Signature metallic latch resonance for each chapter
-    const ringOsc = ctx.createOscillator();
-    const ringGain = ctx.createGain();
-    ringOsc.type = "sine";
-    ringOsc.frequency.setValueAtTime(p.lockRing[0], t2);
-    ringOsc.frequency.exponentialRampToValueAtTime(p.lockRing[1], t2 + 0.036);
-    ringGain.gain.setValueAtTime(0.0001, t2);
-    ringGain.gain.linearRampToValueAtTime(0.14, t2 + 0.0015);
-    ringGain.gain.exponentialRampToValueAtTime(0.0001, t2 + 0.042);
-    ringOsc.connect(ringGain); ringGain.connect(out);
-    ringOsc.start(t2); ringOsc.stop(t2 + 0.048);
+    // [3E] Crunchy square-wave iron lock grit
+    const gritOsc = ctx.createOscillator();
+    const gritFilt = ctx.createBiquadFilter();
+    gritFilt.type = "bandpass";
+    gritFilt.frequency.setValueAtTime(980 * calScale, t3);
+    gritFilt.Q.setValueAtTime(1.5, t3);
+    const gritG = ctx.createGain();
+    gritOsc.type = "square";
+    gritOsc.frequency.setValueAtTime(420 * calScale, t3);
+    gritOsc.frequency.exponentialRampToValueAtTime(115 * calScale, t3 + 0.048);
+    gritG.gain.setValueAtTime(0.0001, t3);
+    gritG.gain.linearRampToValueAtTime(0.45, t3 + 0.0018);
+    gritG.gain.exponentialRampToValueAtTime(0.0001, t3 + 0.056);
+    gritOsc.connect(gritFilt); gritFilt.connect(gritG); gritG.connect(out);
+    gritOsc.start(t3); gritOsc.stop(t3 + 0.062);
 
-    // Extra chapter-specific lock flourish
-    if (p.special === "brass") {
-      const bOsc = ctx.createOscillator();
-      const bG = ctx.createGain();
-      bOsc.type = "sine";
-      bOsc.frequency.setValueAtTime(3650, t2 + 0.005);
-      bOsc.frequency.exponentialRampToValueAtTime(2950, t2 + 0.065);
-      bG.gain.setValueAtTime(0.0001, t2 + 0.005);
-      bG.gain.linearRampToValueAtTime(0.11, t2 + 0.007);
-      bG.gain.exponentialRampToValueAtTime(0.0001, t2 + 0.072);
-      bOsc.connect(bG); bG.connect(out);
-      bOsc.start(t2 + 0.005); bOsc.stop(t2 + 0.078);
-    } else if (p.special === "spring") {
-      const t3 = t2 + 0.028;
-      const sOsc = ctx.createOscillator();
-      const sG = ctx.createGain();
-      sOsc.type = "triangle";
-      sOsc.frequency.setValueAtTime(1320, t3);
-      sOsc.frequency.exponentialRampToValueAtTime(2200, t3 + 0.022);
-      sG.gain.setValueAtTime(0.0001, t3);
-      sG.gain.linearRampToValueAtTime(0.19, t3 + 0.002);
-      sG.gain.exponentialRampToValueAtTime(0.0001, t3 + 0.026);
-      sOsc.connect(sG); sG.connect(out);
-      sOsc.start(t3); sOsc.stop(t3 + 0.032);
-    } else if (p.special === "dual") {
-      const t3 = t2 + 0.024;
-      const dOsc = ctx.createOscillator();
-      const dG = ctx.createGain();
-      dOsc.type = "triangle";
-      dOsc.frequency.setValueAtTime(660, t3);
-      dOsc.frequency.exponentialRampToValueAtTime(195, t3 + 0.038);
-      dG.gain.setValueAtTime(0.0001, t3);
-      dG.gain.linearRampToValueAtTime(0.28, t3 + 0.002);
-      dG.gain.exponentialRampToValueAtTime(0.0001, t3 + 0.044);
-      dOsc.connect(dG); dG.connect(out);
-      dOsc.start(t3); dOsc.stop(t3 + 0.050);
-    }
+    // [3F] Cold-steel inharmonic barrel ring tail (3 metallic partials)
+    const partials = [
+      { f0: p.lockRing[0],        f1: p.lockRing[1],        v: 0.24, d: 0.115 },
+      { f0: p.lockRing[0] * 1.47, f1: p.lockRing[1] * 1.38, v: 0.15, d: 0.082 },
+      { f0: p.lockRing[1] * 0.84, f1: p.lockRing[1] * 0.72, v: 0.18, d: 0.095 }
+    ];
+    partials.forEach(pt => {
+      const rOsc = ctx.createOscillator();
+      const rG = ctx.createGain();
+      rOsc.type = "sine";
+      rOsc.frequency.setValueAtTime(pt.f0, t3);
+      rOsc.frequency.exponentialRampToValueAtTime(pt.f1, t3 + pt.d);
+      rG.gain.setValueAtTime(0.0001, t3);
+      rG.gain.linearRampToValueAtTime(pt.v, t3 + 0.0015);
+      rG.gain.exponentialRampToValueAtTime(0.0001, t3 + pt.d + 0.01);
+      rOsc.connect(rG); rG.connect(out);
+      rOsc.start(t3); rOsc.stop(t3 + pt.d + 0.018);
+    });
+
+    // [3G] Tiny spring settle micro-click right after slam (+44ms) for hyper-realism
+    const t4 = t3 + 0.044;
+    const spNoise = ctx.createBufferSource();
+    spNoise.buffer = noiseBuf;
+    const spFilt = ctx.createBiquadFilter();
+    spFilt.type = "bandpass";
+    spFilt.frequency.setValueAtTime(3800 * calScale, t4);
+    spFilt.Q.setValueAtTime(3.2, t4);
+    const spGain = ctx.createGain();
+    spGain.gain.setValueAtTime(0.0001, t4);
+    spGain.gain.linearRampToValueAtTime(0.28, t4 + 0.0012);
+    spGain.gain.exponentialRampToValueAtTime(0.0001, t4 + 0.020);
+    spNoise.connect(spFilt); spFilt.connect(spGain); spGain.connect(out);
+    spNoise.start(t4, 0.28); spNoise.stop(t4 + 0.026);
   } catch (e) {}
 }
 
@@ -5209,6 +5384,21 @@ function applyRevolverVisuals(triggerPulse = false) {
     }
   });
 
+  if (triggerPulse) {
+    const casing = stage.querySelector(".revolver-casing");
+    const sightTri = stage.querySelector(".revolver-sight-tri");
+    if (casing) {
+      casing.classList.remove("lock-recoil");
+      void casing.offsetWidth;
+      casing.classList.add("lock-recoil");
+    }
+    if (sightTri) {
+      sightTri.classList.remove("sight-snap");
+      void sightTri.offsetWidth;
+      sightTri.classList.add("sight-snap");
+    }
+  }
+
   // Slide the linked card train in exact 1:1 lockstep with the revolver angle
   updateFocusTrainVisuals();
 }
@@ -5291,7 +5481,7 @@ function animateRevolverToAngle(targetAngle, durMs) {
       saveState();
       applyRevolverVisuals(true);
       playRevolverLock(finalIdx);
-      if (navigator.vibrate) { try { navigator.vibrate(10); } catch (e) {} }
+      if (navigator.vibrate) { try { navigator.vibrate([12, 42, 28]); } catch (e) {} }
     }
   }
   rev.rafId = requestAnimationFrame(frame);
@@ -7157,6 +7347,7 @@ function resetProgress() {
 
   function onStart(cx, cy, id, target) {
     if (target && target.closest(".fc-arrow-btn")) return;
+    try { getAudioCtx(); } catch (e) {}
     down = true;
     dragging = false;
     verticalLock = false;
