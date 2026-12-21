@@ -1945,7 +1945,8 @@
     color: var(--cat-ink, var(--accent-2));
     transition: transform .18s ease;
   }
-  .fc-example-box.open .fc-ex-chev {
+  .fc-example-box.ko-open .fc-ex-chev,
+  .fc-example-box.open:not(.has-ko) .fc-ex-chev {
     transform: rotate(180deg);
   }
   .fc-ex-speak {
@@ -1993,7 +1994,21 @@
     word-wrap: break-word;
     line-break: strict;
   }
+  .fc-ex-ko-hint {
+    display: none;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--cat-ink, var(--accent-2));
+    opacity: 0.85;
+    padding-top: 2px;
+  }
+  .fc-example-box.open.has-ko:not(.ko-open) .fc-ex-ko-hint {
+    display: inline-flex;
+  }
   .fc-ex-ko {
+    display: none;
     width: 100%;
     max-width: 100%;
     font-size: 13.5px;
@@ -2004,6 +2019,12 @@
     white-space: normal;
     word-break: keep-all;
     overflow-wrap: break-word;
+    padding-top: 6px;
+    border-top: 1px dotted color-mix(in srgb, var(--cat-color, var(--accent)) 28%, var(--border));
+    animation: exFadeIn .16s ease;
+  }
+  .fc-example-box.open.ko-open .fc-ex-ko {
+    display: block;
   }
   .qz-example-box {
     margin-top: 12px;
@@ -3520,6 +3541,7 @@
               </div>
               <div class="fc-ex-body">
                 <div class="fc-ex-jp" id="fcExJp"></div>
+                <div class="fc-ex-ko-hint">👆 한 번 더 터치하면 해석이 보입니다</div>
                 <div class="fc-ex-ko" id="fcExKo"></div>
               </div>
             </div>
@@ -3561,6 +3583,7 @@
           </div>
           <div class="fc-ex-body">
             <div class="fc-ex-jp" id="qzExJp"></div>
+            <div class="fc-ex-ko-hint">👆 한 번 더 터치하면 해석이 보입니다</div>
             <div class="fc-ex-ko" id="qzExKo"></div>
           </div>
         </div>
@@ -4051,7 +4074,7 @@ let session = {
   mode: "card",    // 'card' | 'quiz'
   quizAnswered: false,
   quizScore: 0,
-  exampleOpen: false,
+  exampleStage: 0, // 0: 닫힘, 1: 일본어만, 2: 일본어+해석
   exampleWordIdx: -1,
   returnTo: "hub"  // 'hub' | 'chapters'
 };
@@ -4864,6 +4887,7 @@ const SFX_MAP = {
   revolver_lock:    (idx) => playRevolverLock(idx),
   speak_example:    () => { playNote(587, { dur: 0.045, type: "sine", vol: 0.045 }); playNote(784, { dur: 0.06, delay: 0.04, type: "triangle", vol: 0.045 }); },
   example_open:     () => { playNote(523, { dur: 0.045, type: "sine", vol: 0.042 }); playNote(659, { dur: 0.06, delay: 0.038, type: "triangle", vol: 0.042 }); },
+  example_ko:       () => { playNote(659, { dur: 0.045, type: "sine", vol: 0.045 }); playNote(880, { dur: 0.07, delay: 0.04, type: "triangle", vol: 0.048 }); },
   example_close:    () => { playNote(587, { dur: 0.045, type: "sine", vol: 0.038, glideTo: 440 }); },
   lt_open:          () => { playNote(523, { dur: 0.055, type: "sine", vol: 0.05 }); playNote(659, { dur: 0.06, delay: 0.05, type: "triangle", vol: 0.05 }); playNote(784, { dur: 0.08, delay: 0.10, type: "sine", vol: 0.05 }); },
   lt_start:         () => { playNote(440, { dur: 0.05, type: "triangle", vol: 0.055 }); playNote(659, { dur: 0.06, delay: 0.05, type: "triangle", vol: 0.055 }); playNote(880, { dur: 0.09, delay: 0.10, type: "sine", vol: 0.06 }); },
@@ -5156,24 +5180,36 @@ function syncExampleBoxState(boxId, tagId, jpId, koId, idx, allowShow) {
   if (!box) return;
   if (session.exampleWordIdx !== idx) {
     session.exampleWordIdx = idx;
-    session.exampleOpen = false;
+    session.exampleStage = 0;
   }
   if (!allowShow) {
-    box.classList.remove("show", "open");
+    box.classList.remove("show", "open", "ko-open", "has-ko");
     return;
   }
   const ex = getWordExample(idx);
   if (!ex) {
-    box.classList.remove("show", "open");
+    box.classList.remove("show", "open", "ko-open", "has-ko");
     return;
   }
+  const hasKo = Boolean(ex.ko && String(ex.ko).trim());
   document.getElementById(jpId).textContent = ex.jp || "";
-  document.getElementById(koId).textContent = ex.ko || "";
-  const isOpen = !!session.exampleOpen;
+  document.getElementById(koId).textContent = hasKo ? ex.ko : "";
+
+  const stage = Number(session.exampleStage) || 0;
+  const isOpen = stage >= 1;
+  const isKoOpen = hasKo && stage >= 2;
+
   box.classList.add("show");
+  box.classList.toggle("has-ko", hasKo);
   box.classList.toggle("open", isOpen);
+  box.classList.toggle("ko-open", isKoOpen);
+
   const tagEl = document.getElementById(tagId);
-  if (tagEl) tagEl.textContent = isOpen ? "📖 예문 닫기" : "📖 예문 보기";
+  if (tagEl) {
+    if (!isOpen) tagEl.textContent = "📖 예문 보기";
+    else if (hasKo && !isKoOpen) tagEl.textContent = "📖 해석 보기";
+    else tagEl.textContent = "📖 예문 닫기";
+  }
 }
 
 function renderFlashcardExample(idx) {
@@ -5186,10 +5222,24 @@ function renderQuizExample(idx, showNow) {
 
 function toggleExampleOpen() {
   const idx = session.indices[session.pos];
-  if (idx === undefined || !getWordExample(idx)) return;
-  session.exampleWordIdx = idx;
-  session.exampleOpen = !session.exampleOpen;
-  playSfx(session.exampleOpen ? "example_open" : "example_close");
+  const ex = idx !== undefined ? getWordExample(idx) : null;
+  if (!ex) return;
+  const hasKo = Boolean(ex.ko && String(ex.ko).trim());
+  if (session.exampleWordIdx !== idx) {
+    session.exampleWordIdx = idx;
+    session.exampleStage = 0;
+  }
+  const cur = Number(session.exampleStage) || 0;
+  if (cur === 0) {
+    session.exampleStage = 1;
+    playSfx("example_open");
+  } else if (cur === 1 && hasKo) {
+    session.exampleStage = 2;
+    playSfx("example_ko");
+  } else {
+    session.exampleStage = 0;
+    playSfx("example_close");
+  }
   refreshVisibleExampleUI();
 }
 
@@ -6378,7 +6428,7 @@ function applyStudyTheme() {
 
 function enterStudyView() {
   stopMockTimer();
-  session.exampleOpen = false;
+  session.exampleStage = 0;
   session.exampleWordIdx = -1;
   showScreen("study");
   applyStudyTheme();
@@ -6475,7 +6525,7 @@ function jumpToNextStage() {
 
 function setStudyMode(mode, silent = false) {
   session.mode = mode;
-  session.exampleOpen = false;
+  session.exampleStage = 0;
   session.exampleWordIdx = -1;
   document.getElementById("tabCard").classList.toggle("active", mode === "card");
   document.getElementById("tabQuiz").classList.toggle("active", mode === "quiz");
