@@ -1596,12 +1596,14 @@
 
   .card-body {
     flex: 1;
+    width: 100%;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 18px 6px;
+    padding: 16px 0;
     gap: 12px;
     cursor: pointer;
   }
@@ -1640,6 +1642,9 @@
   /* Per-Level JSON Example Sentence Box (Tap-to-Open Collapsible UI) */
   .fc-example-box {
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
     margin-top: 6px;
     padding: 10px 13px;
     border-radius: 15px;
@@ -1656,8 +1661,8 @@
   .fc-example-box.show { display: flex; }
   .fc-example-box:not(.open):active { transform: scale(0.98); }
   .fc-example-box.open {
-    gap: 7px;
-    padding: 11px 13px 12px;
+    gap: 9px;
+    padding: 13px 15px 14px;
     background: color-mix(in srgb, var(--cat-color, var(--accent)) 13%, var(--bg-elev));
     border-color: color-mix(in srgb, var(--cat-color, var(--accent)) 62%, var(--border));
   }
@@ -1705,11 +1710,16 @@
   .fc-ex-speak:active { transform: scale(0.93); }
   .fc-ex-body {
     display: none;
+    width: 100%;
+    min-width: 0;
     flex-direction: column;
-    gap: 4px;
-    padding-top: 6px;
+    gap: 8px;
+    padding-top: 9px;
     border-top: 1px dashed color-mix(in srgb, var(--cat-color, var(--accent)) 34%, var(--border));
     animation: exFadeIn .16s ease;
+    max-height: 30vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
   .fc-example-box.open .fc-ex-body { display: flex; }
   @keyframes exFadeIn {
@@ -1717,35 +1727,59 @@
     to { opacity: 1; transform: translateY(0); }
   }
   .fc-ex-jp {
-    font-size: 15px;
+    width: 100%;
+    max-width: 100%;
+    font-size: 15.5px;
     font-weight: 700;
-    line-height: 1.52;
+    line-height: 1.65;
+    letter-spacing: 0.01em;
     color: var(--text);
-    word-break: keep-all;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: anywhere;
+    word-wrap: break-word;
+    line-break: strict;
   }
   .fc-ex-ko {
-    font-size: 13px;
+    width: 100%;
+    max-width: 100%;
+    font-size: 13.5px;
     font-weight: 600;
-    line-height: 1.45;
+    line-height: 1.58;
+    letter-spacing: -0.01em;
     color: var(--text-sub);
+    white-space: normal;
+    word-break: keep-all;
+    overflow-wrap: break-word;
   }
   .qz-example-box {
     margin-top: 12px;
   }
   .wl-ex {
-    margin-top: 5px;
-    padding-top: 5px;
+    margin-top: 6px;
+    padding-top: 6px;
     border-top: 1px dashed color-mix(in srgb, var(--cat-color, var(--border)) 30%, var(--border));
-    font-size: 11.5px;
-    line-height: 1.45;
+    font-size: 12px;
+    line-height: 1.55;
+    min-width: 0;
+    max-width: 100%;
   }
   .wl-ex-jp {
     color: var(--text);
     font-weight: 600;
+    letter-spacing: 0.01em;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: anywhere;
+    word-wrap: break-word;
+    line-break: strict;
   }
   .wl-ex-ko {
     color: var(--text-muted);
-    margin-top: 1px;
+    margin-top: 2px;
+    white-space: normal;
+    word-break: keep-all;
+    overflow-wrap: break-word;
   }
 
   .tap-hint {
