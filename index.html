@@ -2562,6 +2562,468 @@
     gap: 8px;
   }
 
+
+  /* Hub Level Test Box */
+  .hub-lt-box {
+    --lt-c: #6366F1;
+    --lt-grad: linear-gradient(135deg, #4F46E5 0%, #8B5CF6 55%, #06B6D4 100%);
+    --lt-glow: rgba(99, 102, 241, 0.28);
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 11px;
+    padding: 12px 14px;
+    border-radius: 17px;
+    background:
+      radial-gradient(circle at 92% 18%, color-mix(in srgb, var(--lt-c) 22%, transparent), transparent 58%),
+      color-mix(in srgb, var(--lt-c) 10%, var(--bg-card));
+    border: 1.5px solid color-mix(in srgb, var(--lt-c) 52%, var(--border));
+    box-shadow: 0 8px 20px -10px var(--lt-glow);
+    transition: transform .12s ease, border-color .15s ease;
+  }
+  [data-theme="light"] .hub-lt-box {
+    background:
+      radial-gradient(circle at 92% 18%, color-mix(in srgb, var(--lt-c) 14%, transparent), transparent 58%),
+      color-mix(in srgb, var(--lt-c) 7%, #ffffff);
+  }
+  .hub-lt-box::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 4px;
+    background: var(--lt-grad);
+  }
+  .hub-lt-box:active { transform: scale(0.98); }
+  .hub-lt-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding-left: 2px;
+  }
+  .hub-lt-ico {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: var(--lt-grad);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    flex: 0 0 38px;
+    box-shadow: 0 4px 12px var(--lt-glow);
+  }
+  .hub-lt-txt { min-width: 0; }
+  .hub-lt-title {
+    font-size: 13.5px;
+    font-weight: 900;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .hub-lt-badge {
+    font-size: 10.5px;
+    font-weight: 900;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--lt-c) 22%, var(--bg-elev));
+    color: var(--lt-c);
+  }
+  [data-theme="light"] .hub-lt-box.is-n3 .hub-lt-badge { color: #A16207; }
+  .hub-lt-sub {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-sub);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hub-lt-cta {
+    flex: 0 0 auto;
+    padding: 7px 11px;
+    border-radius: 11px;
+    background: var(--lt-grad);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 900;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px var(--lt-glow);
+  }
+  .hub-lt-box.is-n3 .hub-lt-ico,
+  .hub-lt-box.is-n3 .hub-lt-cta { color: #0F172A; }
+
+  /* Full-Screen Level Test Start Page Overlay */
+  .lt-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: var(--bg);
+    display: none;
+    flex-direction: column;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-top: var(--safe-top);
+    padding-bottom: calc(22px + var(--safe-bottom));
+    animation: ltFadeIn .2s ease;
+  }
+  .lt-overlay.open { display: flex; }
+  @keyframes ltFadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .lt-shell {
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+    min-height: 100%;
+    padding: 14px 16px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .lt-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .lt-brand-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border));
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 900;
+  }
+  [data-theme="dark"] .lt-brand-pill { color: #A5B4FC; }
+  .lt-skip-top {
+    padding: 7px 12px;
+    border-radius: 11px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-strong);
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--text-sub);
+    transition: transform .1s, color .15s;
+  }
+  .lt-skip-top:active { transform: scale(0.95); }
+
+  .lt-panel {
+    display: none;
+    flex-direction: column;
+    gap: 13px;
+    flex: 1;
+  }
+  .lt-panel.active { display: flex; }
+
+  .lt-hero-box {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 88% 12%, rgba(99, 102, 241, 0.24), transparent 56%),
+      radial-gradient(circle at 12% 92%, rgba(6, 182, 212, 0.16), transparent 54%),
+      var(--bg-card);
+    border: 1.8px solid color-mix(in srgb, var(--accent) 46%, var(--border));
+    border-radius: 24px;
+    padding: 22px 18px 20px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .lt-hero-box::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 4px;
+    background: var(--accent-grad);
+  }
+  .lt-hero-icon {
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 12px;
+    border-radius: 18px;
+    background: var(--accent-grad);
+    display: grid;
+    place-items: center;
+    font-size: 28px;
+    box-shadow: 0 10px 24px rgba(99, 102, 241, 0.36);
+  }
+  .lt-hero-title {
+    font-size: clamp(21px, 6vw, 25px);
+    font-weight: 900;
+    letter-spacing: -0.025em;
+    line-height: 1.25;
+    margin-bottom: 8px;
+  }
+  .lt-hero-sub {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-sub);
+    line-height: 1.55;
+    word-break: keep-all;
+  }
+  .lt-meta-chips {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 14px;
+  }
+  .lt-meta-chip {
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border-strong);
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  /* 5-Tier Ratio Scale Box */
+  .lt-scale-box {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-strong);
+    border-radius: 20px;
+    padding: 14px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-shadow: var(--shadow);
+  }
+  .lt-scale-head {
+    font-size: 12.5px;
+    font-weight: 900;
+    color: var(--text-sub);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .lt-scale-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 11px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--r-col) 9%, var(--bg-elev));
+    border: 1px solid color-mix(in srgb, var(--r-col) 36%, var(--border));
+    border-left: 3.5px solid var(--r-col);
+  }
+  .lt-scale-lvl {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 900;
+    color: var(--text);
+  }
+  .lt-scale-desc {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-sub);
+  }
+  .lt-scale-ratio {
+    font-size: 12px;
+    font-weight: 900;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--r-col) 20%, var(--bg-card));
+    color: var(--r-col);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  [data-theme="light"] .lt-scale-row.is-n3 .lt-scale-ratio { color: #A16207; }
+
+  .lt-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-top: auto;
+    padding-top: 4px;
+  }
+  .lt-skip-btn {
+    width: 100%;
+    padding: 13px;
+    border-radius: 14px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-strong);
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--text-sub);
+    transition: transform .1s;
+  }
+  .lt-skip-btn:active { transform: scale(0.98); }
+
+  /* Quiz Step inside Level Test */
+  .lt-q-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .lt-q-lvl-pill {
+    font-size: 11.5px;
+    font-weight: 900;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--q-col, var(--accent)) 20%, var(--bg-elev));
+    border: 1px solid color-mix(in srgb, var(--q-col, var(--accent)) 45%, var(--border));
+    color: var(--q-col, var(--accent));
+  }
+  [data-theme="light"] .lt-q-lvl-pill.is-n3 { color: #A16207; }
+  .lt-q-card {
+    background:
+      radial-gradient(circle at 86% 12%, color-mix(in srgb, var(--q-col, var(--accent)) 18%, transparent), transparent 58%),
+      var(--bg-card);
+    border: 1.8px solid color-mix(in srgb, var(--q-col, var(--accent)) 52%, var(--border));
+    border-radius: 24px;
+    padding: 20px 18px 24px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .lt-q-word {
+    font-size: clamp(34px, 10.5vw, 48px);
+    font-weight: 900;
+    line-height: 1.22;
+    margin: 12px 0 6px;
+    word-break: keep-all;
+  }
+  .lt-q-read {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--accent-2);
+    min-height: 24px;
+  }
+  .lt-q-hint {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+  .lt-pass-opt {
+    width: 100%;
+    padding: 12px;
+    border-radius: 13px;
+    background: var(--bg-elev);
+    border: 1px dashed var(--border-strong);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-sub);
+    text-align: center;
+    transition: transform .1s;
+  }
+  .lt-pass-opt:active { transform: scale(0.98); }
+
+  /* Result Step inside Level Test */
+  .lt-res-card {
+    --res-col: #6366F1;
+    --res-grad: linear-gradient(135deg, #4F46E5, #06B6D4);
+    --res-glow: rgba(99, 102, 241, 0.34);
+    --res-on: #fff;
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 85% 14%, color-mix(in srgb, var(--res-col) 28%, transparent), transparent 58%),
+      var(--bg-card);
+    border: 2px solid color-mix(in srgb, var(--res-col) 65%, var(--border));
+    border-radius: 24px;
+    padding: 22px 18px 20px;
+    text-align: center;
+    box-shadow: 0 16px 36px -14px var(--res-glow), var(--shadow);
+  }
+  .lt-res-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 4.5px;
+    background: var(--res-grad);
+  }
+  .lt-res-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 13px;
+    border-radius: 999px;
+    background: var(--res-grad);
+    color: var(--res-on);
+    font-size: 12.5px;
+    font-weight: 900;
+    margin-bottom: 10px;
+    box-shadow: 0 4px 14px var(--res-glow);
+  }
+  .lt-res-level {
+    font-size: clamp(32px, 9.5vw, 42px);
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    line-height: 1.1;
+  }
+  .lt-res-score {
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--res-col);
+    margin-top: 6px;
+  }
+  [data-theme="light"] .lt-res-card.is-n3 .lt-res-score { color: #A16207; }
+  .lt-res-desc {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-sub);
+    line-height: 1.55;
+    margin-top: 10px;
+    word-break: keep-all;
+  }
+  .lt-bd-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin-top: 2px;
+  }
+  .lt-bd-cell {
+    background: var(--bg-card);
+    border: 1.4px solid color-mix(in srgb, var(--bd-c) 45%, var(--border));
+    border-top: 3px solid var(--bd-c);
+    border-radius: 13px;
+    padding: 9px 4px;
+    text-align: center;
+  }
+  .lt-bd-lvl {
+    font-size: 11.5px;
+    font-weight: 900;
+    color: var(--bd-c);
+  }
+  [data-theme="light"] .lt-bd-cell.is-n3 .lt-bd-lvl { color: #A16207; }
+  .lt-bd-val {
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--text);
+    margin-top: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+  .lt-res-start-btn {
+    width: 100%;
+    padding: 16px;
+    border-radius: 16px;
+    background: var(--res-grad, var(--accent-grad));
+    color: var(--res-on, #fff);
+    font-size: 15.5px;
+    font-weight: 900;
+    box-shadow: 0 8px 20px var(--res-glow, rgba(99, 102, 241, 0.35));
+    transition: transform .1s;
+  }
+  .lt-res-start-btn:active { transform: scale(0.98); }
+
   .toast {
     position: fixed;
     left: 50%;
@@ -2674,6 +3136,20 @@
         <b>19K</b>
       </button>
     </div>
+
+    <button class="hub-lt-box" id="hubLevelTestBox" onclick="openLevelTest(false)">
+      <div class="hub-lt-left">
+        <div class="hub-lt-ico" id="hubLtIcon">🎯</div>
+        <div class="hub-lt-txt">
+          <div class="hub-lt-title">
+            <span>JLPT 레벨 테스트</span>
+            <span class="hub-lt-badge" id="hubLtBadge">10문항 · 1분</span>
+          </div>
+          <div class="hub-lt-sub" id="hubLtSub">비율별 N5~N1 맞춤 급수를 바로 진단해 드려요</div>
+        </div>
+      </div>
+      <span class="hub-lt-cta" id="hubLtCta">시작 ›</span>
+    </button>
 
     <div class="hub-search-drawer" id="hubSearchDrawer">
       <div class="search-wrap">
@@ -3108,6 +3584,14 @@
 
     <div class="set-row">
       <div>
+        <div class="set-label">🎯 JLPT 레벨 테스트 (10문항)</div>
+        <div class="set-sub" id="setLtSub">비율별 N5~N1 맞춤 급수 다시 측정하기</div>
+      </div>
+      <button class="tiny-btn on" onclick="closeModal('settingsModal');openLevelTest(false)">테스트</button>
+    </div>
+
+    <div class="set-row">
+      <div>
         <div class="set-label">학습 기록 백업 / 복원</div>
         <div class="set-sub">현재 회독 수·암기·즐겨찾기 JSON 저장</div>
       </div>
@@ -3132,6 +3616,108 @@
         <div class="set-sub">단어 데이터는 유지되며 진도만 초기화됩니다</div>
       </div>
       <button class="tiny-btn" style="color:var(--danger);border-color:rgba(244,63,94,0.4)" onclick="resetProgress()">초기화</button>
+    </div>
+  </div>
+</div>
+
+<!-- Level Test Start Page & 10-Question Diagnostic Overlay -->
+<div class="lt-overlay" id="levelTestOverlay" role="dialog" aria-modal="true" aria-label="JLPT 레벨 테스트">
+  <div class="lt-shell">
+    <div class="lt-topbar">
+      <div class="lt-brand-pill" id="ltTopBadge">🎯 KOTOBA FLOW 레벨 테스트</div>
+      <button class="lt-skip-top" id="ltSkipTopBtn" onclick="skipLevelTest()">건너뛰기 ✕</button>
+    </div>
+
+    <!-- Step 1: Intro / Start Page -->
+    <div class="lt-panel active" id="ltIntro">
+      <div class="lt-hero-box">
+        <div class="lt-hero-icon">🎯</div>
+        <div class="lt-hero-title">나에게 딱 맞는<br>일본어 급수 찾기</div>
+        <div class="lt-hero-sub">N5부터 N1까지 핵심 단어 10문항을 풀고<br>정답 비율에 따라 추천 급수를 바로 정해 드려요.</div>
+        <div class="lt-meta-chips">
+          <span class="lt-meta-chip">📝 총 10문항</span>
+          <span class="lt-meta-chip">⏱ 약 1분 소요</span>
+          <span class="lt-meta-chip">🎚 5급 ~ 1급 자동 배정</span>
+        </div>
+      </div>
+
+      <div class="lt-scale-box">
+        <div class="lt-scale-head">
+          <span>📊 정답 비율별 급수 판정 기준</span>
+          <span style="font-size:11px;color:var(--text-muted)">N5~N1 각 2문항</span>
+        </div>
+        <div class="lt-scale-row" style="--r-col:#F43F5E">
+          <div class="lt-scale-lvl"><span>🔥 N1 (1급)</span><span class="lt-scale-desc">고급 어휘</span></div>
+          <span class="lt-scale-ratio">90% ~ 100%</span>
+        </div>
+        <div class="lt-scale-row" style="--r-col:#F97316">
+          <div class="lt-scale-lvl"><span>📙 N2 (2급)</span><span class="lt-scale-desc">중상급 핵심</span></div>
+          <span class="lt-scale-ratio">70% ~ 80%</span>
+        </div>
+        <div class="lt-scale-row is-n3" style="--r-col:#EAB308">
+          <div class="lt-scale-lvl"><span>📒 N3 (3급)</span><span class="lt-scale-desc">중급 필수</span></div>
+          <span class="lt-scale-ratio">50% ~ 60%</span>
+        </div>
+        <div class="lt-scale-row" style="--r-col:#3B82F6">
+          <div class="lt-scale-lvl"><span>📘 N4 (4급)</span><span class="lt-scale-desc">초급 핵심</span></div>
+          <span class="lt-scale-ratio">30% ~ 40%</span>
+        </div>
+        <div class="lt-scale-row" style="--r-col:#10B981">
+          <div class="lt-scale-lvl"><span>🌱 N5 (5급)</span><span class="lt-scale-desc">기초 필수</span></div>
+          <span class="lt-scale-ratio">0% ~ 20%</span>
+        </div>
+      </div>
+
+      <div class="lt-actions">
+        <button class="primary-full" onclick="startLevelTestQuiz()">⚡ 레벨 테스트 시작하기 (10문항)</button>
+        <button class="lt-skip-btn" onclick="skipLevelTest()">건너뛰고 바로 앱 시작하기 →</button>
+      </div>
+    </div>
+
+    <!-- Step 2: 10-Question Quiz -->
+    <div class="lt-panel" id="ltQuiz">
+      <div class="study-prog-wrap">
+        <div class="study-prog-track"><div class="study-prog-fill" id="ltProgFill" style="width:10%"></div></div>
+        <div class="study-prog-text" id="ltProgText">1 / 10</div>
+      </div>
+
+      <div class="lt-q-card" id="ltQCard">
+        <div class="lt-q-meta">
+          <span class="lt-q-lvl-pill" id="ltQLvlPill">🌱 N5 영역</span>
+          <button class="tag-btn" onclick="speakLevelTestCurrent()">🔊 발음 듣기</button>
+        </div>
+        <div class="lt-q-word" id="ltQWord">朝</div>
+        <div class="lt-q-read" id="ltQRead"></div>
+        <div class="lt-q-hint" id="ltQHint">알맞은 한국어 뜻을 선택하세요</div>
+      </div>
+
+      <div class="quiz-options" id="ltOptions"></div>
+
+      <button class="lt-pass-opt" id="ltPassBtn" onclick="answerLevelTest(-1)">🤔 잘 모르겠어요 (패스하고 다음 문제)</button>
+    </div>
+
+    <!-- Step 3: Result & Assigned Level -->
+    <div class="lt-panel" id="ltResult">
+      <div class="lt-res-card" id="ltResCard">
+        <div class="lt-res-pill" id="ltResPill">🎉 레벨 진단 완료</div>
+        <div class="lt-res-level" id="ltResLevel">📒 N3 (3급)</div>
+        <div class="lt-res-score" id="ltResScore">정답률 60% (6 / 10)</div>
+        <div class="lt-res-desc" id="ltResDesc">중급 필수 어휘부터 차근차근 회독하면 실력이 빠르게 올라갈 거예요!</div>
+      </div>
+
+      <div class="lt-scale-box">
+        <div class="lt-scale-head">
+          <span>📈 급수별 정답 현황</span>
+          <span style="font-size:11px;color:var(--text-muted)">각 급수 2문항 출제</span>
+        </div>
+        <div class="lt-bd-grid" id="ltBdGrid"></div>
+      </div>
+
+      <div class="lt-actions">
+        <button class="lt-res-start-btn" id="ltStartRecBtn" onclick="applyLevelTestAndStart(true)">🚀 추천 급수로 바로 학습하기 →</button>
+        <button class="secondary-full" onclick="applyLevelTestAndStart(false)">🏠 추천 급수 맞추고 홈으로 가기</button>
+        <button class="lt-skip-btn" onclick="startLevelTestQuiz()">↻ 새 문제로 다시 테스트하기</button>
+      </div>
     </div>
   </div>
 </div>
@@ -3165,7 +3751,17 @@ let state = {
     totalCorrect: 0,
     byCat: {}      // catId -> { a: answered, c: correct }
   },
-  examHistory: []  // Latest mock exam results
+  examHistory: [], // Latest mock exam results
+  levelTest: {     // First-launch 10-question JLPT N5~N1 placement test
+    done: false,
+    skipped: false,
+    level: null,
+    correct: 0,
+    total: 10,
+    pct: 0,
+    breakdown: {},
+    date: null
+  }
 };
 
 // Runtime Study Session
@@ -3759,7 +4355,13 @@ const SFX_MAP = {
   revolver_lock:    (idx) => playRevolverLock(idx),
   speak_example:    () => { playNote(587, { dur: 0.045, type: "sine", vol: 0.045 }); playNote(784, { dur: 0.06, delay: 0.04, type: "triangle", vol: 0.045 }); },
   example_open:     () => { playNote(523, { dur: 0.045, type: "sine", vol: 0.042 }); playNote(659, { dur: 0.06, delay: 0.038, type: "triangle", vol: 0.042 }); },
-  example_close:    () => { playNote(587, { dur: 0.045, type: "sine", vol: 0.038, glideTo: 440 }); }
+  example_close:    () => { playNote(587, { dur: 0.045, type: "sine", vol: 0.038, glideTo: 440 }); },
+  lt_open:          () => { playNote(523, { dur: 0.055, type: "sine", vol: 0.05 }); playNote(659, { dur: 0.06, delay: 0.05, type: "triangle", vol: 0.05 }); playNote(784, { dur: 0.08, delay: 0.10, type: "sine", vol: 0.05 }); },
+  lt_start:         () => { playNote(440, { dur: 0.05, type: "triangle", vol: 0.055 }); playNote(659, { dur: 0.06, delay: 0.05, type: "triangle", vol: 0.055 }); playNote(880, { dur: 0.09, delay: 0.10, type: "sine", vol: 0.06 }); },
+  lt_skip:          () => { playNote(520, { dur: 0.05, type: "sine", vol: 0.045, glideTo: 390 }); },
+  lt_correct:       () => { playNote(659, { dur: 0.055, type: "sine", vol: 0.055 }); playNote(988, { dur: 0.09, delay: 0.05, type: "triangle", vol: 0.055 }); },
+  lt_wrong:         () => { playNote(280, { dur: 0.075, type: "sawtooth", vol: 0.035, glideTo: 210 }); },
+  lt_finish:        () => { playNote(523, { dur: 0.07, type: "triangle", vol: 0.055 }); playNote(659, { dur: 0.07, delay: 0.07, type: "triangle", vol: 0.055 }); playNote(784, { dur: 0.07, delay: 0.14, type: "triangle", vol: 0.055 }); playNote(1046, { dur: 0.16, delay: 0.21, type: "sine", vol: 0.065 }); }
 };
 
 function playSfx(name, arg) {
@@ -3777,6 +4379,9 @@ function ensureStatsShape() {
   if (!state.stats.byCat || typeof state.stats.byCat !== "object") state.stats.byCat = {};
   if (!Array.isArray(state.examHistory)) state.examHistory = [];
   if (typeof state.mockAutoAdv !== "boolean") state.mockAutoAdv = true;
+  if (!state.levelTest || typeof state.levelTest !== "object") {
+    state.levelTest = { done: false, skipped: false, level: null, correct: 0, total: 10, pct: 0, breakdown: {}, date: null };
+  }
 }
 
 function recordAnswerStat(wordIdx, isCorrect) {
@@ -4338,6 +4943,7 @@ function renderHub() {
   document.getElementById("favTotalCount").textContent = favCnt.toLocaleString();
 
   renderCategoryGrid();
+  updateHubLevelTestBox();
   if (document.getElementById("chapterView").classList.contains("active")) {
     renderChapterView();
   }
@@ -6388,6 +6994,7 @@ function resetProgress() {
   state.fav = {};
   state.stats = { totalAnswered: 0, totalCorrect: 0, byCat: {} };
   state.examHistory = [];
+  state.levelTest = { done: true, skipped: false, level: null, correct: 0, total: 10, pct: 0, breakdown: {}, date: null };
   saveState();
   closeModal("settingsModal");
   goHome();
@@ -6676,9 +7283,354 @@ document.addEventListener("keydown", e => {
   else if (e.key === " " && session.mode === "card") { e.preventDefault(); toggleReveal(); }
 });
 
+
+// =========================================================================
+// First-Launch 10-Question JLPT Level Test (N5~N1 Ratio-Based Placement)
+// =========================================================================
+const LT_LEVEL_META = {
+  n5: { num: "5급", title: "N5 (5급)", label: "기초 필수", desc: "기초 필수 어휘부터 탄탄히 다져 나가면 일본어의 기본기가 빠르게 잡힙니다!" },
+  n4: { num: "4급", title: "N4 (4급)", label: "초급 핵심", desc: "기초는 알고 계시네요! N4 초급 핵심 단어로 일상 회화 어휘력을 넓혀 보세요." },
+  n3: { num: "3급", title: "N3 (3급)", label: "중급 필수", desc: "탄탄한 기본기를 갖추셨어요! N3 중급 필수 어휘로 실전 독해력을 끌어올려 보세요." },
+  n2: { num: "2급", title: "N2 (2급)", label: "중상급 핵심", desc: "우수한 실력입니다! N2 중상급 핵심 단어로 뉴스·비즈니스 어휘를 정복해 보세요." },
+  n1: { num: "1급", title: "N1 (1급)", label: "고급 어휘", desc: "최상위 어휘 실력이에요! N1 10,000단어 고급 어휘와 예문으로 완벽히 마스터해 보세요." }
+};
+
+let ltSession = {
+  questions: [], // [{ idx, catId, choices: [str...], ansIdx }]
+  pos: 0,
+  answered: false,
+  correct: 0,
+  breakdown: {},
+  assignedLevel: "n5",
+  autoTimer: null
+};
+
+function getLevelByRatio(pct) {
+  if (pct >= 90) return "n1";
+  if (pct >= 70) return "n2";
+  if (pct >= 50) return "n3";
+  if (pct >= 30) return "n4";
+  return "n5";
+}
+
+function getCatWordBounds(catId) {
+  const cat = CATEGORIES.find(c => c.id === catId);
+  if (!cat) return [0, Math.min(50, RAW_WORDS.length)];
+  const s = cat.startStage * STAGE_SIZE;
+  const e = Math.min((cat.startStage + cat.stageCount) * STAGE_SIZE, RAW_WORDS.length);
+  return [s, e];
+}
+
+function buildLevelTestQuestions() {
+  const order = ["n5", "n4", "n3", "n2", "n1"];
+  const qs = [];
+  const usedWords = new Set();
+
+  order.forEach(catId => {
+    const [s, e] = getCatWordBounds(catId);
+    const pool = [];
+    for (let i = s; i < e; i++) {
+      if (RAW_WORDS[i] && RAW_WORDS[i][0] && RAW_WORDS[i][2]) pool.push(i);
+    }
+    // Pick 2 distinct words per level
+    let picked = 0;
+    let guard = 0;
+    while (picked < 2 && guard < 200 && pool.length > 0) {
+      guard++;
+      const idx = pool[Math.floor(Math.random() * pool.length)];
+      const w = RAW_WORDS[idx];
+      if (usedWords.has(w[0])) continue;
+      usedWords.add(w[0]);
+
+      // Pick 3 distinct distractor meanings from the same level
+      const distSet = new Set([w[2]]);
+      const distractors = [];
+      let dGuard = 0;
+      while (distractors.length < 3 && dGuard < 200) {
+        dGuard++;
+        const dIdx = pool[Math.floor(Math.random() * pool.length)];
+        const dw = RAW_WORDS[dIdx];
+        if (!dw || distSet.has(dw[2]) || dw[0] === w[0]) continue;
+        distSet.add(dw[2]);
+        distractors.push(dw[2]);
+      }
+      const choices = [w[2], ...distractors];
+      // Shuffle choices
+      for (let k = choices.length - 1; k > 0; k--) {
+        const r = Math.floor(Math.random() * (k + 1));
+        [choices[k], choices[r]] = [choices[r], choices[k]];
+      }
+      qs.push({
+        idx,
+        catId,
+        choices,
+        ansIdx: choices.indexOf(w[2])
+      });
+      picked++;
+    }
+  });
+  return qs;
+}
+
+function showLtPanel(name) {
+  document.getElementById("ltIntro").classList.toggle("active", name === "intro");
+  document.getElementById("ltQuiz").classList.toggle("active", name === "quiz");
+  document.getElementById("ltResult").classList.toggle("active", name === "result");
+  const skipBtn = document.getElementById("ltSkipTopBtn");
+  if (skipBtn) {
+    skipBtn.textContent = name === "result" ? "닫기 ✕" : "건너뛰기 ✕";
+  }
+  const ov = document.getElementById("levelTestOverlay");
+  if (ov) ov.scrollTop = 0;
+}
+
+function openLevelTest(isFirstLaunch = false) {
+  clearTimeout(ltSession.autoTimer);
+  if (!isFirstLaunch) playSfx("lt_open");
+  showLtPanel("intro");
+  document.getElementById("levelTestOverlay").classList.add("open");
+}
+
+function skipLevelTest() {
+  clearTimeout(ltSession.autoTimer);
+  playSfx("lt_skip");
+  if (window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (e) {} }
+  ensureStatsShape();
+  state.levelTest.done = true;
+  if (!state.levelTest.level) state.levelTest.skipped = true;
+  saveState();
+  document.getElementById("levelTestOverlay").classList.remove("open");
+  updateHubLevelTestBox();
+  requestAnimationFrame(() => { syncTrainHeight(); updateFocusTrainVisuals(); });
+  if (!state.levelTest.level) {
+    showToast("언제든 홈 화면 박스에서 레벨 테스트를 볼 수 있어요!");
+  }
+}
+
+function startLevelTestQuiz() {
+  clearTimeout(ltSession.autoTimer);
+  playSfx("lt_start");
+  ltSession = {
+    questions: buildLevelTestQuestions(),
+    pos: 0,
+    answered: false,
+    correct: 0,
+    breakdown: {
+      n5: { c: 0, t: 0 },
+      n4: { c: 0, t: 0 },
+      n3: { c: 0, t: 0 },
+      n2: { c: 0, t: 0 },
+      n1: { c: 0, t: 0 }
+    },
+    assignedLevel: "n5",
+    autoTimer: null
+  };
+  showLtPanel("quiz");
+  renderLevelTestQuestion();
+}
+
+function renderLevelTestQuestion() {
+  const q = ltSession.questions[ltSession.pos];
+  if (!q) { finishLevelTest(); return; }
+  ltSession.answered = false;
+
+  const total = ltSession.questions.length;
+  const num = ltSession.pos + 1;
+  const cat = CATEGORIES.find(c => c.id === q.catId) || CATEGORIES[0];
+  const w = RAW_WORDS[q.idx];
+
+  document.getElementById("ltProgFill").style.width = `${(num / total) * 100}%`;
+  document.getElementById("ltProgText").textContent = `${num} / ${total}`;
+
+  const qCard = document.getElementById("ltQCard");
+  qCard.style.setProperty("--q-col", cat.color);
+  const pill = document.getElementById("ltQLvlPill");
+  pill.className = "lt-q-lvl-pill" + (cat.id === "n3" ? " is-n3" : "");
+  pill.textContent = `${cat.icon} ${cat.name} 영역 (${LT_LEVEL_META[cat.id].num})`;
+
+  document.getElementById("ltQWord").textContent = w[0];
+  document.getElementById("ltQRead").textContent = "";
+  document.getElementById("ltQHint").textContent = "알맞은 한국어 뜻을 선택하세요";
+
+  const optBox = document.getElementById("ltOptions");
+  optBox.innerHTML = q.choices.map((ch, i) => `
+    <button class="quiz-opt" data-lt-opt="${i}" onclick="answerLevelTest(${i})">
+      <span class="quiz-opt-num">${i + 1}</span>
+      <span>${escapeHtmlStr(ch)}</span>
+    </button>
+  `).join("");
+
+  const passBtn = document.getElementById("ltPassBtn");
+  if (passBtn) passBtn.disabled = false;
+}
+
+function speakLevelTestCurrent() {
+  const q = ltSession.questions[ltSession.pos];
+  if (!q) return;
+  playSfx("quiz_speak");
+  speakWord(RAW_WORDS[q.idx][1]);
+}
+
+function answerLevelTest(choiceIdx) {
+  if (ltSession.answered) return;
+  const q = ltSession.questions[ltSession.pos];
+  if (!q) return;
+  ltSession.answered = true;
+
+  const isCorrect = choiceIdx === q.ansIdx;
+  ltSession.breakdown[q.catId].t++;
+  if (isCorrect) {
+    ltSession.correct++;
+    ltSession.breakdown[q.catId].c++;
+    playSfx("lt_correct");
+  } else {
+    playSfx("lt_wrong");
+  }
+
+  const w = RAW_WORDS[q.idx];
+  document.getElementById("ltQRead").textContent = w[1];
+  document.getElementById("ltQHint").textContent = isCorrect ? "✅ 정답입니다!" : `정답: ${w[2]}`;
+
+  const btns = document.querySelectorAll("#ltOptions .quiz-opt");
+  btns.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === q.ansIdx) btn.classList.add("correct");
+    else if (i === choiceIdx && !isCorrect) btn.classList.add("wrong");
+  });
+  const passBtn = document.getElementById("ltPassBtn");
+  if (passBtn) passBtn.disabled = true;
+
+  clearTimeout(ltSession.autoTimer);
+  ltSession.autoTimer = setTimeout(() => {
+    ltSession.pos++;
+    if (ltSession.pos < ltSession.questions.length) {
+      renderLevelTestQuestion();
+    } else {
+      finishLevelTest();
+    }
+  }, 620);
+}
+
+function finishLevelTest() {
+  clearTimeout(ltSession.autoTimer);
+  playSfx("lt_finish");
+
+  const total = ltSession.questions.length || 10;
+  const pct = Math.round((ltSession.correct / total) * 100);
+  const lvlId = getLevelByRatio(pct);
+  ltSession.assignedLevel = lvlId;
+
+  const cat = CATEGORIES.find(c => c.id === lvlId) || CATEGORIES[0];
+  const meta = LT_LEVEL_META[lvlId];
+
+  ensureStatsShape();
+  state.levelTest = {
+    done: true,
+    skipped: false,
+    level: lvlId,
+    correct: ltSession.correct,
+    total,
+    pct,
+    breakdown: ltSession.breakdown,
+    date: new Date().toISOString().slice(0, 10)
+  };
+  state.activeCat = lvlId;
+  activeGroup = 0;
+  saveState();
+
+  const resCard = document.getElementById("ltResCard");
+  resCard.className = "lt-res-card" + (lvlId === "n3" ? " is-n3" : "");
+  resCard.style.setProperty("--res-col", cat.color);
+  resCard.style.setProperty("--res-grad", cat.grad);
+  resCard.style.setProperty("--res-glow", cat.glow);
+  resCard.style.setProperty("--res-on", cat.on);
+
+  document.getElementById("ltResPill").textContent = `🎉 추천 급수 배정 완료`;
+  document.getElementById("ltResLevel").textContent = `${cat.icon} ${meta.title}`;
+  document.getElementById("ltResScore").textContent = `정답률 ${pct}% (${ltSession.correct} / ${total}문항)`;
+  document.getElementById("ltResDesc").textContent = meta.desc;
+
+  const startBtn = document.getElementById("ltStartRecBtn");
+  startBtn.style.setProperty("--res-grad", cat.grad);
+  startBtn.style.setProperty("--res-glow", cat.glow);
+  startBtn.style.setProperty("--res-on", cat.on);
+  startBtn.textContent = `🚀 ${cat.icon} ${meta.title} 바로 학습하기 →`;
+
+  const bdGrid = document.getElementById("ltBdGrid");
+  const levels = ["n5", "n4", "n3", "n2", "n1"];
+  bdGrid.innerHTML = levels.map(id => {
+    const c = CATEGORIES.find(x => x.id === id);
+    const b = ltSession.breakdown[id] || { c: 0, t: 2 };
+    return `
+      <div class="lt-bd-cell${id === "n3" ? " is-n3" : ""}" style="--bd-c:${c.color}">
+        <div class="lt-bd-lvl">${c.name}</div>
+        <div class="lt-bd-val">${b.c}/${b.t}</div>
+      </div>
+    `;
+  }).join("");
+
+  updateHubLevelTestBox();
+  showLtPanel("result");
+}
+
+function applyLevelTestAndStart(openDirectChapter) {
+  const lvlId = ltSession.assignedLevel || (state.levelTest && state.levelTest.level) || "n5";
+  state.activeCat = lvlId;
+  activeGroup = 0;
+  saveState();
+  document.getElementById("levelTestOverlay").classList.remove("open");
+  renderHub();
+  if (openDirectChapter) {
+    selectCategory(lvlId);
+  } else {
+    goHome(true);
+    const cat = CATEGORIES.find(c => c.id === lvlId);
+    if (cat) showToast(`${cat.icon} ${cat.name} 급수로 맞춰드렸어요!`);
+  }
+}
+
+function updateHubLevelTestBox() {
+  const box = document.getElementById("hubLevelTestBox");
+  if (!box) return;
+  ensureStatsShape();
+  const lt = state.levelTest;
+  const ico = document.getElementById("hubLtIcon");
+  const badge = document.getElementById("hubLtBadge");
+  const sub = document.getElementById("hubLtSub");
+  const cta = document.getElementById("hubLtCta");
+  const setSub = document.getElementById("setLtSub");
+
+  if (lt && lt.level) {
+    const cat = CATEGORIES.find(c => c.id === lt.level) || CATEGORIES[0];
+    const meta = LT_LEVEL_META[lt.level];
+    box.className = "hub-lt-box" + (lt.level === "n3" ? " is-n3" : "");
+    box.style.setProperty("--lt-c", cat.color);
+    box.style.setProperty("--lt-grad", cat.grad);
+    box.style.setProperty("--lt-glow", cat.glow);
+    ico.textContent = cat.icon;
+    badge.textContent = `추천 ${meta.title}`;
+    sub.textContent = `정답률 ${lt.pct}% (${lt.correct}/${lt.total}) · 언제든 다시 측정 가능`;
+    cta.textContent = "재측정 ›";
+    if (setSub) setSub.textContent = `현재 진단: ${meta.title} (${lt.pct}%) · 다시 측정하기`;
+  } else {
+    box.className = "hub-lt-box";
+    box.style.setProperty("--lt-c", "#6366F1");
+    box.style.setProperty("--lt-grad", "linear-gradient(135deg, #4F46E5 0%, #8B5CF6 55%, #06B6D4 100%)");
+    box.style.setProperty("--lt-glow", "rgba(99, 102, 241, 0.28)");
+    ico.textContent = "🎯";
+    badge.textContent = "10문항 · 1분";
+    sub.textContent = "비율별 N5~N1 맞춤 급수를 바로 진단해 드려요";
+    cta.textContent = "시작 ›";
+    if (setSub) setSub.textContent = "비율별 N5~N1 맞춤 급수 측정하기 (10문항)";
+  }
+}
+
 // Init
 loadState();
 renderHub();
+if (!state.levelTest || !state.levelTest.done) {
+  openLevelTest(true);
+}
 </script>
 </body>
 </html>
