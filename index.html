@@ -302,10 +302,12 @@
   /* Train-Car Linked Focus Carousel (Synced 1:1 with Revolver Cylinder) */
   .focus-train-viewport {
     position: relative;
-    margin: -4px -16px -6px;
+    margin: -10px -16px -10px;
     width: calc(100% + 32px);
-    padding: 6px 0 12px;
+    padding: 14px 0 18px;
     overflow: hidden;
+    overflow-x: clip;
+    overflow-y: visible;
     touch-action: pan-y;
     user-select: none;
     -webkit-user-select: none;
@@ -316,6 +318,16 @@
     position: relative;
     width: 100%;
     min-height: 198px;
+  }
+  .train-car {
+    position: absolute;
+    top: 0;
+    left: 22px;
+    width: calc(100% - 44px);
+    will-change: transform, opacity;
+    transform-origin: center center;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
   }
 
   .focus-deck-wrap {
@@ -329,19 +341,37 @@
     background: color-mix(in srgb, var(--focus-color) 54%, var(--border));
     box-shadow: 0 14px 32px -12px var(--focus-glow);
     overflow: hidden;
-  }
-  .focus-deck-wrap.train-car {
-    position: absolute;
-    top: 0;
-    left: 22px;
-    width: calc(100% - 44px);
-    will-change: transform, opacity;
+    will-change: transform, filter, box-shadow;
     transform-origin: center center;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
   }
-  .focus-deck-wrap.train-car:not(.is-center) {
+  .train-car:not(.is-center) .focus-deck-wrap {
     box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.45);
+  }
+  .focus-deck-wrap.card-lock-pop {
+    animation: focusCardLockPop .30s cubic-bezier(0.22, 1.4, 0.36, 1);
+  }
+  @keyframes focusCardLockPop {
+    0% {
+      transform: translate3d(0, 0, 0) scale(1);
+      filter: brightness(1);
+    }
+    34% {
+      transform: translate3d(0, -5.5px, 0) scale(1.048);
+      filter: brightness(1.18);
+      box-shadow:
+        0 0 0 2.5px color-mix(in srgb, var(--focus-color) 85%, #ffffff),
+        0 20px 38px -8px var(--focus-glow),
+        0 0 28px 3px var(--focus-glow);
+    }
+    68% {
+      transform: translate3d(0, 2px, 0) scale(0.986);
+      filter: brightness(1.06);
+      box-shadow: 0 12px 26px -10px var(--focus-glow);
+    }
+    100% {
+      transform: translate3d(0, 0, 0) scale(1);
+      filter: brightness(1);
+    }
   }
   .focus-card {
     position: relative;
@@ -5619,11 +5649,10 @@ function buildFocusTrain() {
     const endIdx = Math.min((c.startStage + c.stageCount) * STAGE_SIZE, RAW_WORDS.length);
     const totalWords = endIdx - startIdx;
     return `
-      <div class="focus-deck-wrap train-car ${c.id === "n3" ? "is-n3" : ""}"
-        data-idx="${i}"
-        data-id="${c.id}"
-        style="--focus-color:${c.color};--focus-grad:${c.grad};--focus-glow:${c.glow};--focus-on:${c.on}">
-        <div class="focus-card">
+      <div class="train-car" data-idx="${i}" data-id="${c.id}">
+        <div class="focus-deck-wrap ${c.id === "n3" ? "is-n3" : ""}"
+          style="--focus-color:${c.color};--focus-grad:${c.grad};--focus-glow:${c.glow};--focus-on:${c.on}">
+          <div class="focus-card">
           <div class="focus-watermark">${c.kanji}</div>
           <div class="fc-head">
             <span class="fc-level-pill">${c.icon} ${c.name} · ${i + 1}/${CATEGORIES.length}</span>
@@ -5654,6 +5683,7 @@ function buildFocusTrain() {
           <div class="fc-cta-row">
             <button class="fc-open-btn" onclick="event.stopPropagation();onTrainOpenBtn('${c.id}')">${c.short} 학습 챕터 열기 →</button>
             <button class="fc-mock-btn" onclick="event.stopPropagation();onTrainMockBtn('${c.id}')">📝 ${c.short} 시험</button>
+          </div>
           </div>
         </div>
       </div>
@@ -5768,6 +5798,9 @@ function applyRevolverVisuals(triggerPulse = false) {
     }
   });
 
+  // Slide the linked card train in exact 1:1 lockstep with the revolver angle
+  updateFocusTrainVisuals();
+
   if (triggerPulse) {
     const casing = stage.querySelector(".revolver-casing");
     const sightTri = stage.querySelector(".revolver-sight-tri");
@@ -5781,10 +5814,21 @@ function applyRevolverVisuals(triggerPulse = false) {
       void sightTri.offsetWidth;
       sightTri.classList.add("sight-snap");
     }
+    // Pop & recoil the selected rectangular level card above in exact sync with the revolver lock
+    const trainTrack = document.getElementById("focusTrainTrack");
+    if (trainTrack) {
+      const cars = trainTrack.querySelectorAll(".train-car");
+      cars.forEach((car, i) => {
+        const wrap = car.querySelector(".focus-deck-wrap");
+        if (!wrap) return;
+        wrap.classList.remove("card-lock-pop");
+        if (i === activeIdx) {
+          void wrap.offsetWidth;
+          wrap.classList.add("card-lock-pop");
+        }
+      });
+    }
   }
-
-  // Slide the linked card train in exact 1:1 lockstep with the revolver angle
-  updateFocusTrainVisuals();
 }
 
 function updateFocusCardOnly() {
