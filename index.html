@@ -987,22 +987,256 @@
     color: var(--ok);
   }
 
-  /* Match ALL Chapter Screen Tabs & Stage Cards to the Selected Level Color */
+  /* Match ALL Chapter Screen 100-Word Roller & Stage Cards to Selected Level Color */
+  .jump-roller-card {
+    background: color-mix(in srgb, var(--cat-color) 9%, var(--bg-card));
+    border: 1.5px solid color-mix(in srgb, var(--cat-color) 48%, var(--border));
+    border-radius: 18px;
+    padding: 10px 10px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-shadow: 0 8px 20px -14px var(--cat-glow);
+  }
+  [data-theme="light"] .jump-roller-card {
+    background: color-mix(in srgb, var(--cat-color) 6%, #ffffff);
+  }
+  .jr-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 3px;
+  }
+  .jr-title {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--text-sub);
+    letter-spacing: -0.01em;
+  }
+  .jr-pos {
+    font-size: 11.5px;
+    font-weight: 900;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--cat-color) 18%, var(--bg-elev));
+    border: 1px solid color-mix(in srgb, var(--cat-color) 44%, var(--border));
+    color: var(--cat-ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .jr-wheel-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .jr-arrow {
+    width: 32px;
+    height: 46px;
+    flex: 0 0 32px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--cat-color) 13%, var(--bg-elev));
+    border: 1.4px solid color-mix(in srgb, var(--cat-color) 44%, var(--border));
+    color: var(--cat-ink);
+    font-size: 20px;
+    font-weight: 900;
+    display: grid;
+    place-items: center;
+    transition: transform .1s, opacity .15s;
+  }
+  .jr-arrow:active { transform: scale(0.9); }
+  .jr-arrow:disabled { opacity: 0.32; pointer-events: none; }
+
+  .jr-viewport {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--bg) 68%, var(--bg-elev));
+    border: 1px solid color-mix(in srgb, var(--cat-color) 28%, var(--border));
+    overflow: hidden;
+  }
+  [data-theme="light"] .jr-viewport {
+    background: color-mix(in srgb, var(--cat-color) 6%, #F1F5F9);
+  }
+  .jr-viewport::before,
+  .jr-viewport::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 26px;
+    z-index: 4;
+    pointer-events: none;
+  }
+  .jr-viewport::before {
+    left: 0;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 92%, transparent), transparent);
+  }
+  .jr-viewport::after {
+    right: 0;
+    background: linear-gradient(270deg, color-mix(in srgb, var(--bg) 92%, transparent), transparent);
+  }
+  [data-theme="light"] .jr-viewport::before {
+    background: linear-gradient(90deg, rgba(241, 245, 249, 0.94), transparent);
+  }
+  [data-theme="light"] .jr-viewport::after {
+    background: linear-gradient(270deg, rgba(241, 245, 249, 0.94), transparent);
+  }
+  .jr-pointer {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 7px solid var(--cat-color);
+    z-index: 5;
+    pointer-events: none;
+    filter: drop-shadow(0 1px 4px var(--cat-glow));
+  }
+
+  .chapter-view .jump-bar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x mandatory;
+    padding: 9px calc(50% - 45px) 7px;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .chapter-view .jump-bar.dragging { cursor: grabbing; scroll-snap-type: none; }
+  .chapter-view .jump-bar::-webkit-scrollbar { display: none; }
+
   .chapter-view .jump-chip {
+    flex: 0 0 auto;
+    min-width: 86px;
+    padding: 6px 10px;
+    border-radius: 12px;
+    scroll-snap-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
     background: color-mix(in srgb, var(--cat-color) 11%, var(--bg-card));
-    border: 1.5px solid color-mix(in srgb, var(--cat-color) 52%, var(--border));
+    border: 1.4px solid color-mix(in srgb, var(--cat-color) 42%, var(--border));
     color: var(--cat-ink);
     font-weight: 800;
+    opacity: 0.74;
+    transform: scale(0.95);
+    transition: transform .15s ease, opacity .15s ease, background .15s ease, border-color .15s ease, box-shadow .15s ease;
   }
   [data-theme="light"] .chapter-view .jump-chip {
-    background: color-mix(in srgb, var(--cat-color) 10%, #ffffff);
+    background: color-mix(in srgb, var(--cat-color) 8%, #ffffff);
   }
   .chapter-view .jump-chip.active {
+    opacity: 1;
+    transform: scale(1.06);
     background: var(--cat-grad);
     border-color: var(--cat-color);
     color: var(--cat-on-text);
     box-shadow: 0 4px 14px var(--cat-glow);
   }
+  .jc-range {
+    font-size: 12.5px;
+    font-weight: 900;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .jc-sub {
+    font-size: 10px;
+    font-weight: 700;
+    opacity: 0.82;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+  .chapter-view .jump-chip.done-grp:not(.active) {
+    border-color: rgba(16, 185, 129, 0.55);
+  }
+
+  /* Quick-Roll Scrubber Slider underneath 100-word chips */
+  .jr-scrub-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 1px 4px 0;
+  }
+  .jr-bound {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    min-width: 24px;
+    text-align: center;
+  }
+  .jr-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 1;
+    height: 6px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--cat-color) 26%, var(--border-strong));
+    outline: none;
+    touch-action: pan-x;
+  }
+  .jr-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--cat-grad);
+    border: 2.5px solid #ffffff;
+    box-shadow: 0 2px 10px var(--cat-glow);
+    cursor: pointer;
+  }
+  .jr-slider::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--cat-grad);
+    border: 2.5px solid #ffffff;
+    box-shadow: 0 2px 10px var(--cat-glow);
+    cursor: pointer;
+  }
+
+  /* Bottom Prev/Next 100-Word Pager */
+  .stage-pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    margin-top: 2px;
+  }
+  .sp-btn {
+    padding: 12px 10px;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--cat-color) 10%, var(--bg-card));
+    border: 1.4px solid color-mix(in srgb, var(--cat-color) 46%, var(--border));
+    color: var(--cat-ink);
+    font-size: 13px;
+    font-weight: 800;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: transform .1s, opacity .15s;
+  }
+  .sp-btn.next {
+    background: var(--cat-grad);
+    border-color: var(--cat-color);
+    color: var(--cat-on-text);
+    box-shadow: 0 5px 15px -4px var(--cat-glow);
+  }
+  .sp-btn:active { transform: scale(0.96); }
+  .sp-btn:disabled { opacity: 0.32; pointer-events: none; }
 
   .chapter-view .stage-card {
     background: color-mix(in srgb, var(--cat-color) 8%, var(--bg-card));
@@ -3205,8 +3439,30 @@
       <div class="cat-bar" style="height:6px;margin-top:0;"><div class="cat-bar-fill" id="chBarFill" style="width:0%"></div></div>
     </div>
 
-    <div class="jump-bar" id="jumpBar"></div>
+    <div class="jump-roller-card" id="jumpRollerCard">
+      <div class="jr-head">
+        <span class="jr-title">🎚 100단어 구간 · 좌우로 굴려 선택</span>
+        <span class="jr-pos" id="jrPosPill">1 / 8 · No.1–100</span>
+      </div>
+      <div class="jr-wheel-row">
+        <button class="jr-arrow" id="jrPrevBtn" onclick="stepGroup(-1)" aria-label="이전 100단어">‹</button>
+        <div class="jr-viewport">
+          <div class="jr-pointer" aria-hidden="true"></div>
+          <div class="jump-bar" id="jumpBar"></div>
+        </div>
+        <button class="jr-arrow" id="jrNextBtn" onclick="stepGroup(1)" aria-label="다음 100단어">›</button>
+      </div>
+      <div class="jr-scrub-row" id="jrScrubRow">
+        <span class="jr-bound" id="jrBoundMin">1</span>
+        <input class="jr-slider" id="jrSlider" type="range" min="0" max="7" value="0" step="1" aria-label="100단어 구간 빠르게 이동">
+        <span class="jr-bound" id="jrBoundMax">800</span>
+      </div>
+    </div>
     <div class="stage-list" id="stageList"></div>
+    <div class="stage-pager" id="stagePager">
+      <button class="sp-btn" id="spPrevBtn" onclick="stepGroup(-1)">← 이전 100단어</button>
+      <button class="sp-btn next" id="spNextBtn" onclick="stepGroup(1)">다음 100단어 →</button>
+    </div>
   </section>
 
   <!-- STUDY VIEW -->
@@ -5061,30 +5317,30 @@ function getCategoryByStage(stageIdx) {
   return { cat: CATEGORIES[1], localStage: stageIdx + 1 };
 }
 
+// Split every chapter cleanly into 100-word blocks (2 stages x 50 words), no giant '전체' dump
+const GROUP_STAGES = 2; // 2 stages = 100 words per rolling tab
+
 function getCategoryJumpGroups(cat) {
   const groups = [];
-  const step = 20;
-  if (cat.stageCount <= step) {
+  const catStartWord = cat.startStage * STAGE_SIZE;
+  const catEndWord = Math.min((cat.startStage + cat.stageCount) * STAGE_SIZE, RAW_WORDS.length);
+  const totalCatWords = catEndWord - catStartWord;
+
+  for (let offset = 0; offset < cat.stageCount; offset += GROUP_STAGES) {
+    const endOff = Math.min(offset + GROUP_STAGES, cat.stageCount);
+    const wStart = offset * STAGE_SIZE + 1;
+    const wEnd = Math.min(endOff * STAGE_SIZE, totalCatWords);
+    const stStart = offset + 1;
+    const stEnd = endOff;
     groups.push({
-      label: `${cat.icon} ${cat.name} 전체 (STAGE 1–${cat.stageCount})`,
-      from: cat.startStage,
-      to: cat.startStage + cat.stageCount
-    });
-    return groups;
-  }
-  for (let offset = 0; offset < cat.stageCount; offset += step) {
-    const endOff = Math.min(offset + step, cat.stageCount);
-    groups.push({
-      label: offset === 0 ? `STAGE 1–${endOff}` : `${offset + 1}–${endOff}`,
+      label: `${wStart}–${wEnd}`,
+      stLabel: stStart === stEnd ? `ST ${stStart}` : `ST ${stStart}–${stEnd}`,
+      wStart,
+      wEnd,
       from: cat.startStage + offset,
       to: cat.startStage + endOff
     });
   }
-  groups.push({
-    label: `전체 ${cat.stageCount}`,
-    from: cat.startStage,
-    to: cat.startStage + cat.stageCount
-  });
   return groups;
 }
 
@@ -5661,21 +5917,206 @@ function openMockFromChapter() {
   openMockSetup(getActiveCategory().id, true);
 }
 
-function renderJumpBar() {
-  const bar = document.getElementById("jumpBar");
-  const cat = getActiveCategory();
-  const groups = getCategoryJumpGroups(cat);
-  if (activeGroup >= groups.length) activeGroup = 0;
-  bar.innerHTML = groups.map((g, i) => `
-    <button class="jump-chip ${activeGroup === i ? "active" : ""}" onclick="selectGroup(${i})">${g.label}</button>
-  `).join("");
+let jumpScrollLockUntil = 0;
+let jumpLastTickAt = 0;
+let jumpRollerInited = false;
+let jumpDragSuppressUntil = 0;
+
+function playRollerTickSoft(i) {
+  const now = performance.now();
+  if (now - jumpLastTickAt < 38) return;
+  jumpLastTickAt = now;
+  playSfx("jump_chip", i);
 }
 
-function selectGroup(i) {
-  playSfx("jump_chip", i);
-  activeGroup = i;
-  renderJumpBar();
-  renderStages();
+function centerJumpChip(idx, smooth = true) {
+  const bar = document.getElementById("jumpBar");
+  if (!bar) return;
+  const chip = bar.children[idx];
+  if (!chip) return;
+  const targetLeft = chip.offsetLeft - (bar.clientWidth / 2) + (chip.offsetWidth / 2);
+  jumpScrollLockUntil = performance.now() + (smooth ? 420 : 120);
+  if (smooth) {
+    bar.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
+  } else {
+    bar.scrollLeft = Math.max(0, targetLeft);
+  }
+}
+
+function syncJumpMetaUI(cat, groups) {
+  const grp = groups[activeGroup] || groups[0];
+  if (!grp) return;
+  const posEl = document.getElementById("jrPosPill");
+  if (posEl) posEl.textContent = `${activeGroup + 1} / ${groups.length} · No.${grp.label}`;
+
+  const prevArrow = document.getElementById("jrPrevBtn");
+  const nextArrow = document.getElementById("jrNextBtn");
+  if (prevArrow) prevArrow.disabled = activeGroup <= 0;
+  if (nextArrow) nextArrow.disabled = activeGroup >= groups.length - 1;
+
+  const slider = document.getElementById("jrSlider");
+  const scrubRow = document.getElementById("jrScrubRow");
+  if (slider && scrubRow) {
+    scrubRow.style.display = groups.length > 1 ? "flex" : "none";
+    slider.min = "0";
+    slider.max = String(Math.max(0, groups.length - 1));
+    slider.value = String(activeGroup);
+    const bMin = document.getElementById("jrBoundMin");
+    const bMax = document.getElementById("jrBoundMax");
+    if (bMin) bMin.textContent = "1";
+    if (bMax) bMax.textContent = groups[groups.length - 1].wEnd.toLocaleString();
+  }
+
+  const spPrev = document.getElementById("spPrevBtn");
+  const spNext = document.getElementById("spNextBtn");
+  if (spPrev) {
+    spPrev.disabled = activeGroup <= 0;
+    spPrev.textContent = activeGroup > 0 ? `← ${groups[activeGroup - 1].label}` : "← 처음 구간";
+  }
+  if (spNext) {
+    spNext.disabled = activeGroup >= groups.length - 1;
+    spNext.textContent = activeGroup < groups.length - 1 ? `${groups[activeGroup + 1].label} →` : "마지막 구간 ✓";
+  }
+}
+
+function renderJumpBar() {
+  const bar = document.getElementById("jumpBar");
+  if (!bar) return;
+  const cat = getActiveCategory();
+  const groups = getCategoryJumpGroups(cat);
+  if (activeGroup < 0 || activeGroup >= groups.length) activeGroup = 0;
+
+  bar.innerHTML = groups.map((g, i) => {
+    let allDone = true;
+    for (let s = g.from; s < g.to; s++) {
+      if (!(state.loops[s] > 0)) { allDone = false; break; }
+    }
+    return `
+      <button class="jump-chip${activeGroup === i ? " active" : ""}${allDone ? " done-grp" : ""}" data-gidx="${i}" onclick="onJumpChipClick(${i})">
+        <span class="jc-range">${g.label}</span>
+        <span class="jc-sub">${g.stLabel}${allDone ? " ✓" : ""}</span>
+      </button>
+    `;
+  }).join("");
+
+  syncJumpMetaUI(cat, groups);
+  initJumpRollerControls();
+  requestAnimationFrame(() => centerJumpChip(activeGroup, false));
+}
+
+function onJumpChipClick(i) {
+  if (performance.now() < jumpDragSuppressUntil) return;
+  selectGroup(i, { smooth: true, sfx: true });
+}
+
+function selectGroup(i, { smooth = true, sfx = true, scrollBar = true } = {}) {
+  const cat = getActiveCategory();
+  const groups = getCategoryJumpGroups(cat);
+  const next = Math.max(0, Math.min(groups.length - 1, i));
+  const changed = next !== activeGroup;
+  activeGroup = next;
+
+  if (sfx) playRollerTickSoft(next);
+
+  const bar = document.getElementById("jumpBar");
+  if (bar) {
+    const prevAct = bar.querySelector(".jump-chip.active");
+    if (prevAct) prevAct.classList.remove("active");
+    const nextEl = bar.children[next];
+    if (nextEl) nextEl.classList.add("active");
+    if (scrollBar) centerJumpChip(next, smooth);
+  }
+
+  syncJumpMetaUI(cat, groups);
+  if (changed || !document.getElementById("stageList").children.length) {
+    renderStages();
+  }
+}
+
+function stepGroup(dir) {
+  const cat = getActiveCategory();
+  const groups = getCategoryJumpGroups(cat);
+  const next = Math.max(0, Math.min(groups.length - 1, activeGroup + dir));
+  if (next === activeGroup) return;
+  selectGroup(next, { smooth: true, sfx: true, scrollBar: true });
+}
+
+function initJumpRollerControls() {
+  if (jumpRollerInited) return;
+  const bar = document.getElementById("jumpBar");
+  const slider = document.getElementById("jrSlider");
+  if (!bar) return;
+  jumpRollerInited = true;
+
+  // Live center-detection while rolling horizontally with thumb or wheel
+  let scrollRaf = null;
+  bar.addEventListener("scroll", () => {
+    if (performance.now() < jumpScrollLockUntil) return;
+    if (scrollRaf) return;
+    scrollRaf = requestAnimationFrame(() => {
+      scrollRaf = null;
+      if (performance.now() < jumpScrollLockUntil) return;
+      const centerX = bar.scrollLeft + bar.clientWidth / 2;
+      let bestIdx = activeGroup;
+      let bestDist = Infinity;
+      const children = bar.children;
+      for (let i = 0; i < children.length; i++) {
+        const el = children[i];
+        const c = el.offsetLeft + el.offsetWidth / 2;
+        const d = Math.abs(c - centerX);
+        if (d < bestDist) {
+          bestDist = d;
+          bestIdx = i;
+        }
+      }
+      if (bestIdx !== activeGroup) {
+        selectGroup(bestIdx, { smooth: false, sfx: true, scrollBar: false });
+      }
+    });
+  }, { passive: true });
+
+  // Quick-roll range scrubber slider (instant travel across 100 chunks in N1!)
+  if (slider) {
+    slider.addEventListener("input", () => {
+      const idx = Number(slider.value);
+      if (idx !== activeGroup) {
+        selectGroup(idx, { smooth: false, sfx: true, scrollBar: true });
+      }
+    });
+  }
+
+  // Desktop mouse drag-to-roll & wheel-to-roll support
+  let mDown = false, mStartX = 0, mStartLeft = 0, mMoved = 0;
+  bar.addEventListener("mousedown", e => {
+    if (e.button !== 0) return;
+    mDown = true;
+    mStartX = e.clientX;
+    mStartLeft = bar.scrollLeft;
+    mMoved = 0;
+    bar.classList.add("dragging");
+  });
+  window.addEventListener("mousemove", e => {
+    if (!mDown) return;
+    const dx = e.clientX - mStartX;
+    mMoved = Math.max(mMoved, Math.abs(dx));
+    bar.scrollLeft = mStartLeft - dx;
+  });
+  window.addEventListener("mouseup", () => {
+    if (!mDown) return;
+    mDown = false;
+    bar.classList.remove("dragging");
+    if (mMoved > 6) {
+      jumpDragSuppressUntil = performance.now() + 180;
+      centerJumpChip(activeGroup, true);
+    }
+  });
+  bar.addEventListener("wheel", e => {
+    const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    if (Math.abs(delta) > 2) {
+      e.preventDefault();
+      bar.scrollLeft += delta;
+    }
+  }, { passive: false });
 }
 
 function renderStages() {
@@ -5877,6 +6318,12 @@ function backFromStudy(silent = false) {
   stopMockTimer();
   closeModal("completeModal");
   if (session.returnTo === "chapters") {
+    if (session.type === "stage" && session.stageIdx >= 0) {
+      const { cat, localStage } = getCategoryByStage(session.stageIdx);
+      if (cat && cat.id === state.activeCat) {
+        activeGroup = Math.floor((localStage - 1) / GROUP_STAGES);
+      }
+    }
     showScreen("chapters");
     renderChapterView();
     window.scrollTo(0, 0);
