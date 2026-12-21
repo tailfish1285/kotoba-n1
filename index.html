@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="KOTOBA FLOW">
+<meta name="apple-mobile-web-app-title" content="단어도사">
 <meta name="theme-color" content="#0B0F1A">
-<title>KOTOBA FLOW — 19,000 단어 회독</title>
+<title>단어도사 — 19,000 단어 회독</title>
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <style>
@@ -3396,7 +3396,7 @@
     <div class="brand" onclick="playSfx('brand_home');goHome(true)" style="cursor:pointer">
       <div class="brand-logo">→</div>
       <div>
-        <div class="brand-title">KOTOBA FLOW</div>
+        <div class="brand-title">단어도사</div>
         <div class="brand-sub" id="brandSub">19,000 단어 · 7 카테고리</div>
       </div>
     </div>
@@ -3984,7 +3984,7 @@
 <div class="lt-overlay" id="levelTestOverlay" role="dialog" aria-modal="true" aria-label="JLPT 레벨 테스트">
   <div class="lt-shell">
     <div class="lt-topbar">
-      <div class="lt-brand-pill" id="ltTopBadge">🎯 KOTOBA FLOW 레벨 테스트</div>
+      <div class="lt-brand-pill" id="ltTopBadge">🎯 단어도사 레벨 테스트</div>
       <button class="lt-skip-top" id="ltSkipTopBtn" onclick="skipLevelTest()">건너뛰기 ✕</button>
     </div>
 
@@ -5387,7 +5387,7 @@ function buildVoiceDiagReport() {
   const mode = state.ttsVoice || "auto";
   const selected = getSelectedJaVoice(mode);
   const lines = [
-    "[KOTOBA FLOW 음성 진단]",
+    "[단어도사 음성 진단]",
     `기기: ${ios ? "iOS/iPadOS" : "기타(PC/안드로이드)"} | 전체음성: ${all.length}개 | 일본어: ${ja.length}개`,
     `현재 모드: ${mode}`,
     `실제 적용: ${mode === "system" ? "시스템 기본 (u.voice 미지정 → OS 설정 따름)" : (selected ? `${selected.name} (${selected.voiceURI})` : "없음 (기본 fallback)")}`,
@@ -7875,7 +7875,7 @@ function downloadBlob(content, filename, mime) {
 
 function exportBackup() {
   playSfx("set_export");
-  downloadBlob(JSON.stringify(state, null, 2), "kotoba_flow_n1_backup.json", "application/json");
+  downloadBlob(JSON.stringify(state, null, 2), "단어도사_백업.json", "application/json");
   showToast("백업 파일이 저장되었습니다.");
 }
 
@@ -7909,7 +7909,7 @@ function exportWordsCSV() {
     return [catName, ...r].join(",");
   });
   const csv = "\uFEFF" + [header, ...rows].join("\n");
-  downloadBlob(csv, `kotoba_flow_${RAW_WORDS.length}.csv`, "text/csv;charset=utf-8");
+  downloadBlob(csv, `단어도사_${RAW_WORDS.length}.csv`, "text/csv;charset=utf-8");
   showToast(`${RAW_WORDS.length.toLocaleString()}단어 CSV를 저장했습니다.`);
 }
 
