@@ -4854,6 +4854,152 @@ function playRevolverSubTick(slotIdx = 0) {
 }
 
 // 7 Unmistakably Distinct Per-Level Firearm/Mechanical Chambering Sounds ("철커덕!")
+// Dedicated High-Decibel Gunshot Bus (Punchy, Loud & Distortion-Free on Mobile Speakers)
+let gunshotBus = null;
+function getGunshotBus(ctx) {
+  if (gunshotBus && gunshotBus.context === ctx) return gunshotBus;
+  const input = ctx.createGain();
+  input.gain.setValueAtTime(1.85, ctx.currentTime);
+
+  const shaper = ctx.createWaveShaper();
+  shaper.curve = makeSteelSaturationCurve(4.2);
+  shaper.oversample = "2x";
+
+  const eqLow = ctx.createBiquadFilter();
+  eqLow.type = "lowshelf";
+  eqLow.frequency.setValueAtTime(140, ctx.currentTime);
+  eqLow.gain.setValueAtTime(6.5, ctx.currentTime);
+
+  const eqCrack = ctx.createBiquadFilter();
+  eqCrack.type = "peaking";
+  eqCrack.frequency.setValueAtTime(2200, ctx.currentTime);
+  eqCrack.Q.setValueAtTime(0.9, ctx.currentTime);
+  eqCrack.gain.setValueAtTime(5.5, ctx.currentTime);
+
+  const limiter = ctx.createDynamicsCompressor();
+  limiter.threshold.setValueAtTime(-3, ctx.currentTime);
+  limiter.knee.setValueAtTime(4, ctx.currentTime);
+  limiter.ratio.setValueAtTime(14, ctx.currentTime);
+  limiter.attack.setValueAtTime(0.001, ctx.currentTime);
+  limiter.release.setValueAtTime(0.08, ctx.currentTime);
+
+  const makeup = ctx.createGain();
+  makeup.gain.setValueAtTime(1.35, ctx.currentTime);
+
+  input.connect(shaper);
+  shaper.connect(eqLow);
+  eqLow.connect(eqCrack);
+  eqCrack.connect(limiter);
+  limiter.connect(makeup);
+  makeup.connect(ctx.destination);
+
+  gunshotBus = input;
+  return gunshotBus;
+}
+
+const GUNSHOT_VIBES = {
+  n5:   [22],
+  n4:   [24, 65, 28],
+  n3:   [42],
+  n2:   [58, 40, 20],
+  n1:   [80, 35, 30],
+  ono:  [18, 45, 18, 45, 24],
+  comp: [32, 55, 52]
+};
+
+// 7 Distinct High-Volume Firearm Shots when opening each category's chapter
+function playCategoryGunshot(catId) {
+  if (!state.sfx) return;
+  try {
+    const ctx = getAudioCtx();
+    const out = getGunshotBus(ctx);
+    const noiseBuf = getRevolverNoiseBuf(ctx);
+    const now = ctx.currentTime + 0.004;
+
+    const fireNoise = (t, dur, filterType, freq, q, peakGain, endFreq) => {
+      const src = ctx.createBufferSource();
+      src.buffer = noiseBuf;
+      const flt = ctx.createBiquadFilter();
+      flt.type = filterType;
+      flt.frequency.setValueAtTime(freq, t);
+      if (endFreq) flt.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), t + dur);
+      flt.Q.setValueAtTime(q, t);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(peakGain, t + 0.0025);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(flt);
+      flt.connect(g);
+      g.connect(out);
+      src.start(t);
+      src.stop(t + dur + 0.02);
+    };
+
+    const firePunch = (t, startFreq, endFreq, dur, peakGain, type = "sine") => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(startFreq, t);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(24, endFreq), t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(peakGain, t + 0.003);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(g);
+      g.connect(out);
+      osc.start(t);
+      osc.stop(t + dur + 0.02);
+    };
+
+    const fireShot = (t, cfg) => {
+      // 1. Supersonic muzzle crack
+      fireNoise(t, cfg.crackDur, "bandpass", cfg.crackFreq, 0.75, cfg.crackGain, cfg.crackEnd || 420);
+      // 2. Low-end gunpowder blast body
+      fireNoise(t, cfg.boomDur, "lowpass", cfg.boomFreq, 0.65, cfg.boomGain, 95);
+      // 3. Chest-thumping sub-bass transient
+      firePunch(t, cfg.punchStart, cfg.punchEnd, cfg.punchDur, cfg.punchGain, cfg.punchType || "sine");
+      // 4. Optional echo tail
+      if (cfg.tailDur) {
+        fireNoise(t + 0.028, cfg.tailDur, "bandpass", cfg.tailFreq || 680, 0.55, cfg.tailGain || 0.34, 180);
+      }
+    };
+
+    if (catId === "n5") {
+      // N5: 경쾌하고 날카로운 .22 소구경 권총 ("탕!") + 탄피 팅
+      fireShot(now, { crackDur: 0.09, crackFreq: 2600, crackEnd: 750, crackGain: 1.05, boomDur: 0.14, boomFreq: 720, boomGain: 0.72, punchStart: 240, punchEnd: 58, punchDur: 0.09, punchGain: 0.82 });
+      firePunch(now + 0.13, 3900, 3200, 0.06, 0.16, "triangle");
+    } else if (catId === "n4") {
+      // N4: 9mm 전술 권총 더블탭 ("탕-탕!")
+      const c9 = { crackDur: 0.10, crackFreq: 2100, crackEnd: 520, crackGain: 1.08, boomDur: 0.17, boomFreq: 560, boomGain: 0.85, punchStart: 195, punchEnd: 46, punchDur: 0.11, punchGain: 0.92 };
+      fireShot(now, c9);
+      fireShot(now + 0.115, { ...c9, crackFreq: 2250, boomDur: 0.21, tailDur: 0.18, tailFreq: 760, tailGain: 0.28 });
+    } else if (catId === "n3") {
+      // N3: .357 매그넘 리볼버 ("빵—!!") 묵직한 리볼버 화약 폭발 + 긴 잔향
+      fireShot(now, { crackDur: 0.14, crackFreq: 1750, crackEnd: 340, crackGain: 1.25, boomDur: 0.30, boomFreq: 480, boomGain: 1.05, punchStart: 175, punchEnd: 36, punchDur: 0.16, punchGain: 1.15, punchType: "triangle", tailDur: 0.34, tailFreq: 620, tailGain: 0.42 });
+    } else if (catId === "n2") {
+      // N2: 12게이지 펌프 샷건 ("콰앙—!!") 넓고 묵직한 산탄 폭발음
+      fireShot(now, { crackDur: 0.19, crackFreq: 1350, crackEnd: 240, crackGain: 1.35, boomDur: 0.38, boomFreq: 380, boomGain: 1.25, punchStart: 145, punchEnd: 28, punchDur: 0.22, punchGain: 1.30, punchType: "sawtooth", tailDur: 0.40, tailFreq: 460, tailGain: 0.50 });
+    } else if (catId === "n1") {
+      // N1: .50 구경 대물 저격총 ("쿠와아앙—!!") 압도적 초저음 충격파 + 대공간 메아리
+      fireShot(now, { crackDur: 0.24, crackFreq: 1150, crackEnd: 180, crackGain: 1.45, boomDur: 0.48, boomFreq: 310, boomGain: 1.35, punchStart: 125, punchEnd: 24, punchDur: 0.28, punchGain: 1.40, punchType: "sawtooth", tailDur: 0.56, tailFreq: 380, tailGain: 0.58 });
+      fireNoise(now + 0.14, 0.42, "lowpass", 420, 0.7, 0.48, 110);
+    } else if (catId === "ono") {
+      // 의성어: 고속 기관단총 3점사 ("타-타-탕!")
+      const smg = { crackDur: 0.075, crackFreq: 2450, crackEnd: 640, crackGain: 1.0, boomDur: 0.12, boomFreq: 640, boomGain: 0.78, punchStart: 225, punchEnd: 54, punchDur: 0.08, punchGain: 0.85 };
+      fireShot(now, smg);
+      fireShot(now + 0.082, { ...smg, crackFreq: 2550 });
+      fireShot(now + 0.164, { ...smg, crackFreq: 2300, boomDur: 0.20, tailDur: 0.20, tailFreq: 700, tailGain: 0.32 });
+    } else {
+      // 복합동사 (comp): 듀얼 배럴 더블 샷 ("빵-콰앙!!")
+      fireShot(now, { crackDur: 0.11, crackFreq: 1900, crackEnd: 420, crackGain: 1.12, boomDur: 0.20, boomFreq: 520, boomGain: 0.92, punchStart: 180, punchEnd: 42, punchDur: 0.13, punchGain: 1.0 });
+      fireShot(now + 0.095, { crackDur: 0.18, crackFreq: 1450, crackEnd: 260, crackGain: 1.32, boomDur: 0.36, boomFreq: 390, boomGain: 1.20, punchStart: 148, punchEnd: 30, punchDur: 0.21, punchGain: 1.25, punchType: "triangle", tailDur: 0.36, tailFreq: 490, tailGain: 0.46 });
+    }
+
+    if (navigator.vibrate) {
+      navigator.vibrate(GUNSHOT_VIBES[catId] || [35]);
+    }
+  } catch (e) {}
+}
+
 const REVOLVER_LOCK_VIBES = [
   [10, 26, 18],          // 0: N5 — 빠르고 경쾌한 소구경 "찰-카닥!"
   [12, 38, 22],          // 1: N4 — 전술 9mm 슬라이드 "철-컥-탁!"
@@ -6363,7 +6509,7 @@ function toggleSearchDrawer() {
 }
 
 function selectCategory(catId) {
-  playSfx("cat_" + catId);
+  playCategoryGunshot(catId);
   const changed = state.activeCat !== catId;
   state.activeCat = catId;
   if (changed) activeGroup = 0;
