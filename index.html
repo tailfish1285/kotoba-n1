@@ -8322,45 +8322,51 @@ function launchCelebrationFlowers(count = 46) {
 function playRevolverFireworkBurst() {
   if (!state.sfx) return;
   try {
+    // 5 loud punchy bursts like the flower firework: "팡! 팡! 팡! 팡! 팡!"
+    [0, 0.14, 0.28, 0.42, 0.56].forEach((d, i) => playGunshot(d, i));
+
     const ctx = getAudioCtx();
     const out = getFireworkBus(ctx);
     const noiseBuf = getRevolverNoiseBuffer(ctx);
     const now = ctx.currentTime + 0.003;
 
-    // 1. Deep aerial shell boom
-    const sub = ctx.createOscillator();
-    const subG = ctx.createGain();
-    sub.type = "sine";
-    sub.frequency.setValueAtTime(160, now);
-    sub.frequency.exponentialRampToValueAtTime(34, now + 0.34);
-    subG.gain.setValueAtTime(0.0001, now);
-    subG.gain.linearRampToValueAtTime(0.50, now + 0.004);
-    subG.gain.exponentialRampToValueAtTime(0.0001, now + 0.36);
-    sub.connect(subG);
-    subG.connect(out);
-    sub.start(now);
-    sub.stop(now + 0.38);
+    // 1. Deep aerial shell booms accenting the 5-shot volley
+    [0, 0.28, 0.56].forEach((d, idx) => {
+      const t = now + d;
+      const sub = ctx.createOscillator();
+      const subG = ctx.createGain();
+      sub.type = "sine";
+      sub.frequency.setValueAtTime(170 + idx * 12, t);
+      sub.frequency.exponentialRampToValueAtTime(34, t + 0.30);
+      subG.gain.setValueAtTime(0.0001, t);
+      subG.gain.linearRampToValueAtTime(0.58, t + 0.004);
+      subG.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+      sub.connect(subG);
+      subG.connect(out);
+      sub.start(t);
+      sub.stop(t + 0.34);
+    });
 
     // 2. Warm burst blast
     const blastSrc = ctx.createBufferSource();
     blastSrc.buffer = noiseBuf;
     const blastFlt = ctx.createBiquadFilter();
     blastFlt.type = "lowpass";
-    blastFlt.frequency.setValueAtTime(700, now);
-    blastFlt.frequency.exponentialRampToValueAtTime(90, now + 0.52);
+    blastFlt.frequency.setValueAtTime(920, now);
+    blastFlt.frequency.exponentialRampToValueAtTime(110, now + 0.62);
     const blastG = ctx.createGain();
     blastG.gain.setValueAtTime(0.0001, now);
-    blastG.gain.linearRampToValueAtTime(0.45, now + 0.005);
-    blastG.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+    blastG.gain.linearRampToValueAtTime(0.55, now + 0.005);
+    blastG.gain.exponentialRampToValueAtTime(0.0001, now + 0.65);
     blastSrc.connect(blastFlt);
     blastFlt.connect(blastG);
     blastG.connect(out);
     blastSrc.start(now);
-    blastSrc.stop(now + 0.58);
+    blastSrc.stop(now + 0.68);
 
     // 3. Extended cascading fountain sparkle crackles
     for (let k = 0; k < 14; k++) {
-      const ct = now + 0.08 + k * 0.09 + Math.random() * 0.04;
+      const ct = now + 0.12 + k * 0.095 + Math.random() * 0.04;
       const cDur = 0.045 + Math.random() * 0.04;
       const cSrc = ctx.createBufferSource();
       cSrc.buffer = noiseBuf;
@@ -8369,9 +8375,9 @@ function playRevolverFireworkBurst() {
       cFlt.Q.setValueAtTime(2.6, ct);
       cFlt.frequency.setValueAtTime(2400 + Math.random() * 3200, ct);
       const cG = ctx.createGain();
-      const peak = (0.14 + Math.random() * 0.07) * (1 - k * 0.045);
+      const peak = (0.18 + Math.random() * 0.08) * (1 - k * 0.045);
       cG.gain.setValueAtTime(0.0001, ct);
-      cG.gain.linearRampToValueAtTime(Math.max(0.04, peak), ct + 0.002);
+      cG.gain.linearRampToValueAtTime(Math.max(0.05, peak), ct + 0.002);
       cG.gain.exponentialRampToValueAtTime(0.0001, ct + cDur);
       cSrc.connect(cFlt);
       cFlt.connect(cG);
