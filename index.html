@@ -7933,160 +7933,102 @@ function answerQuiz(btn, isCorrect, wordIdx) {
   saveState();
 }
 
-// Dedicated Firework Celebration SFX Engine (Launch Whoosh + Boom + Sparkle Crackle)
+// Dedicated Celebration Gunshot SFX Engine ("탕! 탕! 탕! 탕!")
 let fireworkBus = null;
 function getFireworkBus(ctx) {
   if (fireworkBus && fireworkBus.context === ctx) return fireworkBus;
   const comp = ctx.createDynamicsCompressor();
-  comp.threshold.setValueAtTime(-8, ctx.currentTime);
-  comp.knee.setValueAtTime(8, ctx.currentTime);
-  comp.ratio.setValueAtTime(10, ctx.currentTime);
-  comp.attack.setValueAtTime(0.002, ctx.currentTime);
-  comp.release.setValueAtTime(0.12, ctx.currentTime);
+  comp.threshold.setValueAtTime(-6, ctx.currentTime);
+  comp.knee.setValueAtTime(6, ctx.currentTime);
+  comp.ratio.setValueAtTime(12, ctx.currentTime);
+  comp.attack.setValueAtTime(0.001, ctx.currentTime);
+  comp.release.setValueAtTime(0.09, ctx.currentTime);
   const master = ctx.createGain();
-  master.gain.setValueAtTime(1.15, ctx.currentTime);
+  master.gain.setValueAtTime(1.22, ctx.currentTime);
   comp.connect(master);
   master.connect(ctx.destination);
   fireworkBus = comp;
   return comp;
 }
 
-function playFireworkLaunch(durSec = 0.42, idx = 0) {
+function playGunshot(delaySec = 0, idx = 0) {
   if (!state.sfx) return;
   try {
     const ctx = getAudioCtx();
     const out = getFireworkBus(ctx);
     const noiseBuf = getRevolverNoiseBuffer(ctx);
-    const now = ctx.currentTime + 0.004;
+    const now = ctx.currentTime + 0.004 + delaySec;
 
-    // 1. Rising air whoosh ("슈우욱~")
-    const src = ctx.createBufferSource();
-    src.buffer = noiseBuf;
-    const flt = ctx.createBiquadFilter();
-    flt.type = "bandpass";
-    flt.Q.setValueAtTime(2.6, now);
-    const baseF = 720 + (idx % 4) * 110;
-    flt.frequency.setValueAtTime(baseF, now);
-    flt.frequency.exponentialRampToValueAtTime(baseF * 2.9, now + durSec);
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(0.0001, now);
-    g.gain.linearRampToValueAtTime(0.14, now + durSec * 0.35);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + durSec);
-    src.connect(flt);
-    flt.connect(g);
-    g.connect(out);
-    src.start(now);
-    src.stop(now + durSec + 0.02);
+    // 1. Sharp metallic/supersonic crack ("탕!" attack)
+    const crackSrc = ctx.createBufferSource();
+    crackSrc.buffer = noiseBuf;
+    const crackFlt = ctx.createBiquadFilter();
+    crackFlt.type = "bandpass";
+    crackFlt.Q.setValueAtTime(0.75, now);
+    crackFlt.frequency.setValueAtTime(2400 + (idx % 4) * 160, now);
+    crackFlt.frequency.exponentialRampToValueAtTime(520, now + 0.065);
+    const crackG = ctx.createGain();
+    crackG.gain.setValueAtTime(0.0001, now);
+    crackG.gain.linearRampToValueAtTime(0.75, now + 0.0015);
+    crackG.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
+    crackSrc.connect(crackFlt);
+    crackFlt.connect(crackG);
+    crackG.connect(out);
+    crackSrc.start(now);
+    crackSrc.stop(now + 0.085);
 
-    // 2. Subtle rocket whistle shimmer
-    const osc = ctx.createOscillator();
-    const og = ctx.createGain();
-    osc.type = "sine";
-    const wStart = 540 + (idx % 4) * 70;
-    osc.frequency.setValueAtTime(wStart, now);
-    osc.frequency.exponentialRampToValueAtTime(wStart * 2.5, now + durSec);
-    og.gain.setValueAtTime(0.0001, now);
-    og.gain.linearRampToValueAtTime(0.028, now + durSec * 0.45);
-    og.gain.exponentialRampToValueAtTime(0.0001, now + durSec);
-    osc.connect(og);
-    og.connect(out);
-    osc.start(now);
-    osc.stop(now + durSec + 0.02);
+    // 2. Heavy chamber punch (low-mid thump)
+    const punch = ctx.createOscillator();
+    const punchG = ctx.createGain();
+    punch.type = "triangle";
+    punch.frequency.setValueAtTime(220 + (idx % 3) * 15, now);
+    punch.frequency.exponentialRampToValueAtTime(42, now + 0.11);
+    punchG.gain.setValueAtTime(0.0001, now);
+    punchG.gain.linearRampToValueAtTime(0.68, now + 0.002);
+    punchG.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+    punch.connect(punchG);
+    punchG.connect(out);
+    punch.start(now);
+    punch.stop(now + 0.13);
+
+    // 3. Gunpowder tail / echo decay
+    const tailSrc = ctx.createBufferSource();
+    tailSrc.buffer = noiseBuf;
+    const tailFlt = ctx.createBiquadFilter();
+    tailFlt.type = "lowpass";
+    tailFlt.frequency.setValueAtTime(1100, now);
+    tailFlt.frequency.exponentialRampToValueAtTime(140, now + 0.22);
+    const tailG = ctx.createGain();
+    tailG.gain.setValueAtTime(0.0001, now);
+    tailG.gain.linearRampToValueAtTime(0.42, now + 0.004);
+    tailG.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+    tailSrc.connect(tailFlt);
+    tailFlt.connect(tailG);
+    tailG.connect(out);
+    tailSrc.start(now);
+    tailSrc.stop(now + 0.26);
   } catch (e) {}
 }
 
-function playFireworkBurst(idx = 0) {
-  if (!state.sfx) return;
-  try {
-    const ctx = getAudioCtx();
-    const out = getFireworkBus(ctx);
-    const noiseBuf = getRevolverNoiseBuffer(ctx);
-    const now = ctx.currentTime + 0.003;
-
-    // 1. Deep shell boom ("펑!")
-    const sub = ctx.createOscillator();
-    const subG = ctx.createGain();
-    sub.type = "sine";
-    sub.frequency.setValueAtTime(165 + (idx % 3) * 18, now);
-    sub.frequency.exponentialRampToValueAtTime(38, now + 0.25);
-    subG.gain.setValueAtTime(0.0001, now);
-    subG.gain.linearRampToValueAtTime(0.46, now + 0.004);
-    subG.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
-    sub.connect(subG);
-    subG.connect(out);
-    sub.start(now);
-    sub.stop(now + 0.28);
-
-    // 2. Warm gunpowder blast body
-    const boomSrc = ctx.createBufferSource();
-    boomSrc.buffer = noiseBuf;
-    const boomFlt = ctx.createBiquadFilter();
-    boomFlt.type = "lowpass";
-    boomFlt.frequency.setValueAtTime(520, now);
-    boomFlt.frequency.exponentialRampToValueAtTime(85, now + 0.36);
-    const boomG = ctx.createGain();
-    boomG.gain.setValueAtTime(0.0001, now);
-    boomG.gain.linearRampToValueAtTime(0.42, now + 0.005);
-    boomG.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
-    boomSrc.connect(boomFlt);
-    boomFlt.connect(boomG);
-    boomG.connect(out);
-    boomSrc.start(now);
-    boomSrc.stop(now + 0.40);
-
-    // 3. Crisp burst pop transient
-    const popSrc = ctx.createBufferSource();
-    popSrc.buffer = noiseBuf;
-    const popFlt = ctx.createBiquadFilter();
-    popFlt.type = "bandpass";
-    popFlt.Q.setValueAtTime(0.9, now);
-    popFlt.frequency.setValueAtTime(1550 + (idx % 4) * 180, now);
-    popFlt.frequency.exponentialRampToValueAtTime(360, now + 0.16);
-    const popG = ctx.createGain();
-    popG.gain.setValueAtTime(0.0001, now);
-    popG.gain.linearRampToValueAtTime(0.36, now + 0.003);
-    popG.gain.exponentialRampToValueAtTime(0.0001, now + 0.17);
-    popSrc.connect(popFlt);
-    popFlt.connect(popG);
-    popG.connect(out);
-    popSrc.start(now);
-    popSrc.stop(now + 0.19);
-
-    // 4. Sparkling flower crackles ("파바바박~")
-    const crackles = 6;
-    for (let k = 0; k < crackles; k++) {
-      const ct = now + 0.09 + k * 0.055 + Math.random() * 0.045;
-      const cDur = 0.035 + Math.random() * 0.03;
-      const cSrc = ctx.createBufferSource();
-      cSrc.buffer = noiseBuf;
-      const cFlt = ctx.createBiquadFilter();
-      cFlt.type = "bandpass";
-      cFlt.Q.setValueAtTime(3.0, ct);
-      cFlt.frequency.setValueAtTime(2800 + Math.random() * 2800, ct);
-      const cG = ctx.createGain();
-      cG.gain.setValueAtTime(0.0001, ct);
-      cG.gain.linearRampToValueAtTime(0.14 + Math.random() * 0.08, ct + 0.002);
-      cG.gain.exponentialRampToValueAtTime(0.0001, ct + cDur);
-      cSrc.connect(cFlt);
-      cFlt.connect(cG);
-      cG.connect(out);
-      cSrc.start(ct);
-      cSrc.stop(ct + cDur + 0.015);
-    }
-  } catch (e) {}
+function playGunshotVolley() {
+  // 4 rapid rhythmic shots: "탕! 탕! 탕! 탕!"
+  [0, 0.16, 0.32, 0.48].forEach((d, i) => playGunshot(d, i));
 }
 
-// Complete Stage — Firework Cannon Launch + Radial Flower Bloom + Gravity Fall
+function playFireworkLaunch() {}
+function playFireworkBurst() {}
+
+// Complete Stage — Original Smooth 2-Cannon Firework Flower Bloom + Gravity Fall
 let flowerShowerRaf = null;
 let flowerShowerTimers = [];
-
 function stopCelebrationFlowers() {
   if (flowerShowerRaf) {
     cancelAnimationFrame(flowerShowerRaf);
     flowerShowerRaf = null;
   }
-  flowerShowerTimers.forEach(t => clearTimeout(t));
-  flowerShowerTimers = [];
+  while (flowerShowerTimers.length) {
+    clearTimeout(flowerShowerTimers.pop());
+  }
   const host = document.getElementById("flowerShower");
   if (host) host.innerHTML = "";
 }
@@ -8096,33 +8038,21 @@ function launchCelebrationFlowers(count = 46) {
   if (!host) return;
   stopCelebrationFlowers();
 
+  // Trigger 4-shot gunshot celebration ("탕! 탕! 탕! 탕!")
+  playGunshotVolley();
+
   const vw = window.innerWidth || 390;
   const vh = window.innerHeight || 800;
   const glyphs = ["🌸", "🌸", "🌺", "🌼", "🌷", "💮", "🌻", "💐", "✨"];
-  const burstPalette = [
-    "#F472B6", "#FACC15", "#34D399", "#38BDF8", "#A78BFA",
-    "#FB7185", "#FB923C", "#2DD4BF", "#FDE047", "#C084FC"
+  const burstPalette = ["#F472B6", "#FACC15"];
+
+  // Original smooth 2-cannon launch (left -> right)
+  const cannonPlans = [
+    { sx: vw * 0.34, tx: vw * 0.34, ty: vh * 0.27, delay: 0,   launchMs: 420, color: burstPalette[0] },
+    { sx: vw * 0.66, tx: vw * 0.66, ty: vh * 0.29, delay: 260, launchMs: 440, color: burstPalette[1] }
   ];
 
-  // 4 simultaneous firework cannons spread across the screen (smooth & lag-free)
-  const cannonCount = 4;
-  const cannonPlans = [];
-  for (let i = 0; i < cannonCount; i++) {
-    const lane = (i + 0.5) / cannonCount; // 0.125, 0.375, 0.625, 0.875
-    const sxRatio = Math.min(0.90, Math.max(0.10, lane + (Math.random() - 0.5) * 0.05));
-    const txRatio = Math.min(0.88, Math.max(0.12, sxRatio + (Math.random() - 0.5) * 0.08));
-    const tyRatio = 0.19 + (i % 2) * 0.09 + Math.random() * 0.05;
-    cannonPlans.push({
-      sx: vw * sxRatio,
-      tx: vw * txRatio,
-      ty: vh * tyRatio,
-      delay: Math.round(Math.random() * 110),
-      launchMs: Math.round(380 + Math.random() * 100),
-      color: burstPalette[i % burstPalette.length]
-    });
-  }
-
-  const perBurst = count >= 34 ? 12 : 9;
+  const perBurst = Math.max(14, Math.round(count / cannonPlans.length));
   const rockets = [];
   const particles = [];
 
@@ -8151,7 +8081,7 @@ function launchCelebrationFlowers(count = 46) {
     // 2 concentric firework flower rings (outer ring + inner ring)
     const outerN = Math.round(n * 0.62);
     const innerN = n - outerN;
-    const baseSpeed = Math.min(vw, vh) * (0.44 + Math.random() * 0.14);
+    const baseSpeed = Math.min(vw, vh) * 0.62;
     const frag = document.createDocumentFragment();
 
     const createPetal = (angle, speed, sz) => {
