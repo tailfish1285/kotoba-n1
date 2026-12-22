@@ -4162,9 +4162,9 @@
       </div>
       <div class="revolver-footer-row">
         <div class="revolver-hint">탄창을 돌리거나 원하는 급수를 탭하세요</div>
-        <button class="rev-bgm-btn on" id="hubBgmBtn" onclick="toggleHubBgm()" title="리볼버 화면 뉴스 인트로 배경음 켜기/끄기">
+        <button class="rev-bgm-btn on" id="hubBgmBtn" onclick="toggleHubBgm()" title="배경음 켜기/끄기">
           <span class="rev-bgm-dot" aria-hidden="true"></span>
-          <span id="hubBgmLabel">뉴스 BGM</span>
+          <span id="hubBgmLabel">BGM ON</span>
         </button>
       </div>
     </div>
@@ -4743,8 +4743,8 @@
 
     <div class="set-row">
       <div>
-        <div class="set-label">📡 리볼버 화면 뉴스 배경음 (10초)</div>
-        <div class="set-sub">긴장감 있는 뉴스 인트로 리듬 배경음 반복 재생</div>
+        <div class="set-label">🎵 리볼버 화면 BGM</div>
+        <div class="set-sub">리볼버 홈 화면 배경음 반복 재생</div>
       </div>
       <button class="toggle-pill on" id="setHubBgm" onclick="toggleHubBgm()">ON</button>
     </div>
@@ -8537,13 +8537,7 @@ function updateHubBgmUI() {
     const playing = on && hubBgm.running && audioCtx && audioCtx.state === "running";
     btn.classList.toggle("on", on);
     btn.classList.toggle("playing", playing);
-    if (!on) {
-      lbl.textContent = "뉴스 BGM OFF";
-    } else if (playing) {
-      lbl.textContent = "뉴스 BGM ON";
-    } else {
-      lbl.textContent = "뉴스 BGM · 터치재생";
-    }
+    lbl.textContent = on ? "BGM ON" : "BGM OFF";
   }
   const setBtn = document.getElementById("setHubBgm");
   if (setBtn) {
@@ -8957,15 +8951,14 @@ function toggleHubBgm() {
   if (state.hubBgm) {
     if (isHubScreenActive()) {
       startHubBgm(true);
-      showToast("📡 뉴스 인트로 배경음 ON (10초 루프)");
     } else {
       updateHubBgmUI();
-      showToast("📡 리볼버 홈 화면 배경음이 켜졌습니다");
     }
+    showToast("🎵 BGM ON");
   } else {
     stopHubBgm(true);
     playSfx("sfx_off");
-    showToast("🔇 뉴스 배경음 OFF");
+    showToast("🔇 BGM OFF");
   }
 }
 
