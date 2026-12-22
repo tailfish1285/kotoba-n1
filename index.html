@@ -141,11 +141,186 @@
     color: var(--text-sub);
     font-weight: 600;
   }
+  .brand {
+    min-width: 0;
+  }
+  .brand-sub {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+  }
+  .daily-top-btn {
+    height: 38px;
+    padding: 0 11px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--accent) 16%, var(--bg-card));
+    border: 1.5px solid color-mix(in srgb, var(--accent) 52%, var(--border-strong));
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px -6px rgba(99, 102, 241, 0.45);
+    transition: transform .12s, background .15s, border-color .15s;
+  }
+  .daily-top-btn:active { transform: scale(0.93); }
+  .daily-top-btn.done {
+    background: var(--ok-soft);
+    border-color: rgba(16, 185, 129, 0.55);
+    color: var(--ok);
+  }
+  .daily-top-cnt {
+    font-size: 11px;
+    font-weight: 900;
+    padding: 1.5px 6px;
+    border-radius: 999px;
+    background: var(--accent-grad);
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+  }
+  .daily-top-btn.done .daily-top-cnt {
+    background: var(--ok);
+  }
+
+  /* Today's 10 Random Words Modal Box */
+  .dw-dots {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 5px;
+  }
+  .dw-dot {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--border-strong);
+    transition: background .18s, transform .18s;
+  }
+  .dw-dot.current { background: var(--accent); transform: scaleY(1.35); }
+  .dw-dot.ok { background: var(--ok); }
+  .dw-dot.skip { background: var(--warn); opacity: 0.72; }
+
+  .dw-card {
+    background:
+      radial-gradient(circle at 88% 12%, rgba(99, 102, 241, 0.16), transparent 58%),
+      var(--bg-card);
+    border: 1.6px solid color-mix(in srgb, var(--accent) 44%, var(--border-strong));
+    border-radius: 22px;
+    padding: 16px 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    text-align: center;
+  }
+  .dw-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .dw-cat-pill {
+    font-size: 11.5px;
+    font-weight: 900;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  [data-theme="dark"] .dw-cat-pill { color: #A5B4FC; }
+  .dw-idx-pill {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text-sub);
+    font-variant-numeric: tabular-nums;
+  }
+  .dw-word {
+    font-size: clamp(32px, 10vw, 44px);
+    font-weight: 900;
+    line-height: 1.2;
+    word-break: keep-all;
+    margin-top: 4px;
+  }
+  .dw-read {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent-2);
+    min-height: 24px;
+  }
+  .dw-mean-row {
     display: flex;
     align-items: center;
     gap: 8px;
   }
+  .dw-mean {
+    flex: 1;
+    min-width: 0;
+    min-height: 46px;
+    padding: 8px 14px;
+    border-radius: 14px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    word-break: keep-all;
+  }
+  .dw-actions {
+    display: grid;
+    grid-template-columns: 0.72fr 1fr 1.28fr;
+    gap: 8px;
+  }
+  .dw-btn {
+    height: 50px;
+    border-radius: 15px;
+    font-size: 14px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: transform .1s, opacity .15s;
+  }
+  .dw-btn:active { transform: scale(0.95); }
+  .dw-btn:disabled { opacity: 0.35; pointer-events: none; }
+  .dw-btn-prev {
+    background: var(--bg-card);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+  }
+  .dw-btn-skip {
+    background: var(--warn-soft);
+    border: 1.4px solid rgba(245, 158, 11, 0.45);
+    color: var(--warn);
+  }
+  .dw-btn-ok {
+    background: var(--accent-grad);
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(99, 102, 241, 0.32);
+  }
+  .dw-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .dw-done-box {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+    padding: 16px 10px 6px;
+  }
+  .dw-done-box.show { display: flex; }
   .icon-btn {
     width: 38px;
     height: 38px;
@@ -1376,7 +1551,8 @@
     color: var(--cat-ink);
   }
   .study-view.has-cat .fc-reading,
-  .study-view.has-cat .quiz-read {
+  .study-view.has-cat .quiz-read,
+  .study-view.has-cat .fc-ex-ko {
     color: var(--cat-ink);
   }
   .study-view.has-cat .tiny-btn {
@@ -1935,18 +2111,49 @@
     min-height: 28px;
     transition: opacity .15s, filter .15s;
   }
+  .fc-meaning-row {
+    width: 100%;
+    max-width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
   .fc-meaning {
+    flex: 1;
+    min-width: 0;
     font-size: 21px;
     font-weight: 800;
     color: var(--text);
     line-height: 1.4;
-    min-height: 32px;
+    min-height: 46px;
     padding: 8px 14px;
     border-radius: 14px;
     background: var(--bg-elev);
     border: 1px solid var(--border);
-    max-width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    word-break: keep-all;
     transition: opacity .15s, filter .15s;
+  }
+  .fc-speak-thumb {
+    flex: 0 0 46px;
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--cat-color, var(--accent)) 16%, var(--bg-elev));
+    border: 1.5px solid color-mix(in srgb, var(--cat-color, var(--accent)) 52%, var(--border-strong));
+    color: var(--cat-ink, var(--text));
+    font-size: 20px;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 4px 12px -4px var(--cat-glow, rgba(99, 102, 241, 0.25));
+    transition: transform .1s, background .15s, border-color .15s;
+  }
+  .fc-speak-thumb:active {
+    transform: scale(0.91);
+    background: color-mix(in srgb, var(--cat-color, var(--accent)) 28%, var(--bg-elev));
   }
   .masked {
     filter: blur(10px);
@@ -2076,7 +2283,7 @@
     font-weight: 600;
     line-height: 1.58;
     letter-spacing: -0.01em;
-    color: var(--text-sub);
+    color: var(--cat-ink, var(--accent-2));
     white-space: normal;
     word-break: keep-all;
     overflow-wrap: break-word;
@@ -2110,7 +2317,7 @@
     line-break: strict;
   }
   .wl-ex-ko {
-    color: var(--text-muted);
+    color: var(--cat-ink, var(--accent-2));
     margin-top: 2px;
     white-space: normal;
     word-break: keep-all;
@@ -3359,6 +3566,50 @@
   }
   .lt-res-start-btn:active { transform: scale(0.98); }
 
+  /* Celebratory Falling Flowers Shower (1회독 완독 축하 효과) */
+  .flower-shower {
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .flower-petal {
+    position: absolute;
+    top: -48px;
+    left: var(--x, 50%);
+    font-size: var(--sz, 24px);
+    line-height: 1;
+    user-select: none;
+    will-change: transform, opacity;
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.22));
+    animation: flowerFall var(--dur, 3.2s) cubic-bezier(0.22, 0.61, 0.36, 1) var(--delay, 0s) forwards;
+  }
+  .flower-petal-inner {
+    display: inline-block;
+    animation: flowerSway var(--sway-dur, 1.8s) ease-in-out var(--delay, 0s) infinite alternate;
+  }
+  @keyframes flowerFall {
+    0% {
+      transform: translate3d(0, -10vh, 0) rotate(0deg) scale(0.7);
+      opacity: 0;
+    }
+    10% {
+      opacity: 1;
+    }
+    82% {
+      opacity: 0.96;
+    }
+    100% {
+      transform: translate3d(var(--drift, 40px), 112vh, 0) rotate(var(--rot, 360deg)) scale(1.05);
+      opacity: 0;
+    }
+  }
+  @keyframes flowerSway {
+    0% { transform: translateX(calc(var(--sway, 18px) * -1)) rotate(-14deg); }
+    100% { transform: translateX(var(--sway, 18px)) rotate(14deg); }
+  }
+
   .toast {
     position: fixed;
     left: 50%;
@@ -3401,6 +3652,10 @@
       </div>
     </div>
     <div class="top-actions">
+      <button class="daily-top-btn" id="dailyWordsBtn" title="오늘의 랜덤 단어 10개" onclick="openDailyWordsModal()">
+        <span>📅 오늘</span>
+        <span class="daily-top-cnt" id="dailyTopCnt">10</span>
+      </button>
       <button class="icon-btn" id="themeBtn" title="테마 전환" onclick="toggleTheme()">☀️</button>
       <button class="icon-btn" title="설정 및 백업" onclick="openSettings()">⚙️</button>
     </div>
@@ -3583,7 +3838,6 @@
           <div class="card-top-row">
             <span class="word-num-tag" id="fcWordNo">No. 0001</span>
             <div class="card-tools">
-              <button class="tag-btn" id="btnSpeak" onclick="playSfx('speak_btn');speakCurrent()">🔊</button>
               <button class="tag-btn" id="btnFav" onclick="toggleFavCurrent()">★</button>
               <button class="tag-btn" id="btnWeak" onclick="toggleWeakCurrent()">🔥 취약</button>
             </div>
@@ -3592,7 +3846,10 @@
           <div class="card-body" onclick="toggleReveal()">
             <div class="fc-word" id="fcWord">相変わらず</div>
             <div class="fc-reading" id="fcReading">あいかわらず</div>
-            <div class="fc-meaning" id="fcMeaning">여전히·변함없이</div>
+            <div class="fc-meaning-row">
+              <div class="fc-meaning" id="fcMeaning">여전히·변함없이</div>
+              <button class="fc-speak-thumb" id="btnSpeak" aria-label="단어 발음 듣기" onclick="event.stopPropagation();playSfx('speak_btn');speakCurrent()">🔊</button>
+            </div>
             <div class="fc-example-box" id="fcExampleBox" onclick="event.stopPropagation();toggleExampleOpen()">
               <div class="fc-ex-head">
                 <span class="fc-ex-tag" id="fcExTag">📖 예문 보기</span>
@@ -3874,6 +4131,55 @@
   </div>
 </div>
 
+<!-- Today's 10 Random Words Modal -->
+<div class="modal-backdrop" id="dailyWordsModal" onclick="if(event.target===this)closeDailyWordsModal()">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <div class="modal-title">📅 오늘의 단어 10개</div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button class="tiny-btn" onclick="skipAllDailyWords()" title="오늘의 단어 스킵하고 닫기">스킵 ✕</button>
+        <button class="close-btn" onclick="closeDailyWordsModal()">✕</button>
+      </div>
+    </div>
+
+    <div class="dw-dots" id="dwDots"></div>
+
+    <div id="dwActiveArea" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="dw-card">
+        <div class="dw-card-top">
+          <span class="dw-cat-pill" id="dwCatPill">🌱 N5</span>
+          <span class="dw-idx-pill" id="dwIdxPill">1 / 10</span>
+        </div>
+        <div class="dw-word" id="dwWord">相変わらず</div>
+        <div class="dw-read" id="dwRead">あいかわらず</div>
+        <div class="dw-mean-row">
+          <div class="dw-mean" id="dwMean">여전히·변함없이</div>
+          <button class="fc-speak-thumb" id="dwSpeakBtn" aria-label="오늘의 단어 발음 듣기" onclick="speakDailyCurrent()">🔊</button>
+        </div>
+      </div>
+
+      <div class="dw-actions">
+        <button class="dw-btn dw-btn-prev" id="dwPrevBtn" onclick="prevDailyWord()">← 이전</button>
+        <button class="dw-btn dw-btn-skip" onclick="skipDailyWord()">⏭ 스킵</button>
+        <button class="dw-btn dw-btn-ok" onclick="completeDailyWord()">✓ 외움 · 다음</button>
+      </div>
+
+      <div class="dw-foot">
+        <button class="tiny-btn" onclick="rerollDailyWords()">🎲 새 10개 뽑기</button>
+        <button class="tiny-btn" onclick="skipAllDailyWords()">오늘의 단어 닫기</button>
+      </div>
+    </div>
+
+    <div class="dw-done-box" id="dwDoneBox">
+      <div class="complete-badge">🎉 오늘의 단어 10개 완료!</div>
+      <div class="complete-h" id="dwDoneTitle">수고하셨습니다!</div>
+      <div class="complete-p" id="dwDoneSub">암기 0개 · 스킵 0개</div>
+      <button class="primary-full" onclick="rerollDailyWords()">🎲 랜덤 10개 새로 뽑기</button>
+      <button class="secondary-full" onclick="closeDailyWordsModal()">닫기</button>
+    </div>
+  </div>
+</div>
+
 <!-- Settings Modal -->
 <div class="modal-backdrop" id="settingsModal" onclick="if(event.target===this)closeModal('settingsModal')">
   <div class="modal-sheet">
@@ -4082,6 +4388,7 @@
   </div>
 </div>
 
+<div class="flower-shower" id="flowerShower" aria-hidden="true"></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -4113,6 +4420,7 @@ let state = {
     byCat: {}      // catId -> { a: answered, c: correct }
   },
   examHistory: [], // Latest mock exam results
+  dailyWords: null, // { date, indices:[10], status:[10], pos }
   levelTest: {     // First-launch 10-question JLPT N5~N1 placement test
     done: false,
     skipped: false,
@@ -6909,8 +7217,60 @@ function answerQuiz(btn, isCorrect, wordIdx) {
 }
 
 // Complete Stage
+let flowerShowerTimer = null;
+function launchCelebrationFlowers(count = 42) {
+  const host = document.getElementById("flowerShower");
+  if (!host) return;
+  if (flowerShowerTimer) {
+    clearTimeout(flowerShowerTimer);
+    flowerShowerTimer = null;
+  }
+  host.innerHTML = "";
+  const glyphs = ["🌸", "🌸", "🌺", "🌼", "🌷", "💮", "🌻", "💐", "✨"];
+  const frag = document.createDocumentFragment();
+  let maxMs = 0;
+
+  for (let i = 0; i < count; i++) {
+    const petal = document.createElement("span");
+    petal.className = "flower-petal";
+    const inner = document.createElement("span");
+    inner.className = "flower-petal-inner";
+    inner.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+    petal.appendChild(inner);
+
+    const x = (Math.random() * 96 + 2).toFixed(1);
+    const sz = Math.round(18 + Math.random() * 18);
+    const dur = (2.4 + Math.random() * 1.9).toFixed(2);
+    const delay = (Math.random() * 1.15).toFixed(2);
+    const drift = Math.round((Math.random() - 0.5) * 140);
+    const rot = Math.round((Math.random() < 0.5 ? -1 : 1) * (180 + Math.random() * 360));
+    const sway = Math.round(10 + Math.random() * 18);
+    const swayDur = (1.1 + Math.random() * 1.1).toFixed(2);
+
+    petal.style.setProperty("--x", x + "%");
+    petal.style.setProperty("--sz", sz + "px");
+    petal.style.setProperty("--dur", dur + "s");
+    petal.style.setProperty("--delay", delay + "s");
+    petal.style.setProperty("--drift", drift + "px");
+    petal.style.setProperty("--rot", rot + "deg");
+    petal.style.setProperty("--sway", sway + "px");
+    petal.style.setProperty("--sway-dur", swayDur + "s");
+
+    const endMs = (parseFloat(dur) + parseFloat(delay)) * 1000;
+    if (endMs > maxMs) maxMs = endMs;
+    frag.appendChild(petal);
+  }
+
+  host.appendChild(frag);
+  flowerShowerTimer = setTimeout(() => {
+    host.innerHTML = "";
+    flowerShowerTimer = null;
+  }, Math.ceil(maxMs) + 250);
+}
+
 function finishSession() {
   playSfx("stage_complete");
+  launchCelebrationFlowers(session.type === "stage" ? 46 : 36);
 
   let loops = 0;
   if (session.type === "stage") {
@@ -8555,8 +8915,204 @@ function updateHubLevelTestBox() {
   }
 }
 
+// =========================================================================
+// 오늘의 단어 10개 랜덤 박스 (상단 햇빛/달빛 옆 버튼 + 개별/전체 스킵 지원)
+// =========================================================================
+function getTodayKeyStr() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function pickRandomDailyIndices(count = 10) {
+  const total = RAW_WORDS.length;
+  const picked = new Set();
+  const limit = Math.min(count, total);
+  while (picked.size < limit) {
+    picked.add(Math.floor(Math.random() * total));
+  }
+  return Array.from(picked);
+}
+
+function ensureDailyWords(forceReroll = false) {
+  const today = getTodayKeyStr();
+  const cur = state.dailyWords;
+  if (
+    forceReroll ||
+    !cur ||
+    cur.date !== today ||
+    !Array.isArray(cur.indices) ||
+    cur.indices.length !== 10
+  ) {
+    state.dailyWords = {
+      date: today,
+      indices: pickRandomDailyIndices(10),
+      status: new Array(10).fill(0), // 0: 대기, 1: 외움, -1: 스킵
+      pos: 0
+    };
+    saveState();
+  }
+  if (!Array.isArray(state.dailyWords.status) || state.dailyWords.status.length !== 10) {
+    state.dailyWords.status = new Array(10).fill(0);
+  }
+  updateDailyTopBadge();
+  return state.dailyWords;
+}
+
+function updateDailyTopBadge() {
+  const btn = document.getElementById("dailyWordsBtn");
+  const cntEl = document.getElementById("dailyTopCnt");
+  if (!btn || !cntEl) return;
+  const dw = state.dailyWords;
+  if (!dw || !Array.isArray(dw.status)) {
+    cntEl.textContent = "10";
+    btn.classList.remove("done");
+    return;
+  }
+  const rem = dw.status.filter(s => s === 0).length;
+  if (rem === 0) {
+    cntEl.textContent = "완료";
+    btn.classList.add("done");
+  } else {
+    cntEl.textContent = String(rem);
+    btn.classList.remove("done");
+  }
+}
+
+function openDailyWordsModal() {
+  playSfx("modal_open");
+  const dw = ensureDailyWords(false);
+  const firstPending = dw.status.indexOf(0);
+  if (firstPending >= 0) dw.pos = firstPending;
+  renderDailyWordsModal();
+  document.getElementById("dailyWordsModal").classList.add("open");
+}
+
+function closeDailyWordsModal() {
+  playSfx("modal_close");
+  closeModal("dailyWordsModal");
+  updateDailyTopBadge();
+}
+
+function skipAllDailyWords() {
+  playSfx("card_prev");
+  closeModal("dailyWordsModal");
+  updateDailyTopBadge();
+  showToast("오늘의 단어를 스킵했습니다");
+}
+
+function renderDailyWordsModal() {
+  const dw = ensureDailyWords(false);
+  const dotsEl = document.getElementById("dwDots");
+  const activeArea = document.getElementById("dwActiveArea");
+  const doneBox = document.getElementById("dwDoneBox");
+
+  const allDone = dw.status.every(s => s !== 0);
+
+  if (dotsEl) {
+    dotsEl.innerHTML = dw.status.map((st, i) => {
+      let cls = "dw-dot";
+      if (!allDone && i === dw.pos) cls += " current";
+      else if (st === 1) cls += " ok";
+      else if (st === -1) cls += " skip";
+      return `<div class="${cls}"></div>`;
+    }).join("");
+  }
+
+  if (allDone) {
+    activeArea.style.display = "none";
+    doneBox.classList.add("show");
+    const okCnt = dw.status.filter(s => s === 1).length;
+    const skCnt = dw.status.filter(s => s === -1).length;
+    document.getElementById("dwDoneTitle").textContent = okCnt > 0 ? `${okCnt}단어 암기 완료!` : "10단어 모두 스킵됨";
+    document.getElementById("dwDoneSub").textContent = `암기 ${okCnt}개 · 스킵 ${skCnt}개`;
+    updateDailyTopBadge();
+    return;
+  }
+
+  activeArea.style.display = "flex";
+  doneBox.classList.remove("show");
+
+  const pos = Math.max(0, Math.min(dw.pos, dw.indices.length - 1));
+  dw.pos = pos;
+  const wordIdx = dw.indices[pos];
+  const [w, r, m] = RAW_WORDS[wordIdx] || ["", "", ""];
+  const catMeta = getCategoryByStage(Math.floor(wordIdx / STAGE_SIZE));
+
+  document.getElementById("dwCatPill").textContent = `${catMeta.cat.icon} ${catMeta.cat.name}`;
+  document.getElementById("dwIdxPill").textContent = `${pos + 1} / ${dw.indices.length}`;
+  document.getElementById("dwWord").textContent = w;
+  document.getElementById("dwRead").textContent = r;
+  document.getElementById("dwMean").textContent = m;
+  document.getElementById("dwPrevBtn").disabled = pos <= 0;
+  updateDailyTopBadge();
+}
+
+function advanceDailyAfterAction(statusVal) {
+  const dw = ensureDailyWords(false);
+  const pos = dw.pos;
+  const wordIdx = dw.indices[pos];
+  dw.status[pos] = statusVal;
+  if (statusVal === 1 && wordIdx !== undefined) {
+    state.mastered[wordIdx] = 1;
+  }
+  const nextPending = dw.status.findIndex((s, i) => i > pos && s === 0);
+  const anyPending = nextPending >= 0 ? nextPending : dw.status.indexOf(0);
+  if (anyPending >= 0) {
+    dw.pos = anyPending;
+  }
+  saveState();
+  renderDailyWordsModal();
+  if (dw.status.every(s => s !== 0)) {
+    const okCnt = dw.status.filter(s => s === 1).length;
+    if (okCnt > 0) {
+      playSfx("stage_complete");
+      launchCelebrationFlowers(26);
+    }
+    renderHub();
+  }
+}
+
+function completeDailyWord() {
+  playSfx("card_next");
+  advanceDailyAfterAction(1);
+}
+
+function skipDailyWord() {
+  playSfx("card_prev");
+  advanceDailyAfterAction(-1);
+}
+
+function prevDailyWord() {
+  const dw = ensureDailyWords(false);
+  if (dw.pos <= 0) return;
+  dw.pos--;
+  dw.status[dw.pos] = 0;
+  saveState();
+  playSfx("card_prev");
+  renderDailyWordsModal();
+}
+
+function speakDailyCurrent() {
+  const dw = ensureDailyWords(false);
+  const wordIdx = dw.indices[dw.pos];
+  if (wordIdx === undefined) return;
+  playSfx("speak_btn");
+  speakWord(RAW_WORDS[wordIdx][0]);
+}
+
+function rerollDailyWords() {
+  playSfx("shuffle_on");
+  ensureDailyWords(true);
+  renderDailyWordsModal();
+  showToast("🎲 오늘의 랜덤 단어 10개를 새로 뽑았습니다!");
+}
+
 // Init
 loadState();
+ensureDailyWords(false);
 renderHub();
 if (!state.levelTest || !state.levelTest.done) {
   openLevelTest(true);
