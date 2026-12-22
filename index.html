@@ -2637,11 +2637,20 @@
   .sub-controls .tiny-btn:active { transform: scale(0.95); }
   .sub-controls .tiny-btn.speak-colored,
   .study-view.has-cat .sub-controls .tiny-btn.speak-colored {
-    background: linear-gradient(135deg, #10B981 0%, #34D399 100%);
-    border-color: #10B981;
-    color: #FFFFFF;
-    font-weight: 900;
-    box-shadow: 0 4px 14px -4px rgba(16, 185, 129, 0.50);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--cat-color, var(--accent)) 26%, transparent) 0%, rgba(255, 255, 255, 0.07) 100%);
+    border: 1.4px solid color-mix(in srgb, var(--cat-color, var(--accent)) 48%, rgba(255, 255, 255, 0.24));
+    color: var(--text);
+    font-weight: 800;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 16px -8px color-mix(in srgb, var(--cat-color, var(--accent)) 45%, transparent);
+  }
+  [data-theme="light"] .sub-controls .tiny-btn.speak-colored,
+  [data-theme="light"] .study-view.has-cat .sub-controls .tiny-btn.speak-colored {
+    background: linear-gradient(135deg, color-mix(in srgb, var(--cat-color, var(--accent)) 18%, rgba(255, 255, 255, 0.55)) 0%, rgba(255, 255, 255, 0.35) 100%);
+    border-color: color-mix(in srgb, var(--cat-color, var(--accent)) 44%, rgba(15, 23, 42, 0.14));
+    color: var(--cat-ink, var(--text));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 4px 12px -6px color-mix(in srgb, var(--cat-color, var(--accent)) 35%, transparent);
   }
   .tiny-btn.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
   [data-theme="dark"] .tiny-btn.on { color: #A5B4FC; }
@@ -3726,6 +3735,28 @@
     transition: transform .1s;
   }
   .lt-pass-opt:active { transform: scale(0.98); }
+  #ltOptions .quiz-opt.lt-selected {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--text);
+  }
+  #ltOptions .quiz-opt.lt-selected .quiz-opt-num {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .lt-review-btn {
+    width: 100%;
+    padding: 15px 16px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #E11D48 0%, #FB7185 100%);
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 900;
+    box-shadow: 0 8px 20px -6px rgba(244, 63, 94, 0.45);
+    transition: transform .1s;
+  }
+  .lt-review-btn:active { transform: scale(0.98); }
 
   /* Result Step inside Level Test */
   .lt-res-card {
@@ -4699,7 +4730,16 @@
         <div class="lt-bd-grid" id="ltBdGrid"></div>
       </div>
 
+      <div class="lt-scale-box">
+        <div class="lt-scale-head">
+          <span>📋 채점 결과 (정답 · 오답)</span>
+          <span id="ltReviewSummary" style="font-size:11px;color:var(--text-muted)">정답 0 · 오답 0</span>
+        </div>
+        <div class="res-list" id="ltReviewList"></div>
+      </div>
+
       <div class="lt-actions">
+        <button class="lt-review-btn" id="ltReviewWrongBtn" onclick="reviewLevelTestWrongWords()">🔥 틀린 단어 복습하실까요? →</button>
         <button class="lt-res-start-btn" id="ltStartRecBtn" onclick="applyLevelTestAndStart(true)">🚀 추천 급수로 바로 학습하기 →</button>
         <button class="secondary-full" onclick="applyLevelTestAndStart(false)">🏠 추천 급수 맞추고 홈으로 가기</button>
         <button class="lt-skip-btn" onclick="startLevelTestQuiz()">↻ 새 문제로 다시 테스트하기</button>
@@ -9718,6 +9758,8 @@ function startLevelTestQuiz() {
     pos: 0,
     answered: false,
     correct: 0,
+    records: [],
+    wrongIndices: [],
     breakdown: {
       n5: { c: 0, t: 0 },
       n4: { c: 0, t: 0 },
@@ -9785,20 +9827,24 @@ function answerLevelTest(choiceIdx) {
   if (isCorrect) {
     ltSession.correct++;
     ltSession.breakdown[q.catId].c++;
-    playSfx("lt_correct");
   } else {
-    playSfx("lt_wrong");
+    ltSession.wrongIndices.push(q.idx);
   }
+  ltSession.records.push({
+    idx: q.idx,
+    catId: q.catId,
+    choiceIdx,
+    ansIdx: q.ansIdx,
+    choices: q.choices,
+    isCorrect
+  });
 
-  const w = RAW_WORDS[q.idx];
-  document.getElementById("ltQRead").textContent = w[1];
-  document.getElementById("ltQHint").textContent = isCorrect ? "✅ 정답입니다!" : `정답: ${w[2]}`;
-
+  // Neutral tap feedback without revealing right/wrong until all 10 questions finish
+  playSfx("mode_tab");
   const btns = document.querySelectorAll("#ltOptions .quiz-opt");
   btns.forEach((btn, i) => {
     btn.disabled = true;
-    if (i === q.ansIdx) btn.classList.add("correct");
-    else if (i === choiceIdx && !isCorrect) btn.classList.add("wrong");
+    if (i === choiceIdx) btn.classList.add("lt-selected");
   });
   const passBtn = document.getElementById("ltPassBtn");
   if (passBtn) passBtn.disabled = true;
@@ -9811,7 +9857,7 @@ function answerLevelTest(choiceIdx) {
     } else {
       finishLevelTest();
     }
-  }, 620);
+  }, 190);
 }
 
 function finishLevelTest() {
@@ -9848,10 +9894,23 @@ function finishLevelTest() {
   resCard.style.setProperty("--res-glow", cat.glow);
   resCard.style.setProperty("--res-on", cat.on);
 
-  document.getElementById("ltResPill").textContent = `🎉 추천 급수 배정 완료`;
+  const wrongCnt = total - ltSession.correct;
+  document.getElementById("ltResPill").textContent = `🎉 레벨 테스트 채점 완료`;
   document.getElementById("ltResLevel").textContent = `${cat.icon} ${meta.title}`;
-  document.getElementById("ltResScore").textContent = `정답률 ${pct}% (${ltSession.correct} / ${total}문항)`;
-  document.getElementById("ltResDesc").textContent = meta.desc;
+  document.getElementById("ltResScore").textContent = `${pct}점 (${ltSession.correct}개 정답 · ${wrongCnt}개 오답)`;
+  document.getElementById("ltResDesc").textContent = wrongCnt > 0
+    ? `${meta.desc} 틀린 ${wrongCnt}개 단어를 바로 복습하실까요?`
+    : `완벽합니다! 10문항 모두 정답입니다. ${meta.desc}`;
+
+  const reviewBtn = document.getElementById("ltReviewWrongBtn");
+  if (reviewBtn) {
+    if (wrongCnt > 0) {
+      reviewBtn.style.display = "block";
+      reviewBtn.textContent = `🔥 틀린 ${wrongCnt}개 단어 복습하실까요? →`;
+    } else {
+      reviewBtn.style.display = "none";
+    }
+  }
 
   const startBtn = document.getElementById("ltStartRecBtn");
   startBtn.style.setProperty("--res-grad", cat.grad);
@@ -9872,8 +9931,56 @@ function finishLevelTest() {
     `;
   }).join("");
 
+  const revSum = document.getElementById("ltReviewSummary");
+  if (revSum) revSum.textContent = `정답 ${ltSession.correct} · 오답 ${wrongCnt}`;
+  const revList = document.getElementById("ltReviewList");
+  if (revList) {
+    revList.innerHTML = (ltSession.records || []).map((rec, i) => {
+      const w = RAW_WORDS[rec.idx];
+      const c = CATEGORIES.find(x => x.id === rec.catId) || CATEGORIES[0];
+      const picked = rec.choiceIdx >= 0 ? rec.choices[rec.choiceIdx] : "패스(미선택)";
+      return `
+        <div class="res-item ${rec.isCorrect ? "correct" : "wrong"}">
+          <div class="res-item-top">
+            <div>
+              <span style="font-size:11px;font-weight:800;color:var(--text-muted);margin-right:4px;">Q${i + 1} · ${c.name}</span>
+              <span style="font-size:15.5px;font-weight:900;">${escapeHtmlStr(w[0])}</span>
+              <span style="font-size:12px;color:var(--accent-2);margin-left:5px;">${escapeHtmlStr(w[1])}</span>
+            </div>
+            <span class="pass-pill ${rec.isCorrect ? "ok" : "fail"}">${rec.isCorrect ? "⭕ 정답" : "❌ 오답"}</span>
+          </div>
+          <div class="res-ans-line">
+            <span>정답: <b style="color:var(--ok)">${escapeHtmlStr(w[2])}</b></span>
+            ${rec.isCorrect ? "" : `<span>내 답: <b style="color:var(--danger)">${escapeHtmlStr(picked)}</b></span>`}
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
   updateHubLevelTestBox();
   showLtPanel("result");
+}
+
+function reviewLevelTestWrongWords() {
+  const uniqueWrong = Array.from(new Set(ltSession.wrongIndices || []));
+  if (uniqueWrong.length === 0) return;
+  playSfx("mock_review_wrong");
+  document.getElementById("levelTestOverlay").classList.remove("open");
+  session = {
+    type: "weak",
+    stageIdx: -1,
+    indices: uniqueWrong,
+    pos: 0,
+    revealed: false,
+    shuffled: false,
+    mode: "card",
+    quizAnswered: false,
+    quizScore: 0,
+    returnTo: "hub"
+  };
+  enterStudyView();
+  showToast(`🔥 레벨 테스트 오답 ${uniqueWrong.length}단어 복습 시작!`);
 }
 
 function applyLevelTestAndStart(openDirectChapter) {
