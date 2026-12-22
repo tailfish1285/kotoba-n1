@@ -6472,7 +6472,12 @@ const rev = {
   animFrom: 0,
   animTo: 0,
   animStart: 0,
-  animDur: 260
+  animDur: 260,
+  streakDeg: 0,
+  streakDir: 0,
+  lastTrackAngle: null,
+  lastSpinTime: 0,
+  reverseAccum: 0
 };
 
 function normCatIdx(slot) {
@@ -6524,6 +6529,7 @@ function buildRevolverCylinder() {
 
   const initIdx = Math.max(0, CATEGORIES.findIndex(c => c.id === state.activeCat));
   rev.angle = -initIdx * REV_STEP;
+  rev.lastTrackAngle = rev.angle;
   rev.lastSlot = initIdx;
   rev.lastHalfSlot = initIdx * 2;
   rev.built = true;
@@ -6737,6 +6743,7 @@ function renderFocusCarousel() {
     const idx = Math.max(0, CATEGORIES.findIndex(c => c.id === state.activeCat));
     const d = shortestDeltaDeg(rev.angle, -idx * REV_STEP);
     rev.angle += d;
+    rev.lastTrackAngle = rev.angle;
     rev.lastSlot = Math.round(-rev.angle / REV_STEP);
     rev.lastHalfSlot = Math.round(-rev.angle / (REV_STEP * 0.5));
   }
@@ -6745,7 +6752,50 @@ function renderFocusCarousel() {
   applyRevolverVisuals(false);
 }
 
+function trackRevolverSpinStreak() {
+  const now = performance.now();
+  if (rev.lastTrackAngle === null) {
+    rev.lastTrackAngle = rev.angle;
+    return;
+  }
+  const delta = rev.angle - rev.lastTrackAngle;
+  rev.lastTrackAngle = rev.angle;
+  if (Math.abs(delta) < 0.01) return;
+
+  // Reset streak if user paused spinning for over 2.2 seconds
+  if (rev.lastSpinTime > 0 && (now - rev.lastSpinTime) > 2200) {
+    rev.streakDeg = 0;
+    rev.streakDir = 0;
+    rev.reverseAccum = 0;
+  }
+  rev.lastSpinTime = now;
+
+  const dir = delta > 0 ? 1 : -1;
+  if (rev.streakDir === 0 || rev.streakDir === dir) {
+    rev.streakDir = dir;
+    rev.streakDeg += Math.abs(delta);
+    rev.reverseAccum = 0;
+  } else {
+    // Allow tiny snap-back wobble; reset streak only on clear reverse spin
+    rev.reverseAccum += Math.abs(delta);
+    if (rev.reverseAccum > 45) {
+      rev.streakDir = dir;
+      rev.streakDeg = rev.reverseAccum;
+      rev.reverseAccum = 0;
+    }
+  }
+
+  // Trigger study-completion firework + 4-shot gunshot after 5 continuous full rotations (1800 deg)
+  if (rev.streakDeg >= 1800) {
+    rev.streakDeg = 0;
+    rev.reverseAccum = 0;
+    launchCelebrationFlowers(46);
+    showToast("🎆 리볼버 5바퀴 연속 회전! 폭죽 발사!");
+  }
+}
+
 function checkRevolverClicks(speed = 1) {
+  trackRevolverSpinStreak();
   const halfSlot = Math.round(-rev.angle / (REV_STEP * 0.5));
   const slot = Math.round(-rev.angle / REV_STEP);
 
