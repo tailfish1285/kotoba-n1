@@ -5714,8 +5714,19 @@ function getVoiceTier(v) {
   if (full.includes("enhanced") || full.includes("natural") || full.includes("neural") || full.includes("online") || (!full.includes("super-compact") && full.includes("hq"))) {
     return { code: "enhanced", label: "✨고품질", high: true };
   }
+  if (full.includes("super-compact")) return { code: "compact", label: "초저용량", high: false };
   if (full.includes("compact")) return { code: "compact", label: "저용량", high: false };
   return { code: "standard", label: "일반", high: false };
+}
+
+function isKyokoVoice(v) {
+  const full = ((v.name || "") + " " + (v.voiceURI || "")).toLowerCase();
+  return full.includes("kyoko");
+}
+
+function isOrenVoice(v) {
+  const full = ((v.name || "") + " " + (v.voiceURI || "")).toLowerCase();
+  return full.includes("o-ren") || full.includes("oren");
 }
 
 function scoreJaVoice(v) {
@@ -5724,22 +5735,48 @@ function scoreJaVoice(v) {
   const full = n + " " + uri;
   let score = 0;
 
-  if (full.includes("premium") || full.includes("siri")) score += 120;
-  if (full.includes("enhanced") || full.includes("natural") || full.includes("neural") || full.includes("online")) score += 100;
+  if (full.includes("premium") || full.includes("siri")) score += 130;
+  if (full.includes("enhanced") || full.includes("natural") || full.includes("neural") || full.includes("online")) score += 110;
 
+  if (full.includes("o-ren") || full.includes("oren")) score += 95;
   if (full.includes("nanami")) score += 90;
   if (full.includes("mayu") || full.includes("shiori") || full.includes("aoi")) score += 75;
   if (full.includes("google") && (full.includes("日本") || full.includes("ja"))) score += 70;
-  if (full.includes("o-ren") || full.includes("oren")) score += 55;
-  if (full.includes("kyoko")) score += 50;
+  if (full.includes("kyoko")) score += 55;
   if (full.includes("sayaka") || full.includes("ayumi")) score += 35;
   if (full.includes("haruka")) score += 20;
 
   if (full.includes("otoya") || full.includes("hattori") || full.includes("keita") || full.includes("ichiro") || full.includes("daichi") || full.includes("naoki")) {
     score -= 100;
   }
-  if (full.includes("compact")) score -= 25;
+  if (full.includes("super-compact")) score -= 50;
+  else if (full.includes("compact")) score -= 25;
   return score;
+}
+
+// Pick best voice for auto mode:
+// High-quality O-ren or female voice first; otherwise always pick the 2nd Kyoko if 2+ Kyokos exist
+function pickBestAutoJaVoice() {
+  if (cachedJaVoices.length === 0) return null;
+  const highOren = cachedJaVoices.find(v => isOrenVoice(v) && getVoiceTier(v).high);
+  if (highOren) return highOren;
+  const anyHighFemale = cachedJaVoices.find(v => getVoiceTier(v).high && scoreJaVoice(v) > 0);
+  if (anyHighFemale) return anyHighFemale;
+
+  const kyokos = cachedJaVoices.filter(isKyokoVoice);
+  if (kyokos.length >= 2) {
+    const nonCompactKyoko = kyokos.find(v => getVoiceTier(v).code !== "compact");
+    if (nonCompactKyoko && nonCompactKyoko !== kyokos[0]) return nonCompactKyoko;
+    return kyokos[1];
+  }
+  return cachedJaVoices[0];
+}
+
+function getSecondKyokoVoice() {
+  const kyokos = cachedJaVoices.filter(isKyokoVoice);
+  if (kyokos.length >= 2) return kyokos[1];
+  if (kyokos.length === 1) return kyokos[0];
+  return cachedJaVoices[0] || null;
 }
 
 function escapeHtml(str) {
@@ -5750,21 +5787,34 @@ function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
+function getVoiceDisplayLabel(v, list) {
+  const sameName = (list || cachedJaVoices).filter(x => x.name === v.name);
+  const idx = sameName.length > 1 ? sameName.indexOf(v) + 1 : 0;
+  const numTag = idx > 0 ? ` #${idx}` : "";
+  const tier = getVoiceTier(v);
+  const badge = tier.code === "standard" ? " [일반]" : ` [${tier.label}]`;
+  return `${v.name}${numTag}${badge}`;
+}
+
 function updateVoiceHint() {
   const hint = document.getElementById("voiceHint");
   if (!hint) return;
   const mode = state.ttsVoice || "auto";
   if (mode === "system") {
-    hint.textContent = "📱 아이폰 시스템 기본 일본어 음성을 직접 호출합니다 (고품질 우회)";
+    hint.textContent = "📱 아이폰 시스템 기본 일본어 음성을 직접 호출합니다";
     return;
   }
-  const hasHigh = cachedJaVoices.some(v => getVoiceTier(v).high);
-  if (isIOSDevice() && !hasHigh) {
-    hint.textContent = "⚠️ 고품질 음성이 목록에 안 보이면 [📱 시스템 기본]을 선택해 보세요";
-  } else if (cachedJaVoices[0]) {
-    hint.textContent = `현재 인식된 일본어 음성 ${cachedJaVoices.length}개 · 부드러운 여성 음성 우선`;
+  const active = getSelectedJaVoice(mode);
+  if (active) {
+    const label = getVoiceDisplayLabel(active, cachedJaVoices);
+    const hasHigh = cachedJaVoices.some(v => getVoiceTier(v).high);
+    if (isIOSDevice() && !hasHigh) {
+      hint.textContent = `고정 적용: ${label} (iOS 웹 제한으로 고품질 O-ren 미노출 시 2번째 Kyoko 자동 고정)`;
+    } else {
+      hint.textContent = `현재 적용 음성: ${label} (인식 ${cachedJaVoices.length}개)`;
+    }
   } else {
-    hint.textContent = "자연스러운 여성 음성 자동 우선 적용";
+    hint.textContent = "고품질 O-ren / 2번째 Kyoko 자동 우선 고정";
   }
 }
 
@@ -5777,22 +5827,33 @@ function refreshVoiceList() {
 
   const sel = document.getElementById("voiceSelect");
   if (!sel) return;
-  const best = cachedJaVoices[0];
-  const bestTag = best ? ` (${best.name} · ${getVoiceTier(best).label})` : "";
-  let htmlOpts = `<option value="auto">✨ 자동 추천${escapeHtml(bestTag)}</option>`;
-  htmlOpts += `<option value="system">📱 시스템 기본 (아이폰 설정 음성 따르기 · 고품질 우회)</option>`;
+  const best = pickBestAutoJaVoice();
+  const bestTag = best ? ` (${getVoiceDisplayLabel(best, cachedJaVoices)})` : "";
+  let htmlOpts = `<option value="auto">✨ 자동 고정${escapeHtml(bestTag)}</option>`;
+  const kyokos = cachedJaVoices.filter(isKyokoVoice);
+  if (kyokos.length >= 2) {
+    htmlOpts += `<option value="kyoko_2nd">🎯 2번째 Kyoko 항상 고정 (${escapeHtml(getVoiceDisplayLabel(kyokos[1], cachedJaVoices))})</option>`;
+  }
+  htmlOpts += `<option value="system">📱 시스템 기본 (아이폰 설정 음성 따르기)</option>`;
 
   cachedJaVoices.forEach(v => {
-    const tier = getVoiceTier(v);
-    const badge = tier.code === "standard" ? "" : ` [${tier.label}]`;
-    htmlOpts += `<option value="${escapeHtml(v.voiceURI)}">${escapeHtml(v.name)}${badge}</option>`;
+    htmlOpts += `<option value="${escapeHtml(v.voiceURI)}">${escapeHtml(getVoiceDisplayLabel(v, cachedJaVoices))}</option>`;
   });
   sel.innerHTML = htmlOpts;
 
   const target = state.ttsVoice || "auto";
   sel.value = target;
   if (sel.value !== target) {
-    sel.value = target === "system" ? "system" : "auto";
+    if (cachedJaVoices.length > 0 && target !== "auto" && target !== "system" && target !== "kyoko_2nd") {
+      const fallback = getSelectedJaVoice(target);
+      if (fallback) {
+        sel.value = fallback.voiceURI;
+      } else {
+        sel.value = "auto";
+      }
+    } else {
+      sel.value = (target === "system" || target === "kyoko_2nd") ? target : "auto";
+    }
   }
   updateVoiceHint();
   const diagBox = document.getElementById("voiceDiagBox");
@@ -5806,11 +5867,23 @@ function getSelectedJaVoice(modeOverride) {
   if (mode === "system") return null;
   if (cachedJaVoices.length === 0) refreshVoiceList();
   if (cachedJaVoices.length === 0) return null;
-  if (mode !== "auto") {
-    const found = cachedJaVoices.find(v => v.voiceURI === mode || v.name === mode);
-    if (found) return found;
+  if (mode === "kyoko_2nd") return getSecondKyokoVoice();
+  if (mode === "auto") return pickBestAutoJaVoice();
+
+  const byUri = cachedJaVoices.find(v => v.voiceURI === mode);
+  if (byUri) return byUri;
+
+  if (state.ttsVoiceMeta && state.ttsVoiceMeta.name) {
+    const sameName = cachedJaVoices.filter(v => v.name === state.ttsVoiceMeta.name);
+    if (sameName.length > 0) {
+      const idx = Math.min(state.ttsVoiceMeta.occ || 0, sameName.length - 1);
+      return sameName[idx];
+    }
   }
-  return cachedJaVoices[0];
+  const byName = cachedJaVoices.find(v => v.name === mode);
+  if (byName) return byName;
+
+  return pickBestAutoJaVoice();
 }
 
 if ("speechSynthesis" in window) {
@@ -6012,6 +6085,15 @@ function testSystemVoice() {
 function onVoiceChange(val) {
   playSfx("set_voice_pick");
   state.ttsVoice = val;
+  if (val && val !== "auto" && val !== "system" && val !== "kyoko_2nd") {
+    const picked = cachedJaVoices.find(v => v.voiceURI === val);
+    if (picked) {
+      const sameName = cachedJaVoices.filter(v => v.name === picked.name);
+      state.ttsVoiceMeta = { name: picked.name, occ: Math.max(0, sameName.indexOf(picked)) };
+    }
+  } else {
+    state.ttsVoiceMeta = null;
+  }
   saveState();
   updateVoiceHint();
   const diagBox = document.getElementById("voiceDiagBox");
