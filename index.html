@@ -8403,9 +8403,10 @@ function launchRevolverFirework() {
   ctx.scale(dpr, dpr);
 
   const isLight = document.documentElement.getAttribute("data-theme") === "light";
+  // 6 vivid festive colors: 핑크, 주황, 노랑, 민트그린, 스카이블루, 바이올렛
   const palette = isLight
-    ? ["#EA580C", "#D97706", "#E11D48", "#CA8A04", "#F97316", "#7C3AED"]
-    : ["#FDE047", "#FACC15", "#FB923C", "#F43F5E", "#38BDF8", "#FDE68A"];
+    ? ["#EC4899", "#F97316", "#EAB308", "#10B981", "#0EA5E9", "#9333EA"]
+    : ["#FF5CA8", "#FF8A2B", "#FFE047", "#34E89E", "#38BDF8", "#C084FC"];
 
   const startX = vw * 0.5;
   const startY = vh + 12;
@@ -8420,11 +8421,20 @@ function launchRevolverFirework() {
   let elapsed = 0;
   let burstElapsed = 0;
   let fountainEmitElapsed = 0;
+  let colorCursor = Math.floor(Math.random() * palette.length);
   const rocketTrail = [];
   const sparks = [];
   let flashAlpha = 0;
   let ringRadius = 0;
   let ringAlpha = 0;
+  let ring2Radius = 0;
+  let ring2Alpha = 0;
+
+  function nextColor() {
+    const col = palette[colorCursor % palette.length];
+    colorCursor++;
+    return col;
+  }
 
   function addSpark(x, y, vx, vy, color, size, life, dragX = 0.986, dragY = 0.994, grav = 320, maxTrail = 13, isRocketEmber = false) {
     sparks.push({
@@ -8455,8 +8465,9 @@ function launchRevolverFirework() {
         : (vw * (0.18 + Math.random() * 0.48));
       const vx = Math.cos(fanSpread) * speed;
       const vy = Math.sin(fanSpread) * (speed * 0.44) - (isInitial ? 20 : 32);
-      const col = palette[Math.floor(Math.random() * palette.length)];
-      const sz = isInitial ? (2.1 + Math.random() * 2.2) : (1.7 + Math.random() * 1.9);
+      // Evenly cycle all 6 bright colors so pink, orange, yellow, mint, sky-blue, violet appear vibrantly together
+      const col = nextColor();
+      const sz = isInitial ? (2.2 + Math.random() * 2.2) : (1.8 + Math.random() * 1.9);
       const life = isInitial ? (3.6 + Math.random() * 1.3) : (3.3 + Math.random() * 1.2);
       const grav = vh * (0.33 + Math.random() * 0.15);
       addSpark(
@@ -8466,7 +8477,7 @@ function launchRevolverFirework() {
       );
     }
     if (isInitial) {
-      // Inner glittering crown sparks that also cascade all the way down
+      // Inner glittering crown sparks cycling all 6 colors
       for (let i = 0; i < 24; i++) {
         const ang = (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.14;
         const spd = vw * (0.14 + Math.random() * 0.22);
@@ -8474,8 +8485,8 @@ function launchRevolverFirework() {
           apexX, apexY,
           Math.cos(ang) * spd,
           Math.sin(ang) * (spd * 0.45) - 18,
-          isLight ? "#B45309" : "#FFFFFF",
-          1.9 + Math.random() * 1.2,
+          palette[i % palette.length],
+          2.0 + Math.random() * 1.2,
           3.4 + Math.random() * 1.1,
           0.985, 0.994, vh * (0.31 + Math.random() * 0.12), 11, false
         );
@@ -8500,21 +8511,21 @@ function launchRevolverFirework() {
       rocketTrail.push({ x: rx, y: ry });
       if (rocketTrail.length > 16) rocketTrail.shift();
 
-      // Emit small trailing embers behind ascending rocket
+      // Emit colorful trailing embers behind ascending rocket
       if (Math.random() < 0.88) {
         addSpark(
           rx + (Math.random() - 0.5) * 4,
           ry + 6,
-          (Math.random() - 0.5) * 32,
+          (Math.random() - 0.5) * 34,
           55 + Math.random() * 65,
-          palette[Math.floor(Math.random() * 2)],
-          1.5 + Math.random() * 1.0,
+          nextColor(),
+          1.6 + Math.random() * 1.0,
           0.38 + Math.random() * 0.20,
           0.96, 0.97, 220, 7, true
         );
       }
 
-      // Draw glowing rocket streak
+      // Draw glowing rocket streak (vibrant pink-gold shimmer)
       if (rocketTrail.length > 1) {
         for (let i = 1; i < rocketTrail.length; i++) {
           const p0 = rocketTrail[i - 1];
@@ -8524,8 +8535,8 @@ function launchRevolverFirework() {
           ctx.moveTo(p0.x, p0.y);
           ctx.lineTo(p1.x, p1.y);
           ctx.strokeStyle = isLight
-            ? `rgba(234, 88, 12, ${(frac * 0.85).toFixed(2)})`
-            : `rgba(253, 224, 71, ${(frac * 0.90).toFixed(2)})`;
+            ? `rgba(236, 72, 153, ${(frac * 0.85).toFixed(2)})`
+            : `rgba(255, 132, 198, ${(frac * 0.92).toFixed(2)})`;
           ctx.lineWidth = 1.6 + frac * 4.2;
           ctx.lineCap = "round";
           ctx.stroke();
@@ -8535,8 +8546,8 @@ function launchRevolverFirework() {
       // Bright rocket head
       const headGrad = ctx.createRadialGradient(rx, ry, 0, rx, ry, 14);
       headGrad.addColorStop(0, "#FFFFFF");
-      headGrad.addColorStop(0.4, isLight ? "#F97316" : "#FDE047");
-      headGrad.addColorStop(1, "rgba(251, 146, 60, 0)");
+      headGrad.addColorStop(0.4, isLight ? "#EC4899" : "#FF5CA8");
+      headGrad.addColorStop(1, "rgba(255, 92, 168, 0)");
       ctx.fillStyle = headGrad;
       ctx.beginPath();
       ctx.arc(rx, ry, 14, 0, Math.PI * 2);
@@ -8549,6 +8560,8 @@ function launchRevolverFirework() {
         flashAlpha = 1;
         ringRadius = 8;
         ringAlpha = 0.92;
+        ring2Radius = 2;
+        ring2Alpha = 0.85;
         playRevolverFireworkBurst();
         emitFountainBurst(72, true);
       }
@@ -8563,15 +8576,18 @@ function launchRevolverFirework() {
         }
       }
 
-      // Apex flash & expanding shockwave ring
+      // Apex flash & dual-color expanding shockwave rings
       if (flashAlpha > 0.01) {
-        const rad = 24 + (1 - flashAlpha) * 88;
+        const rad = 24 + (1 - flashAlpha) * 90;
         const g = ctx.createRadialGradient(apexX, apexY, 0, apexX, apexY, rad);
         g.addColorStop(0, `rgba(255, 255, 255, ${flashAlpha.toFixed(2)})`);
-        g.addColorStop(0.38, isLight
-          ? `rgba(249, 115, 22, ${(flashAlpha * 0.72).toFixed(2)})`
-          : `rgba(253, 224, 71, ${(flashAlpha * 0.75).toFixed(2)})`);
-        g.addColorStop(1, "rgba(251, 146, 60, 0)");
+        g.addColorStop(0.35, isLight
+          ? `rgba(236, 72, 153, ${(flashAlpha * 0.68).toFixed(2)})`
+          : `rgba(255, 92, 168, ${(flashAlpha * 0.72).toFixed(2)})`);
+        g.addColorStop(0.7, isLight
+          ? `rgba(14, 165, 233, ${(flashAlpha * 0.30).toFixed(2)})`
+          : `rgba(56, 189, 248, ${(flashAlpha * 0.34).toFixed(2)})`);
+        g.addColorStop(1, "rgba(192, 132, 252, 0)");
         ctx.fillStyle = g;
         ctx.beginPath();
         ctx.arc(apexX, apexY, rad, 0, Math.PI * 2);
@@ -8580,14 +8596,26 @@ function launchRevolverFirework() {
       }
 
       if (ringAlpha > 0.01) {
-        ringRadius += dt * 250;
+        ringRadius += dt * 255;
         ringAlpha = Math.max(0, ringAlpha - dt * 1.9);
         ctx.beginPath();
         ctx.arc(apexX, apexY, ringRadius, 0, Math.PI * 2);
         ctx.strokeStyle = isLight
-          ? `rgba(234, 88, 12, ${ringAlpha.toFixed(2)})`
-          : `rgba(253, 224, 71, ${ringAlpha.toFixed(2)})`;
-        ctx.lineWidth = 2.2;
+          ? `rgba(236, 72, 153, ${ringAlpha.toFixed(2)})`
+          : `rgba(255, 92, 168, ${ringAlpha.toFixed(2)})`;
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+      }
+
+      if (ring2Alpha > 0.01) {
+        ring2Radius += dt * 185;
+        ring2Alpha = Math.max(0, ring2Alpha - dt * 1.65);
+        ctx.beginPath();
+        ctx.arc(apexX, apexY, ring2Radius, 0, Math.PI * 2);
+        ctx.strokeStyle = isLight
+          ? `rgba(14, 165, 233, ${ring2Alpha.toFixed(2)})`
+          : `rgba(56, 189, 248, ${ring2Alpha.toFixed(2)})`;
+        ctx.lineWidth = 1.9;
         ctx.stroke();
       }
     }
@@ -8612,7 +8640,7 @@ function launchRevolverFirework() {
       if (p.trail.length > p.maxTrail) p.trail.shift();
 
       const progress = p.age / p.life;
-      const flicker = 0.80 + 0.20 * Math.sin(p.twinkle + p.age * 26);
+      const flicker = 0.82 + 0.18 * Math.sin(p.twinkle + p.age * 26);
       // Stay bright all the way down the screen, fading only gently near bottom edge or final life
       let baseFade = 1;
       if (p.isRocketEmber) {
@@ -8624,12 +8652,12 @@ function launchRevolverFirework() {
       }
       const alpha = Math.max(0, Math.min(1, baseFade * flicker));
 
-      // Draw graceful fountain tail streak
+      // Draw graceful colorful fountain tail streak + luminous head
       if (p.trail.length > 1 && alpha > 0.01) {
         ctx.save();
-        ctx.globalAlpha = alpha * 0.90;
+        ctx.globalAlpha = alpha * 0.92;
         ctx.strokeStyle = p.color;
-        ctx.lineWidth = Math.max(0.9, p.size * (1 - progress * 0.25));
+        ctx.lineWidth = Math.max(1.0, p.size * (1 - progress * 0.22));
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
         ctx.beginPath();
@@ -8639,17 +8667,23 @@ function launchRevolverFirework() {
         }
         ctx.stroke();
 
-        // Bright spark head core
+        // Colored outer spark glow + bright pinpoint center
+        ctx.globalAlpha = alpha * 0.42;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, Math.max(2.2, p.size * 1.45), 0, Math.PI * 2);
+        ctx.fill();
+
         ctx.globalAlpha = alpha;
         ctx.fillStyle = isLight ? p.color : "#FFFFFF";
         ctx.beginPath();
-        ctx.arc(p.x, p.y, Math.max(1.0, p.size * 0.65), 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, Math.max(1.0, p.size * 0.62), 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
     }
 
-    if (phase === "launch" || burstElapsed < 0.84 || sparks.length > 0 || flashAlpha > 0.01 || ringAlpha > 0.01) {
+    if (phase === "launch" || burstElapsed < 0.84 || sparks.length > 0 || flashAlpha > 0.01 || ringAlpha > 0.01 || ring2Alpha > 0.01) {
       flowerShowerRaf = requestAnimationFrame(tick);
     } else {
       stopCelebrationFlowers();
