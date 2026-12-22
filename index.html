@@ -6825,12 +6825,11 @@ function trackRevolverSpinStreak() {
     }
   }
 
-  // Trigger study-completion firework + 4-shot gunshot after 5 continuous full rotations (1800 deg)
+  // Trigger single center fountain firework (sparks, no toast) after 5 continuous full rotations (1800 deg)
   if (rev.streakDeg >= 1800) {
     rev.streakDeg = 0;
     rev.reverseAccum = 0;
-    launchCelebrationFlowers(46);
-    showToast("🎆 리볼버 5바퀴 연속 회전! 폭죽 발사!");
+    launchRevolverFirework();
   }
 }
 
@@ -8314,6 +8313,332 @@ function launchCelebrationFlowers(count = 46) {
     } else {
       flowerShowerRaf = null;
       host.innerHTML = "";
+    }
+  }
+
+  flowerShowerRaf = requestAnimationFrame(tick);
+}
+
+function playRevolverFireworkBurst() {
+  if (!state.sfx) return;
+  try {
+    const ctx = getAudioCtx();
+    const out = getFireworkBus(ctx);
+    const noiseBuf = getRevolverNoiseBuffer(ctx);
+    const now = ctx.currentTime + 0.003;
+
+    // 1. Deep aerial shell boom
+    const sub = ctx.createOscillator();
+    const subG = ctx.createGain();
+    sub.type = "sine";
+    sub.frequency.setValueAtTime(160, now);
+    sub.frequency.exponentialRampToValueAtTime(36, now + 0.28);
+    subG.gain.setValueAtTime(0.0001, now);
+    subG.gain.linearRampToValueAtTime(0.50, now + 0.004);
+    subG.gain.exponentialRampToValueAtTime(0.0001, now + 0.30);
+    sub.connect(subG);
+    subG.connect(out);
+    sub.start(now);
+    sub.stop(now + 0.32);
+
+    // 2. Warm burst blast
+    const blastSrc = ctx.createBufferSource();
+    blastSrc.buffer = noiseBuf;
+    const blastFlt = ctx.createBiquadFilter();
+    blastFlt.type = "lowpass";
+    blastFlt.frequency.setValueAtTime(680, now);
+    blastFlt.frequency.exponentialRampToValueAtTime(95, now + 0.42);
+    const blastG = ctx.createGain();
+    blastG.gain.setValueAtTime(0.0001, now);
+    blastG.gain.linearRampToValueAtTime(0.45, now + 0.005);
+    blastG.gain.exponentialRampToValueAtTime(0.0001, now + 0.44);
+    blastSrc.connect(blastFlt);
+    blastFlt.connect(blastG);
+    blastG.connect(out);
+    blastSrc.start(now);
+    blastSrc.stop(now + 0.46);
+
+    // 3. Cascading fountain sparkle crackles
+    for (let k = 0; k < 8; k++) {
+      const ct = now + 0.08 + k * 0.06 + Math.random() * 0.04;
+      const cDur = 0.04 + Math.random() * 0.035;
+      const cSrc = ctx.createBufferSource();
+      cSrc.buffer = noiseBuf;
+      const cFlt = ctx.createBiquadFilter();
+      cFlt.type = "bandpass";
+      cFlt.Q.setValueAtTime(2.8, ct);
+      cFlt.frequency.setValueAtTime(2600 + Math.random() * 3000, ct);
+      const cG = ctx.createGain();
+      cG.gain.setValueAtTime(0.0001, ct);
+      cG.gain.linearRampToValueAtTime(0.14 + Math.random() * 0.08, ct + 0.002);
+      cG.gain.exponentialRampToValueAtTime(0.0001, ct + cDur);
+      cSrc.connect(cFlt);
+      cFlt.connect(cG);
+      cG.connect(out);
+      cSrc.start(ct);
+      cSrc.stop(ct + cDur + 0.02);
+    }
+  } catch (e) {}
+}
+
+// Revolver 5-Spin Celebration — 1 Center Rocket Rising & Cascading Like a Spark Fountain (No Flowers)
+function launchRevolverFirework() {
+  const host = document.getElementById("flowerShower");
+  if (!host) return;
+  stopCelebrationFlowers();
+
+  const vw = window.innerWidth || 390;
+  const vh = window.innerHeight || 800;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  const canvas = document.createElement("canvas");
+  canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;";
+  canvas.width = Math.round(vw * dpr);
+  canvas.height = Math.round(vh * dpr);
+  host.appendChild(canvas);
+
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  ctx.scale(dpr, dpr);
+
+  const isLight = document.documentElement.getAttribute("data-theme") === "light";
+  const palette = isLight
+    ? ["#EA580C", "#D97706", "#E11D48", "#CA8A04", "#F97316", "#7C3AED"]
+    : ["#FDE047", "#FACC15", "#FB923C", "#F43F5E", "#38BDF8", "#FDE68A"];
+
+  const startX = vw * 0.5;
+  const startY = vh + 12;
+  const apexX = vw * 0.5;
+  const apexY = vh * 0.25;
+  const launchDur = 0.44; // seconds
+
+  // Single crisp gunshot on launch
+  playGunshot(0, 0);
+
+  let phase = "launch"; // 'launch' -> 'fountain'
+  let elapsed = 0;
+  let burstElapsed = 0;
+  let fountainEmitElapsed = 0;
+  const rocketTrail = [];
+  const sparks = [];
+  let flashAlpha = 0;
+  let ringRadius = 0;
+  let ringAlpha = 0;
+
+  function addSpark(x, y, vx, vy, color, size, life, drag = 0.985, grav = 460) {
+    sparks.push({
+      x, y,
+      vx, vy,
+      color,
+      size,
+      life,
+      age: 0,
+      drag,
+      grav,
+      twinkle: Math.random() * Math.PI * 2,
+      trail: [{ x, y }]
+    });
+  }
+
+  function emitFountainBurst(count, isInitial) {
+    const scale = Math.min(vw, vh);
+    for (let i = 0; i < count; i++) {
+      // Fountain fan: shoots mostly upward (-PI*0.95 .. -PI*0.05) so arcs rise and cascade down like a fountain
+      const fanSpread = isInitial
+        ? (-Math.PI * 0.95 + Math.random() * Math.PI * 0.90)
+        : (-Math.PI * 0.80 + Math.random() * Math.PI * 0.60);
+      const speed = isInitial
+        ? (scale * (0.28 + Math.random() * 0.44))
+        : (scale * (0.22 + Math.random() * 0.34));
+      const vx = Math.cos(fanSpread) * speed;
+      const vy = Math.sin(fanSpread) * speed - (isInitial ? 45 : 70);
+      const col = palette[Math.floor(Math.random() * palette.length)];
+      const sz = isInitial ? (2.0 + Math.random() * 2.2) : (1.6 + Math.random() * 1.8);
+      const life = isInitial ? (1.35 + Math.random() * 0.85) : (1.1 + Math.random() * 0.65);
+      addSpark(
+        apexX + (Math.random() - 0.5) * 6,
+        apexY + (Math.random() - 0.5) * 6,
+        vx, vy, col, sz, life, 0.982, 430 + Math.random() * 120
+      );
+    }
+    if (isInitial) {
+      // Inner glittering crown sparks
+      for (let i = 0; i < 24; i++) {
+        const ang = (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.14;
+        const spd = scale * (0.14 + Math.random() * 0.18);
+        addSpark(
+          apexX, apexY,
+          Math.cos(ang) * spd,
+          Math.sin(ang) * spd - 35,
+          isLight ? "#B45309" : "#FFFFFF",
+          1.8 + Math.random() * 1.2,
+          0.95 + Math.random() * 0.55,
+          0.975, 360
+        );
+      }
+    }
+  }
+
+  let prevTs = performance.now();
+  function tick(now) {
+    const dt = Math.min(0.04, Math.max(0.008, (now - prevTs) / 1000));
+    prevTs = now;
+    elapsed += dt;
+
+    ctx.clearRect(0, 0, vw, vh);
+
+    if (phase === "launch") {
+      const u = Math.min(1, elapsed / launchDur);
+      const ease = 1 - Math.pow(1 - u, 2.2);
+      const rx = startX + (apexX - startX) * ease;
+      const ry = startY + (apexY - startY) * ease;
+
+      rocketTrail.push({ x: rx, y: ry });
+      if (rocketTrail.length > 14) rocketTrail.shift();
+
+      // Emit small trailing embers behind ascending rocket
+      if (Math.random() < 0.85) {
+        addSpark(
+          rx + (Math.random() - 0.5) * 4,
+          ry + 6,
+          (Math.random() - 0.5) * 32,
+          55 + Math.random() * 65,
+          palette[Math.floor(Math.random() * 2)],
+          1.5 + Math.random() * 1.0,
+          0.32 + Math.random() * 0.18,
+          0.96, 220
+        );
+      }
+
+      // Draw glowing rocket streak
+      if (rocketTrail.length > 1) {
+        for (let i = 1; i < rocketTrail.length; i++) {
+          const p0 = rocketTrail[i - 1];
+          const p1 = rocketTrail[i];
+          const frac = i / rocketTrail.length;
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.strokeStyle = isLight
+            ? `rgba(234, 88, 12, ${(frac * 0.85).toFixed(2)})`
+            : `rgba(253, 224, 71, ${(frac * 0.90).toFixed(2)})`;
+          ctx.lineWidth = 1.5 + frac * 4.0;
+          ctx.lineCap = "round";
+          ctx.stroke();
+        }
+      }
+
+      // Bright rocket head
+      const headGrad = ctx.createRadialGradient(rx, ry, 0, rx, ry, 14);
+      headGrad.addColorStop(0, "#FFFFFF");
+      headGrad.addColorStop(0.4, isLight ? "#F97316" : "#FDE047");
+      headGrad.addColorStop(1, "rgba(251, 146, 60, 0)");
+      ctx.fillStyle = headGrad;
+      ctx.beginPath();
+      ctx.arc(rx, ry, 14, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (u >= 1) {
+        phase = "fountain";
+        burstElapsed = 0;
+        fountainEmitElapsed = 0;
+        flashAlpha = 1;
+        ringRadius = 8;
+        ringAlpha = 0.92;
+        playRevolverFireworkBurst();
+        emitFountainBurst(68, true);
+      }
+    } else {
+      burstElapsed += dt;
+      // Continuous brief fountain geyser jet for 0.34s so sparks well up and spill over like a fountain
+      if (burstElapsed < 0.34) {
+        fountainEmitElapsed += dt;
+        if (fountainEmitElapsed >= 0.045) {
+          fountainEmitElapsed = 0;
+          emitFountainBurst(10, false);
+        }
+      }
+
+      // Apex flash & expanding shockwave ring
+      if (flashAlpha > 0.01) {
+        const rad = 24 + (1 - flashAlpha) * 84;
+        const g = ctx.createRadialGradient(apexX, apexY, 0, apexX, apexY, rad);
+        g.addColorStop(0, `rgba(255, 255, 255, ${flashAlpha.toFixed(2)})`);
+        g.addColorStop(0.38, isLight
+          ? `rgba(249, 115, 22, ${(flashAlpha * 0.72).toFixed(2)})`
+          : `rgba(253, 224, 71, ${(flashAlpha * 0.75).toFixed(2)})`);
+        g.addColorStop(1, "rgba(251, 146, 60, 0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(apexX, apexY, rad, 0, Math.PI * 2);
+        ctx.fill();
+        flashAlpha = Math.max(0, flashAlpha - dt * 3.1);
+      }
+
+      if (ringAlpha > 0.01) {
+        ringRadius += dt * 260;
+        ringAlpha = Math.max(0, ringAlpha - dt * 2.2);
+        ctx.beginPath();
+        ctx.arc(apexX, apexY, ringRadius, 0, Math.PI * 2);
+        ctx.strokeStyle = isLight
+          ? `rgba(234, 88, 12, ${ringAlpha.toFixed(2)})`
+          : `rgba(253, 224, 71, ${ringAlpha.toFixed(2)})`;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+      }
+    }
+
+    // Update & render all firework sparks with trailing tails
+    const frameDragPow = dt * 60;
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const p = sparks[i];
+      p.age += dt;
+      if (p.age >= p.life) {
+        sparks.splice(i, 1);
+        continue;
+      }
+      const dFactor = Math.pow(p.drag, frameDragPow);
+      p.vx *= dFactor;
+      p.vy = p.vy * dFactor + p.grav * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+
+      p.trail.push({ x: p.x, y: p.y });
+      if (p.trail.length > 9) p.trail.shift();
+
+      const progress = p.age / p.life;
+      const flicker = 0.78 + 0.22 * Math.sin(p.twinkle + p.age * 28);
+      const alpha = Math.max(0, (1 - Math.pow(progress, 1.55)) * flicker);
+
+      // Draw graceful fountain tail streak
+      if (p.trail.length > 1) {
+        ctx.save();
+        ctx.globalAlpha = alpha * 0.88;
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = Math.max(0.8, p.size * (1 - progress * 0.45));
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(p.trail[0].x, p.trail[0].y);
+        for (let k = 1; k < p.trail.length; k++) {
+          ctx.lineTo(p.trail[k].x, p.trail[k].y);
+        }
+        ctx.stroke();
+
+        // Bright spark head core
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = isLight ? p.color : "#FFFFFF";
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, Math.max(0.9, p.size * 0.65), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    if (phase === "launch" || burstElapsed < 0.36 || sparks.length > 0 || flashAlpha > 0.01 || ringAlpha > 0.01) {
+      flowerShowerRaf = requestAnimationFrame(tick);
+    } else {
+      stopCelebrationFlowers();
     }
   }
 
