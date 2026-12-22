@@ -159,8 +159,8 @@
     height: 38px;
     padding: 0 11px;
     border-radius: 12px;
-    background: color-mix(in srgb, var(--accent) 16%, var(--bg-card));
-    border: 1.5px solid color-mix(in srgb, var(--accent) 52%, var(--border-strong));
+    background: color-mix(in srgb, #8B5CF6 22%, var(--bg-card));
+    border: 1.5px solid color-mix(in srgb, #8B5CF6 62%, var(--border-strong));
     color: var(--text);
     font-size: 12px;
     font-weight: 800;
@@ -168,7 +168,7 @@
     align-items: center;
     gap: 5px;
     white-space: nowrap;
-    box-shadow: 0 4px 12px -6px rgba(99, 102, 241, 0.45);
+    box-shadow: 0 4px 14px -5px rgba(139, 92, 246, 0.50);
     transition: transform .12s, background .15s, border-color .15s;
   }
   .daily-top-btn:active { transform: scale(0.93); }
@@ -182,7 +182,7 @@
     font-weight: 900;
     padding: 1.5px 6px;
     border-radius: 999px;
-    background: var(--accent-grad);
+    background: linear-gradient(135deg, #7C3AED 0%, #A78BFA 100%);
     color: #fff;
     font-variant-numeric: tabular-nums;
   }
@@ -391,15 +391,15 @@
     background: var(--border-strong);
     transition: background .18s, transform .18s;
   }
-  .dw-dot.current { background: var(--accent); transform: scaleY(1.35); }
+  .dw-dot.current { background: #8B5CF6; transform: scaleY(1.35); }
   .dw-dot.ok { background: var(--ok); }
   .dw-dot.skip { background: var(--warn); opacity: 0.72; }
 
   .dw-card {
     background:
-      radial-gradient(circle at 88% 12%, rgba(99, 102, 241, 0.16), transparent 58%),
-      var(--bg-card);
-    border: 1.6px solid color-mix(in srgb, var(--accent) 44%, var(--border-strong));
+      radial-gradient(circle at 88% 12%, rgba(139, 92, 246, 0.24), transparent 58%),
+      color-mix(in srgb, #8B5CF6 9%, var(--bg-card));
+    border: 1.8px solid color-mix(in srgb, #8B5CF6 58%, var(--border-strong));
     border-radius: 22px;
     padding: 16px 16px 16px;
     display: flex;
@@ -408,6 +408,12 @@
     text-align: center;
     cursor: pointer;
     user-select: none;
+    box-shadow: 0 10px 26px -12px rgba(139, 92, 246, 0.42);
+  }
+  [data-theme="light"] .dw-card {
+    background:
+      radial-gradient(circle at 88% 12%, rgba(139, 92, 246, 0.16), transparent 58%),
+      color-mix(in srgb, #8B5CF6 7%, #ffffff);
   }
   .dw-card-top {
     display: flex;
@@ -420,10 +426,10 @@
     font-weight: 900;
     padding: 4px 10px;
     border-radius: 999px;
-    background: var(--accent-soft);
-    color: var(--accent);
+    background: rgba(139, 92, 246, 0.18);
+    color: #7C3AED;
   }
-  [data-theme="dark"] .dw-cat-pill { color: #A5B4FC; }
+  [data-theme="dark"] .dw-cat-pill { color: #C4B5FD; }
   .dw-idx-pill {
     font-size: 12px;
     font-weight: 800;
@@ -518,9 +524,9 @@
     color: var(--warn);
   }
   .dw-btn-ok {
-    background: var(--accent-grad);
+    background: linear-gradient(135deg, #7C3AED 0%, #A78BFA 100%);
     color: #fff;
-    box-shadow: 0 6px 16px rgba(99, 102, 241, 0.32);
+    box-shadow: 0 6px 16px rgba(139, 92, 246, 0.38);
   }
   .dw-foot {
     display: flex;
@@ -7950,21 +7956,30 @@ function launchCelebrationFlowers(count = 46) {
   const vw = window.innerWidth || 390;
   const vh = window.innerHeight || 800;
   const glyphs = ["🌸", "🌸", "🌺", "🌼", "🌷", "💮", "🌻", "💐", "✨"];
-  const burstPalette = ["#F472B6", "#FACC15", "#34D399"];
+  const burstPalette = [
+    "#F472B6", "#FACC15", "#34D399", "#38BDF8", "#A78BFA",
+    "#FB7185", "#FB923C", "#2DD4BF", "#FDE047", "#C084FC"
+  ];
 
-  // 3 cannons (center -> left -> right) for full stages, 2 cannons for smaller decks
-  const cannonPlans = count >= 34
-    ? [
-        { sx: vw * 0.50, tx: vw * 0.50, ty: vh * 0.24, delay: 0,   launchMs: 420, color: burstPalette[0] },
-        { sx: vw * 0.24, tx: vw * 0.27, ty: vh * 0.31, delay: 250, launchMs: 450, color: burstPalette[1] },
-        { sx: vw * 0.76, tx: vw * 0.73, ty: vh * 0.29, delay: 480, launchMs: 450, color: burstPalette[2] }
-      ]
-    : [
-        { sx: vw * 0.34, tx: vw * 0.34, ty: vh * 0.27, delay: 0,   launchMs: 420, color: burstPalette[0] },
-        { sx: vw * 0.66, tx: vw * 0.66, ty: vh * 0.29, delay: 260, launchMs: 440, color: burstPalette[1] }
-      ];
+  // 10 simultaneous firework cannons spread across the screen
+  const cannonCount = 10;
+  const cannonPlans = [];
+  for (let i = 0; i < cannonCount; i++) {
+    const lane = (i + 0.5) / cannonCount; // 0.05 .. 0.95
+    const sxRatio = Math.min(0.94, Math.max(0.06, lane + (Math.random() - 0.5) * 0.04));
+    const txRatio = Math.min(0.92, Math.max(0.08, sxRatio + (Math.random() - 0.5) * 0.08));
+    const tyRatio = 0.16 + (i % 3) * 0.085 + Math.random() * 0.06;
+    cannonPlans.push({
+      sx: vw * sxRatio,
+      tx: vw * txRatio,
+      ty: vh * tyRatio,
+      delay: Math.round(Math.random() * 130),
+      launchMs: Math.round(370 + Math.random() * 130),
+      color: burstPalette[i % burstPalette.length]
+    });
+  }
 
-  const perBurst = Math.max(14, Math.round(count / cannonPlans.length));
+  const perBurst = count >= 34 ? 11 : 8;
   const rockets = [];
   const particles = [];
 
@@ -7993,7 +8008,7 @@ function launchCelebrationFlowers(count = 46) {
     // 2 concentric firework flower rings (outer ring + inner ring)
     const outerN = Math.round(n * 0.62);
     const innerN = n - outerN;
-    const baseSpeed = Math.min(vw, vh) * 0.62;
+    const baseSpeed = Math.min(vw, vh) * (0.44 + Math.random() * 0.14);
     const frag = document.createDocumentFragment();
 
     const createPetal = (angle, speed, sz) => {
