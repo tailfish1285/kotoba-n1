@@ -6853,11 +6853,11 @@ function trackRevolverSpinStreak() {
     }
   }
 
-  // Trigger single center fountain firework (sparks, no toast) after 5 continuous full rotations (1800 deg)
+  // Trigger 2-butterfly graceful flight celebration after 5 continuous full rotations (1800 deg)
   if (rev.streakDeg >= 1800) {
     rev.streakDeg = 0;
     rev.reverseAccum = 0;
-    launchRevolverFirework();
+    launchRevolverButterflies();
   }
 }
 
@@ -8347,22 +8347,37 @@ function launchCelebrationFlowers(count = 46) {
   flowerShowerRaf = requestAnimationFrame(tick);
 }
 
-function playRevolverFireworkBurst() {
+function playRevolverButterflyChime() {
   if (!state.sfx) return;
-  // Exact same crisp sound as stage-complete flower firework (playGunshot), 5 times synced to the 5 aerial flashes
-  [0, 0.16, 0.32, 0.48, 0.64].forEach((d, i) => playGunshot(d, i));
+  try {
+    const ctx = getAudioCtx();
+    const now = ctx.currentTime + 0.01;
+    // Soft, airy pentatonic wind-chime shimmer as 2 butterflies take flight
+    const notes = [783.99, 987.77, 1174.66, 1567.98, 1318.51];
+    notes.forEach((freq, i) => {
+      const t = now + i * 0.085;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, t);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.006, t + 0.42);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.055 - i * 0.006, t + 0.018);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.48);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.52);
+    });
+  } catch (e) {}
 }
 
-// Revolver 5-Spin Celebration — 1 Center Stem Rising -> 5 Aerial Starburst Flashes -> Slow Gentle Fall to Bottom
-function launchRevolverFirework() {
+// Revolver 5-Spin Celebration — 2 Graceful Butterflies Fluttering Across Screen & Gently Fading Away (~5.9s)
+function launchRevolverButterflies() {
   const host = document.getElementById("flowerShower");
   if (!host) return;
   stopCelebrationFlowers();
-
-  // Wake audio context upfront so the 5 bursts play cleanly without delay on iOS Safari
-  if (state.sfx) {
-    try { getAudioCtx(); } catch (e) {}
-  }
+  playRevolverButterflyChime();
 
   const vw = window.innerWidth || 390;
   const vh = window.innerHeight || 800;
@@ -8378,120 +8393,198 @@ function launchRevolverFirework() {
   if (!ctx) return;
   ctx.scale(dpr, dpr);
 
+  // Start right from the revolver dial center if visible
+  let originX = vw * 0.5;
+  let originY = vh * 0.56;
+  const dialEl = document.getElementById("revolverDial");
+  if (dialEl) {
+    const r = dialEl.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) {
+      originX = r.left + r.width * 0.5;
+      originY = r.top + r.height * 0.5;
+    }
+  }
+
   const isLight = document.documentElement.getAttribute("data-theme") === "light";
-  // Rich Gold & Bright Yellow emphasis + festive Pink, Orange, Mint, Sky-Blue, and minimal subtle Violet
-  const palette = isLight
-    ? [
-        "#D97706", "#EAB308", "#EC4899", "#CA8A04",
-        "#F59E0B", "#F97316", "#D97706", "#10B981",
-        "#0EA5E9", "#F43F5E", "#EAB308", "#9333EA"
+  const flip = Math.random() < 0.5 ? 1 : -1;
+  const fx = (ratio) => flip === 1 ? vw * ratio : vw * (1 - ratio);
+  const jitter = (amp) => (Math.random() - 0.5) * amp;
+
+  function catmullRom(pts, u) {
+    const n = pts.length - 1;
+    const s = Math.max(0, Math.min(n - 1e-6, u * n));
+    const i = Math.floor(s);
+    const t = s - i;
+    const p0 = pts[Math.max(0, i - 1)];
+    const p1 = pts[i];
+    const p2 = pts[Math.min(n, i + 1)];
+    const p3 = pts[Math.min(n, i + 2)];
+    const t2 = t * t;
+    const t3 = t2 * t;
+    return {
+      x: 0.5 * ((2 * p1.x) + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3),
+      y: 0.5 * ((2 * p1.y) + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3)
+    };
+  }
+
+  // Two distinct butterflies with lively sweeping paths (~5.8s total, matching firework duration)
+  const butterflies = [
+    {
+      delay: 0.0,
+      dur: 5.65,
+      size: 21,
+      flapSpeed: 19.5,
+      flapOffset: 0.0,
+      bobAmp: 5.5,
+      wingInner: isLight ? "#F59E0B" : "#FFD700",
+      wingMid:   isLight ? "#FB7185" : "#FF7A59",
+      wingOuter: isLight ? "#EC4899" : "#FF4F9A",
+      borderCol: isLight ? "#7C2D12" : "#581C87",
+      spotCol:   "#FFFBEB",
+      sparkCol:  isLight ? "#F59E0B" : "#FFE066",
+      prevX: originX,
+      prevY: originY,
+      angle: -Math.PI * 0.35,
+      dustTimer: 0,
+      pts: [
+        { x: originX - 8 * flip, y: originY },
+        { x: fx(0.80) + jitter(24), y: vh * 0.43 + jitter(24) },
+        { x: fx(0.72) + jitter(24), y: vh * 0.20 + jitter(20) },
+        { x: fx(0.24) + jitter(24), y: vh * 0.25 + jitter(24) },
+        { x: fx(0.32) + jitter(24), y: vh * 0.45 + jitter(24) },
+        { x: fx(0.76) + jitter(22), y: vh * 0.29 + jitter(20) },
+        { x: fx(0.64) + jitter(24), y: vh * 0.11 + jitter(16) }
       ]
-    : [
-        "#FFD700", "#FFF066", "#FF5CA8", "#FFBF24",
-        "#FFE047", "#FF8A2B", "#FFD700", "#34E89E",
-        "#38BDF8", "#FF6BB5", "#FFE873", "#C084FC"
-      ];
-
-  const startX = vw * 0.5;
-  const startY = vh + 12;
-  const apexX = vw * 0.5;
-  const apexY = Math.max(54, vh * 0.13);
-  const launchDur = 0.48; // 1 single rising stem reaches the top cleanly
-
-  // 5 aerial flash positions in upper sky synced 1:1 with the 5 playGunshot times (0, 0.16, 0.32, 0.48, 0.64s)
-  const burstPlans = [
-    { x: vw * 0.50, y: apexY,                    delay: 0.00, accent: isLight ? "#D97706" : "#FFD700", fired: false },
-    { x: vw * 0.23, y: Math.max(82, vh * 0.20),  delay: 0.16, accent: isLight ? "#EC4899" : "#FF5CA8", fired: false },
-    { x: vw * 0.77, y: Math.max(78, vh * 0.19),  delay: 0.32, accent: isLight ? "#EAB308" : "#FFF066", fired: false },
-    { x: vw * 0.34, y: Math.max(118, vh * 0.27), delay: 0.48, accent: isLight ? "#10B981" : "#34E89E", fired: false },
-    { x: vw * 0.66, y: Math.max(114, vh * 0.26), delay: 0.64, accent: isLight ? "#0EA5E9" : "#38BDF8", fired: false }
+    },
+    {
+      delay: 0.22,
+      dur: 5.75,
+      size: 18.5,
+      flapSpeed: 22.0,
+      flapOffset: 1.7,
+      bobAmp: 5.0,
+      wingInner: isLight ? "#0EA5E9" : "#38BDF8",
+      wingMid:   isLight ? "#10B981" : "#34E89E",
+      wingOuter: isLight ? "#EAB308" : "#FFF066",
+      borderCol: isLight ? "#0C4A6E" : "#1E3A8A",
+      spotCol:   "#FFFFFF",
+      sparkCol:  isLight ? "#0EA5E9" : "#7DD3FC",
+      prevX: originX,
+      prevY: originY,
+      angle: -Math.PI * 0.65,
+      dustTimer: 0,
+      pts: [
+        { x: originX + 10 * flip, y: originY + 6 },
+        { x: fx(0.18) + jitter(24), y: vh * 0.47 + jitter(24) },
+        { x: fx(0.25) + jitter(24), y: vh * 0.25 + jitter(20) },
+        { x: fx(0.72) + jitter(24), y: vh * 0.34 + jitter(24) },
+        { x: fx(0.65) + jitter(24), y: vh * 0.18 + jitter(20) },
+        { x: fx(0.24) + jitter(22), y: vh * 0.28 + jitter(20) },
+        { x: fx(0.34) + jitter(24), y: vh * 0.10 + jitter(16) }
+      ]
+    }
   ];
 
-  let phase = "launch"; // 'launch' -> 'burst'
+  const motes = [];
+
+  function drawWingSide(b, side, flapScale) {
+    const s = b.size;
+    ctx.save();
+    ctx.scale(side * flapScale, 1);
+
+    // Wing gradient from body outward to tips
+    const grad = ctx.createRadialGradient(s * 0.18, -s * 0.12, s * 0.08, s * 0.55, 0, s * 1.18);
+    grad.addColorStop(0, b.wingInner);
+    grad.addColorStop(0.55, b.wingMid);
+    grad.addColorStop(1, b.wingOuter);
+
+    // Upper forewing
+    ctx.beginPath();
+    ctx.moveTo(0, -s * 0.10);
+    ctx.bezierCurveTo(s * 0.36, -s * 0.96, s * 1.24, -s * 0.88, s * 1.10, -s * 0.16);
+    ctx.bezierCurveTo(s * 1.00, s * 0.16, s * 0.42, s * 0.16, 0, s * 0.06);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.lineWidth = 1.05;
+    ctx.strokeStyle = b.borderCol;
+    ctx.stroke();
+
+    // Lower hindwing
+    ctx.beginPath();
+    ctx.moveTo(0, s * 0.05);
+    ctx.bezierCurveTo(s * 0.58, s * 0.04, s * 0.96, s * 0.42, s * 0.72, s * 0.76);
+    ctx.bezierCurveTo(s * 0.46, s * 0.96, s * 0.14, s * 0.62, 0, s * 0.28);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.stroke();
+
+    // Delicate inner vein highlights & luminous wing spots
+    ctx.fillStyle = b.spotCol;
+    ctx.globalAlpha *= 0.88;
+    ctx.beginPath();
+    ctx.ellipse(s * 0.68, -s * 0.36, s * 0.15, s * 0.10, -0.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(s * 0.45, s * 0.44, s * 0.085, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawButterfly(b, x, y, heading, flapPhase, alpha) {
+    const s = b.size;
+    // Realistic wingbeat: opens wide, folds steeply on upstroke
+    const wave = Math.sin(flapPhase);
+    const flapScale = 0.16 + 0.84 * Math.abs(wave);
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(heading + Math.PI * 0.5);
+    ctx.globalAlpha = alpha;
+
+    // Subtle soft aura behind butterfly
+    const aura = ctx.createRadialGradient(0, 0, 2, 0, 0, s * 1.45);
+    aura.addColorStop(0, isLight ? "rgba(255, 250, 220, 0.36)" : "rgba(255, 245, 200, 0.26)");
+    aura.addColorStop(1, "rgba(255, 255, 255, 0)");
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(0, 0, s * 1.45, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Left & right articulated wings
+    drawWingSide(b, -1, flapScale);
+    drawWingSide(b, 1, flapScale);
+
+    // Slender thorax & abdomen
+    ctx.fillStyle = b.borderCol;
+    ctx.beginPath();
+    ctx.ellipse(0, s * 0.06, s * 0.10, s * 0.42, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Head
+    ctx.beginPath();
+    ctx.arc(0, -s * 0.36, s * 0.11, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Curled antennae
+    ctx.strokeStyle = b.borderCol;
+    ctx.lineWidth = 1.1;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.03, -s * 0.42);
+    ctx.quadraticCurveTo(-s * 0.22, -s * 0.72, -s * 0.32, -s * 0.68);
+    ctx.moveTo(s * 0.03, -s * 0.42);
+    ctx.quadraticCurveTo(s * 0.22, -s * 0.72, s * 0.32, -s * 0.68);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
   let elapsed = 0;
-  let burstElapsed = 0;
-  let colorCursor = 0;
-  const rocketTrail = [];
-  const sparks = [];
-  const flashes = [];
-
-  function nextColor() {
-    const col = palette[colorCursor % palette.length];
-    colorCursor++;
-    return col;
-  }
-
-  function spawnAerialSpot(plan, spotIdx) {
-    const bx = plan.x;
-    const by = plan.y;
-    const scale = Math.min(vw, vh);
-
-    // Bright "번쩍!" flash + 4-point star glint + shockwave ring
-    flashes.push({
-      x: bx,
-      y: by,
-      color: plan.accent,
-      age: 0,
-      dur: 0.44
-    });
-
-    // Outer chrysanthemum ring (expands cleanly, hovers momentarily, then drifts slowly to bottom)
-    const outerN = spotIdx === 0 ? 30 : 24;
-    for (let i = 0; i < outerN; i++) {
-      const ang = (Math.PI * 2 * i) / outerN + (Math.random() - 0.5) * 0.13;
-      const spd = scale * (0.48 + Math.random() * 0.42);
-      // Favor spot accent + golden/yellow hues + full festive mix
-      const col = (i % 3 === 0) ? (isLight ? "#EAB308" : "#FFD700")
-                : (i % 4 === 1) ? plan.accent
-                : nextColor();
-      sparks.push({
-        x: bx,
-        y: by,
-        vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd,
-        color: col,
-        size: 2.1 + Math.random() * 1.9,
-        life: 5.4 + Math.random() * 1.4,
-        age: 0,
-        termVy: vh * (0.19 + Math.random() * 0.08),
-        swayPhase: Math.random() * Math.PI * 2,
-        swayAmp: 12 + Math.random() * 16,
-        swayFreq: 1.5 + Math.random() * 1.2,
-        twinkle: Math.random() * Math.PI * 2,
-        maxTrail: 11,
-        isRocketEmber: false,
-        trail: [{ x: bx, y: by }]
-      });
-    }
-
-    // Inner golden-yellow glittering core sparks
-    const innerN = spotIdx === 0 ? 14 : 10;
-    for (let i = 0; i < innerN; i++) {
-      const ang = (Math.PI * 2 * i) / innerN + (Math.random() - 0.5) * 0.22;
-      const spd = scale * (0.20 + Math.random() * 0.22);
-      const col = (i % 2 === 0) ? (isLight ? "#D97706" : "#FFF066") : (isLight ? "#F59E0B" : "#FFD700");
-      sparks.push({
-        x: bx,
-        y: by,
-        vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd,
-        color: col,
-        size: 1.8 + Math.random() * 1.2,
-        life: 5.0 + Math.random() * 1.3,
-        age: 0,
-        termVy: vh * (0.17 + Math.random() * 0.07),
-        swayPhase: Math.random() * Math.PI * 2,
-        swayAmp: 10 + Math.random() * 14,
-        swayFreq: 1.4 + Math.random() * 1.0,
-        twinkle: Math.random() * Math.PI * 2,
-        maxTrail: 8,
-        isRocketEmber: false,
-        trail: [{ x: bx, y: by }]
-      });
-    }
-  }
-
   let prevTs = performance.now();
+
   function tick(now) {
     const dt = Math.min(0.04, Math.max(0.008, (now - prevTs) / 1000));
     prevTs = now;
@@ -8499,227 +8592,91 @@ function launchRevolverFirework() {
 
     ctx.clearRect(0, 0, vw, vh);
 
-    if (phase === "launch") {
-      const u = Math.min(1, elapsed / launchDur);
-      const ease = 1 - Math.pow(1 - u, 2.2);
-      const rx = startX + (apexX - startX) * ease;
-      const ry = startY + (apexY - startY) * ease;
+    let anyAlive = false;
 
-      rocketTrail.push({ x: rx, y: ry });
-      if (rocketTrail.length > 16) rocketTrail.shift();
+    for (let i = 0; i < butterflies.length; i++) {
+      const b = butterflies[i];
+      const localT = elapsed - b.delay;
+      if (localT < 0) {
+        anyAlive = true;
+        continue;
+      }
+      if (localT >= b.dur) continue;
+      anyAlive = true;
 
-      // Subtle golden embers trailing behind the single ascending stem
-      if (Math.random() < 0.72) {
-        sparks.push({
-          x: rx + (Math.random() - 0.5) * 3,
-          y: ry + 6,
-          vx: (Math.random() - 0.5) * 24,
-          vy: 45 + Math.random() * 55,
-          color: isLight ? "#EAB308" : "#FFE047",
-          size: 1.4 + Math.random() * 0.9,
-          life: 0.34 + Math.random() * 0.16,
+      const u = localT / b.dur;
+      // Gentle ease-out pacing so butterflies glide slowly as they prepare to vanish
+      const easeU = u < 0.82 ? u : 0.82 + (u - 0.82) * 0.92;
+      const base = catmullRom(b.pts, Math.min(0.999, easeU));
+
+      // Subtle rhythmic flutter bob synced to wingbeat
+      const flapPhase = localT * b.flapSpeed + b.flapOffset;
+      const bobY = Math.cos(flapPhase) * b.bobAmp;
+      const bobX = Math.sin(flapPhase * 0.5) * (b.bobAmp * 0.55);
+      const x = base.x + bobX;
+      const y = base.y + bobY;
+
+      // Smoothly orient butterfly along instantaneous flight velocity
+      const dx = x - b.prevX;
+      const dy = y - b.prevY;
+      if (Math.hypot(dx, dy) > 0.35 && localT > 0.02) {
+        const targetAng = Math.atan2(dy, dx);
+        let diff = targetAng - b.angle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        b.angle += diff * Math.min(1, dt * 11);
+      }
+      b.prevX = x;
+      b.prevY = y;
+
+      // Smooth fade-in (first 0.45s) & gentle disappearance (last 1.15s)
+      const fadeIn = Math.min(1, localT / 0.45);
+      const fadeOut = localT > (b.dur - 1.15) ? Math.max(0, (b.dur - localT) / 1.15) : 1;
+      const alpha = fadeIn * fadeOut;
+
+      // Shed delicate sparkling dust motes behind wings
+      b.dustTimer += dt;
+      if (b.dustTimer >= 0.075 && alpha > 0.15) {
+        b.dustTimer = 0;
+        motes.push({
+          x: x + (Math.random() - 0.5) * 14,
+          y: y + (Math.random() - 0.5) * 14,
+          vx: (Math.random() - 0.5) * 16,
+          vy: 10 + Math.random() * 18,
+          r: 1.4 + Math.random() * 1.9,
+          color: Math.random() < 0.4 ? b.spotCol : b.sparkCol,
           age: 0,
-          termVy: 180,
-          swayPhase: 0,
-          swayAmp: 0,
-          swayFreq: 0,
-          twinkle: Math.random() * Math.PI * 2,
-          maxTrail: 6,
-          isRocketEmber: true,
-          trail: [{ x: rx, y: ry + 6 }]
+          life: 0.75 + Math.random() * 0.55,
+          twinkle: Math.random() * Math.PI * 2
         });
       }
 
-      // Draw single clean golden-white rising stem
-      if (rocketTrail.length > 1) {
-        for (let i = 1; i < rocketTrail.length; i++) {
-          const p0 = rocketTrail[i - 1];
-          const p1 = rocketTrail[i];
-          const frac = i / rocketTrail.length;
-          ctx.beginPath();
-          ctx.moveTo(p0.x, p0.y);
-          ctx.lineTo(p1.x, p1.y);
-          ctx.strokeStyle = isLight
-            ? `rgba(217, 119, 6, ${(frac * 0.88).toFixed(2)})`
-            : `rgba(255, 224, 71, ${(frac * 0.94).toFixed(2)})`;
-          ctx.lineWidth = 1.6 + frac * 4.0;
-          ctx.lineCap = "round";
-          ctx.stroke();
-        }
-      }
-
-      // Bright golden-white rocket tip
-      const headGrad = ctx.createRadialGradient(rx, ry, 0, rx, ry, 14);
-      headGrad.addColorStop(0, "#FFFFFF");
-      headGrad.addColorStop(0.45, isLight ? "#F59E0B" : "#FFD700");
-      headGrad.addColorStop(1, "rgba(255, 215, 0, 0)");
-      ctx.fillStyle = headGrad;
-      ctx.beginPath();
-      ctx.arc(rx, ry, 14, 0, Math.PI * 2);
-      ctx.fill();
-
-      if (u >= 1) {
-        phase = "burst";
-        burstElapsed = 0;
-        // Fire the exact 5 flower-firework shots synced to the 5 aerial flashes
-        playRevolverFireworkBurst();
-      }
+      drawButterfly(b, x, y, b.angle, flapPhase, alpha);
     }
 
-    if (phase === "burst") {
-      burstElapsed += dt;
-      for (let b = 0; b < burstPlans.length; b++) {
-        const bp = burstPlans[b];
-        if (!bp.fired && burstElapsed >= bp.delay) {
-          bp.fired = true;
-          spawnAerialSpot(bp, b);
-        }
-      }
-    }
-
-    // Render "번쩍!" aerial flashes (bright white-gold core + 4-point star glint + expanding ring)
-    for (let i = flashes.length - 1; i >= 0; i--) {
-      const f = flashes[i];
-      f.age += dt;
-      if (f.age >= f.dur) {
-        flashes.splice(i, 1);
+    // Update & render floating shimmer dust motes
+    for (let i = motes.length - 1; i >= 0; i--) {
+      const m = motes[i];
+      m.age += dt;
+      if (m.age >= m.life) {
+        motes.splice(i, 1);
         continue;
       }
-      const p = f.age / f.dur;
-      const inv = 1 - p;
-
-      // 1. Dazzling radial flash glow
-      const rad = 18 + p * 74;
-      const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, rad);
-      g.addColorStop(0, `rgba(255, 255, 255, ${Math.min(1, inv * 1.45).toFixed(2)})`);
-      g.addColorStop(0.32, isLight
-        ? `rgba(234, 179, 8, ${(inv * 0.78).toFixed(2)})`
-        : `rgba(255, 232, 102, ${(inv * 0.85).toFixed(2)})`);
-      g.addColorStop(1, "rgba(255, 215, 0, 0)");
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(f.x, f.y, rad, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 2. Sharp 4-point star glint ("번쩍!" cross rays)
-      if (p < 0.65) {
-        const gp = 1 - p / 0.65;
-        const rayLen = (26 + p * 38) * (0.65 + 0.35 * gp);
-        ctx.save();
-        ctx.globalAlpha = gp * 0.95;
-        ctx.strokeStyle = isLight ? "#FEF08A" : "#FFFFFF";
-        ctx.lineCap = "round";
-        ctx.lineWidth = Math.max(1.2, 3.2 * gp);
-        ctx.beginPath();
-        ctx.moveTo(f.x - rayLen, f.y);
-        ctx.lineTo(f.x + rayLen, f.y);
-        ctx.moveTo(f.x, f.y - rayLen);
-        ctx.lineTo(f.x, f.y + rayLen);
-        ctx.stroke();
-
-        const diag = rayLen * 0.56;
-        ctx.lineWidth = Math.max(0.9, 2.0 * gp);
-        ctx.strokeStyle = f.color;
-        ctx.beginPath();
-        ctx.moveTo(f.x - diag, f.y - diag);
-        ctx.lineTo(f.x + diag, f.y + diag);
-        ctx.moveTo(f.x + diag, f.y - diag);
-        ctx.lineTo(f.x - diag, f.y + diag);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // 3. Expanding shockwave ring
-      const ringR = 10 + p * 78;
+      m.x += m.vx * dt;
+      m.y += m.vy * dt;
+      m.vx *= 0.98;
+      const p = m.age / m.life;
+      const a = (1 - p) * (0.65 + 0.35 * Math.sin(m.twinkle + m.age * 16));
       ctx.save();
-      ctx.globalAlpha = inv * 0.88;
+      ctx.globalAlpha = Math.max(0, a);
+      ctx.fillStyle = m.color;
       ctx.beginPath();
-      ctx.arc(f.x, f.y, ringR, 0, Math.PI * 2);
-      ctx.strokeStyle = f.color;
-      ctx.lineWidth = Math.max(1.0, 2.5 * inv);
-      ctx.stroke();
+      ctx.arc(m.x, m.y, m.r * (1 - p * 0.45), 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
     }
 
-    // Update & render all firework sparks (bloom -> momentary hover -> slow gentle fall to bottom)
-    const framePow = dt * 60;
-    for (let i = sparks.length - 1; i >= 0; i--) {
-      const p = sparks[i];
-      p.age += dt;
-      const tailTopY = p.trail.length ? p.trail[0].y : p.y;
-      if (p.age >= p.life || (!p.isRocketEmber && tailTopY > vh + 24)) {
-        sparks.splice(i, 1);
-        continue;
-      }
-
-      if (p.isRocketEmber) {
-        p.vx *= Math.pow(0.96, framePow);
-        p.vy = p.vy * Math.pow(0.97, framePow) + 220 * dt;
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-      } else if (p.age < 0.45) {
-        // Stage 1: Crisp aerial starburst expansion + strong drag so it blooms & pauses instead of pouring immediately
-        const drag = Math.pow(0.935, framePow);
-        p.vx *= drag;
-        p.vy = p.vy * drag + 30 * dt;
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-      } else {
-        // Stage 2: Gentle slow floating descent ("서서히 낙하") all the way down to bottom edge
-        p.vx *= Math.pow(0.972, framePow);
-        p.vy = Math.min(p.termVy, p.vy + (vh * 0.17) * dt);
-        const sway = Math.cos(p.swayPhase + p.age * p.swayFreq) * p.swayAmp;
-        p.x += (p.vx + sway) * dt;
-        p.y += p.vy * dt;
-      }
-
-      p.trail.push({ x: p.x, y: p.y });
-      if (p.trail.length > p.maxTrail) p.trail.shift();
-
-      const progress = p.age / p.life;
-      const flicker = 0.78 + 0.22 * Math.sin(p.twinkle + p.age * 24);
-      let baseFade = 1;
-      if (p.isRocketEmber) {
-        baseFade = 1 - Math.pow(progress, 1.4);
-      } else {
-        const lifeFade = progress < 0.78 ? 1 : (1 - (progress - 0.78) / 0.22);
-        const edgeFade = p.y > vh - 36 ? Math.max(0, 1 - (p.y - (vh - 36)) / 68) : 1;
-        baseFade = Math.min(lifeFade, edgeFade);
-      }
-      const alpha = Math.max(0, Math.min(1, baseFade * flicker));
-
-      if (p.trail.length > 1 && alpha > 0.01) {
-        ctx.save();
-        ctx.globalAlpha = alpha * 0.90;
-        ctx.strokeStyle = p.color;
-        ctx.lineWidth = Math.max(0.9, p.size * (1 - progress * 0.20));
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        ctx.beginPath();
-        ctx.moveTo(p.trail[0].x, p.trail[0].y);
-        for (let k = 1; k < p.trail.length; k++) {
-          ctx.lineTo(p.trail[k].x, p.trail[k].y);
-        }
-        ctx.stroke();
-
-        // Warm colored glow + bright sparkling head
-        ctx.globalAlpha = alpha * 0.42;
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, Math.max(2.1, p.size * 1.45), 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.globalAlpha = alpha;
-        ctx.fillStyle = isLight ? p.color : "#FFFFFF";
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, Math.max(1.0, p.size * 0.62), 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-    }
-
-    const allFired = burstPlans.every(bp => bp.fired);
-    if (phase === "launch" || !allFired || flashes.length > 0 || sparks.length > 0) {
+    if (anyAlive || motes.length > 0) {
       flowerShowerRaf = requestAnimationFrame(tick);
     } else {
       stopCelebrationFlowers();
