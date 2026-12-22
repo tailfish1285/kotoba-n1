@@ -3930,6 +3930,63 @@
   }
   .lt-res-start-btn:active { transform: scale(0.98); }
 
+  /* Level Test Finish: Straight-Up Small Car Dash + Flash & Left/Right Screen Split */
+  .lt-car-fx {
+    position: fixed;
+    inset: 0;
+    z-index: 98;
+    pointer-events: none;
+    overflow: hidden;
+    contain: layout style paint;
+  }
+  .lt-split-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 38% 100% at 50% 50%, color-mix(in srgb, var(--car-col, #6366F1) 34%, #080C18) 0%, #050812 72%);
+    opacity: 0;
+    will-change: opacity;
+  }
+  .lt-split-half {
+    position: absolute;
+    inset: 0;
+    background: var(--bg);
+    padding-top: var(--safe-top);
+    padding-bottom: calc(22px + var(--safe-bottom));
+    overflow: hidden;
+    will-change: transform;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .lt-split-half.left {
+    clip-path: inset(0 50% 0 0);
+    -webkit-clip-path: inset(0 50% 0 0);
+  }
+  .lt-split-half.right {
+    clip-path: inset(0 0 0 50%);
+    -webkit-clip-path: inset(0 0 0 50%);
+  }
+  .lt-split-half .lt-shell {
+    pointer-events: none;
+  }
+  .lt-split-flash {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 68% 90% at 50% 50%, rgba(255, 255, 255, 0.96) 0%, color-mix(in srgb, var(--car-col, #6366F1) 48%, rgba(255, 255, 255, 0.65)) 42%, rgba(255, 255, 255, 0.22) 100%);
+    opacity: 0;
+    will-change: opacity;
+  }
+  .lt-car-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+  }
+
   /* Celebratory Firework Flower Burst (1회독 완독 축포 + 불꽃놀이 꽃잎 효과) */
   .flower-shower {
     position: fixed;
@@ -10652,6 +10709,7 @@ function showLtPanel(name) {
 }
 
 function openLevelTest(isFirstLaunch = false) {
+  stopLevelTestCarFx();
   clearTimeout(ltSession.autoTimer);
   if (!isFirstLaunch) playSfx("lt_open");
   showLtPanel("intro");
@@ -10660,6 +10718,7 @@ function openLevelTest(isFirstLaunch = false) {
 }
 
 function skipLevelTest() {
+  stopLevelTestCarFx();
   clearTimeout(ltSession.autoTimer);
   playSfx("lt_skip");
   if (window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (e) {} }
@@ -10677,6 +10736,7 @@ function skipLevelTest() {
 }
 
 function startLevelTestQuiz() {
+  stopLevelTestCarFx();
   clearTimeout(ltSession.autoTimer);
   playSfx("lt_start");
   ltSession = {
@@ -10786,9 +10846,538 @@ function answerLevelTest(choiceIdx) {
   }, 190);
 }
 
+// =========================================================================
+// Level Test Complete Effect: Small Car Straight-Up Dash + Flash & L/R Split
+// =========================================================================
+const ltCarFx = {
+  raf: null,
+  finishChimeTimer: null,
+  overlayEl: null,
+  hiddenShell: null,
+  origOverflow: ""
+};
+
+function stopLevelTestCarFx() {
+  if (ltCarFx.raf) {
+    cancelAnimationFrame(ltCarFx.raf);
+    ltCarFx.raf = null;
+  }
+  clearTimeout(ltCarFx.finishChimeTimer);
+  ltCarFx.finishChimeTimer = null;
+  if (ltCarFx.overlayEl && ltCarFx.overlayEl.parentNode) {
+    ltCarFx.overlayEl.parentNode.removeChild(ltCarFx.overlayEl);
+  }
+  ltCarFx.overlayEl = null;
+  if (ltCarFx.hiddenShell) {
+    ltCarFx.hiddenShell.style.visibility = "";
+    ltCarFx.hiddenShell = null;
+  }
+  const ov = document.getElementById("levelTestOverlay");
+  if (ov) ov.style.overflowY = "";
+}
+
+function playLevelTestCarDashSfx() {
+  if (!state.sfx) return;
+  try {
+    const ctx = getAudioCtx();
+    const now = ctx.currentTime + 0.01;
+    const noiseBuf = getRevolverNoiseBuffer(ctx);
+
+    // 1. Sporty mini-car engine rev & rising speed sweep (0.0s -> 1.15s)
+    const eng = ctx.createOscillator();
+    const eng2 = ctx.createOscillator();
+    const engFlt = ctx.createBiquadFilter();
+    const engGain = ctx.createGain();
+    eng.type = "sawtooth";
+    eng2.type = "triangle";
+    eng.frequency.setValueAtTime(105, now);
+    eng.frequency.exponentialRampToValueAtTime(340, now + 0.45);
+    eng.frequency.exponentialRampToValueAtTime(640, now + 1.05);
+    eng2.frequency.setValueAtTime(210, now);
+    eng2.frequency.exponentialRampToValueAtTime(680, now + 0.45);
+    eng2.frequency.exponentialRampToValueAtTime(1180, now + 1.05);
+
+    engFlt.type = "lowpass";
+    engFlt.Q.setValueAtTime(2.6, now);
+    engFlt.frequency.setValueAtTime(420, now);
+    engFlt.frequency.exponentialRampToValueAtTime(2600, now + 0.55);
+    engFlt.frequency.exponentialRampToValueAtTime(880, now + 1.18);
+
+    engGain.gain.setValueAtTime(0.0001, now);
+    engGain.gain.linearRampToValueAtTime(0.085, now + 0.08);
+    engGain.gain.setValueAtTime(0.095, now + 0.55);
+    engGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.18);
+
+    eng.connect(engFlt);
+    eng2.connect(engFlt);
+    engFlt.connect(engGain);
+    engGain.connect(ctx.destination);
+    eng.start(now);
+    eng2.start(now);
+    eng.stop(now + 1.22);
+    eng2.stop(now + 1.22);
+
+    // 2. Crisp air-rush whoosh as car streaks upward
+    const wSrc = ctx.createBufferSource();
+    wSrc.buffer = noiseBuf;
+    wSrc.loop = true;
+    const wFlt = ctx.createBiquadFilter();
+    wFlt.type = "bandpass";
+    wFlt.Q.setValueAtTime(1.5, now);
+    wFlt.frequency.setValueAtTime(360, now);
+    wFlt.frequency.exponentialRampToValueAtTime(2900, now + 0.52);
+    wFlt.frequency.exponentialRampToValueAtTime(720, now + 1.15);
+    const wGain = ctx.createGain();
+    wGain.gain.setValueAtTime(0.0001, now);
+    wGain.gain.linearRampToValueAtTime(0.095, now + 0.25);
+    wGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.15);
+    wSrc.connect(wFlt);
+    wFlt.connect(wGain);
+    wGain.connect(ctx.destination);
+    wSrc.start(now);
+    wSrc.stop(now + 1.20);
+
+    // 3. Electric flash-split shimmer ("번쩍!") synced to screen split peak (~0.38s)
+    const ft = now + 0.37;
+    [1318.51, 1760.0, 2637.02].forEach((freq, i) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(freq, ft + i * 0.015);
+      o.frequency.exponentialRampToValueAtTime(freq * 1.04, ft + 0.28);
+      g.gain.setValueAtTime(0.0001, ft + i * 0.015);
+      g.gain.linearRampToValueAtTime(0.052 - i * 0.01, ft + i * 0.015 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, ft + 0.34);
+      o.connect(g);
+      g.connect(ctx.destination);
+      o.start(ft + i * 0.015);
+      o.stop(ft + 0.36);
+    });
+  } catch (e) {}
+}
+
+function launchLevelTestCarSplit(cat) {
+  stopLevelTestCarFx();
+  const ov = document.getElementById("levelTestOverlay");
+  const realShell = ov ? ov.querySelector(".lt-shell") : null;
+  if (!ov || !realShell || !ov.classList.contains("open")) {
+    playSfx("lt_finish");
+    return;
+  }
+
+  const accentColor = (cat && cat.color) ? cat.color : "#6366F1";
+  const vw = window.innerWidth || 390;
+  const vh = window.innerHeight || 844;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  // Clone rendered result screen into left & right split halves (strip IDs/handlers)
+  function makeCleanShellClone() {
+    const clone = realShell.cloneNode(true);
+    clone.removeAttribute("id");
+    clone.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
+    clone.querySelectorAll("[onclick]").forEach(el => el.removeAttribute("onclick"));
+    return clone;
+  }
+
+  const fxRoot = document.createElement("div");
+  fxRoot.className = "lt-car-fx";
+  fxRoot.style.setProperty("--car-col", accentColor);
+
+  const bgLayer = document.createElement("div");
+  bgLayer.className = "lt-split-bg";
+
+  const leftHalf = document.createElement("div");
+  leftHalf.className = "lt-split-half left";
+  leftHalf.appendChild(makeCleanShellClone());
+
+  const rightHalf = document.createElement("div");
+  rightHalf.className = "lt-split-half right";
+  rightHalf.appendChild(makeCleanShellClone());
+
+  const flashLayer = document.createElement("div");
+  flashLayer.className = "lt-split-flash";
+
+  const canvas = document.createElement("canvas");
+  canvas.className = "lt-car-canvas";
+  canvas.width = Math.round(vw * dpr);
+  canvas.height = Math.round(vh * dpr);
+
+  fxRoot.appendChild(bgLayer);
+  fxRoot.appendChild(leftHalf);
+  fxRoot.appendChild(rightHalf);
+  fxRoot.appendChild(flashLayer);
+  fxRoot.appendChild(canvas);
+  document.body.appendChild(fxRoot);
+
+  // Temporarily hide real shell while identical split halves animate, then restore seamlessly
+  ov.scrollTop = 0;
+  ov.style.overflowY = "hidden";
+  realShell.style.visibility = "hidden";
+  ltCarFx.overlayEl = fxRoot;
+  ltCarFx.hiddenShell = realShell;
+
+  playLevelTestCarDashSfx();
+  // Celebratory finish chime right as the split screen glides back together
+  ltCarFx.finishChimeTimer = setTimeout(() => {
+    playSfx("lt_finish");
+  }, 1480);
+
+  const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    stopLevelTestCarFx();
+    return;
+  }
+  ctx.scale(dpr, dpr);
+
+  const centerX = vw * 0.5;
+  const maxSplit = Math.min(72, Math.max(44, vw * 0.155));
+  const carDur = 1.22;
+  const totalDur = 1.84;
+
+  // Dynamic visual particles: sparks & hyperspeed streaks
+  const sparks = [];
+  const streaks = [];
+  for (let i = 0; i < 24; i++) {
+    streaks.push({
+      x: centerX + (Math.random() - 0.5) * (maxSplit * 2.2),
+      y: Math.random() * vh,
+      len: 28 + Math.random() * 58,
+      speed: 780 + Math.random() * 640,
+      w: 1.0 + Math.random() * 1.6,
+      white: Math.random() < 0.5
+    });
+  }
+
+  function carProgress(t) {
+    const p = Math.max(0, Math.min(1, t / carDur));
+    return 0.15 * p + 0.85 * Math.pow(p, 1.65);
+  }
+
+  function calcSplitPx(t) {
+    if (t < 0.24) return 0;
+    if (t < 0.52) {
+      const u = (t - 0.24) / 0.28;
+      return maxSplit * (1 - Math.pow(1 - u, 3));
+    }
+    if (t < 1.24) {
+      return maxSplit + Math.sin((t - 0.52) * 14) * 1.8;
+    }
+    if (t < 1.74) {
+      const u = (t - 1.24) / 0.50;
+      const e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+      return maxSplit * (1 - e);
+    }
+    return 0;
+  }
+
+  function calcFlashAlpha(t) {
+    if (t >= 0.34 && t <= 0.68) {
+      if (t < 0.42) return ((t - 0.34) / 0.08) * 0.84;
+      const u = (t - 0.42) / 0.26;
+      return 0.84 * Math.pow(1 - u, 2.2);
+    }
+    return 0;
+  }
+
+  function roundRectPath(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function drawSmallSportsCar(x, y, t) {
+    const cw = 32;
+    const ch = 62;
+    const hw = cw * 0.5;
+    const hh = ch * 0.5;
+
+    ctx.save();
+    ctx.translate(x, y);
+
+    // 1. Volumetric upward headlight cones
+    [-9, 9].forEach(lx => {
+      const beam = ctx.createLinearGradient(lx, -hh, lx, -hh - 135);
+      beam.addColorStop(0, "rgba(255, 252, 224, 0.72)");
+      beam.addColorStop(0.42, "rgba(255, 248, 200, 0.22)");
+      beam.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = beam;
+      ctx.beginPath();
+      ctx.moveTo(lx - 4, -hh + 2);
+      ctx.lineTo(lx + 4, -hh + 2);
+      ctx.lineTo(lx + 24, -hh - 135);
+      ctx.lineTo(lx - 24, -hh - 135);
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    // 2. Twin nitro turbo exhaust flames shooting downward
+    const flicker = 0.82 + 0.34 * Math.sin(t * 72);
+    [-6.5, 6.5].forEach(ex => {
+      const flLen = (32 + 18 * Math.min(1, t * 2.2)) * flicker;
+      const fg = ctx.createLinearGradient(ex, hh - 2, ex, hh + flLen);
+      fg.addColorStop(0, "#FFFFFF");
+      fg.addColorStop(0.28, "#38BDF8");
+      fg.addColorStop(0.68, accentColor);
+      fg.addColorStop(1, "rgba(255, 160, 40, 0)");
+      ctx.fillStyle = fg;
+      ctx.beginPath();
+      ctx.moveTo(ex - 3.6, hh - 1);
+      ctx.quadraticCurveTo(ex, hh + flLen, ex + 3.6, hh - 1);
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    // 3. Soft neon underglow around car
+    const glow = ctx.createRadialGradient(0, 0, 6, 0, 0, 46);
+    glow.addColorStop(0, accentColor);
+    glow.addColorStop(0.45, "rgba(255, 255, 255, 0.22)");
+    glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.save();
+    ctx.globalAlpha = 0.48;
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.ellipse(0, 2, 34, 48, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // 4. Four dark tires
+    ctx.fillStyle = "#0F172A";
+    [[-hw - 2.5, -hh + 9], [hw - 2.5, -hh + 9], [-hw - 2.5, hh - 21], [hw - 2.5, hh - 21]].forEach(([wx, wy]) => {
+      roundRectPath(wx, wy, 5, 13, 2);
+      ctx.fill();
+    });
+
+    // 5. Sleek aerodynamic chassis body
+    const bodyGrad = ctx.createLinearGradient(-hw, -hh, hw, hh);
+    bodyGrad.addColorStop(0, "#FFFFFF");
+    bodyGrad.addColorStop(0.18, accentColor);
+    bodyGrad.addColorStop(0.82, accentColor);
+    bodyGrad.addColorStop(1, "#0F172A");
+    roundRectPath(-hw, -hh, cw, ch, 11);
+    ctx.fillStyle = bodyGrad;
+    ctx.fill();
+    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.78)";
+    ctx.stroke();
+
+    // 6. Twin white racing stripes down hood & roof
+    ctx.fillStyle = "rgba(255, 255, 255, 0.82)";
+    ctx.fillRect(-3.6, -hh + 2, 2.2, ch - 6);
+    ctx.fillRect(1.4, -hh + 2, 2.2, ch - 6);
+
+    // 7. Curved tinted front windshield & rear glass
+    ctx.fillStyle = "#0B1222";
+    roundRectPath(-hw + 4, -hh + 14, cw - 8, 12, 4);
+    ctx.fill();
+    // Windshield sheen
+    ctx.fillStyle = "rgba(186, 230, 253, 0.42)";
+    ctx.fillRect(-hw + 6, -hh + 15.5, cw - 12, 3);
+
+    // Cabin roof panel
+    roundRectPath(-hw + 5, -hh + 25, cw - 10, 14, 3);
+    ctx.fillStyle = accentColor;
+    ctx.fill();
+    ctx.fillStyle = "rgba(255, 255, 255, 0.25)";
+    ctx.fillRect(-hw + 6, -hh + 26, cw - 12, 12);
+
+    // Rear window
+    ctx.fillStyle = "#0F172A";
+    roundRectPath(-hw + 5.5, hh - 19, cw - 11, 8, 2.5);
+    ctx.fill();
+
+    // 8. Rear racing spoiler wing
+    roundRectPath(-hw - 1, hh - 7.5, cw + 2, 4.5, 2);
+    ctx.fillStyle = "#0F172A";
+    ctx.fill();
+    ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
+    ctx.fillRect(-hw, hh - 6.5, cw, 1.3);
+
+    // 9. Glowing headlights & red tail lights
+    ctx.fillStyle = "#FFFBEB";
+    ctx.beginPath();
+    ctx.ellipse(-9, -hh + 3, 3.6, 2.2, 0, 0, Math.PI * 2);
+    ctx.ellipse(9, -hh + 3, 3.6, 2.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#FF3B5C";
+    ctx.fillRect(-11, hh - 2.5, 6.5, 2.2);
+    ctx.fillRect(4.5, hh - 2.5, 6.5, 2.2);
+
+    ctx.restore();
+  }
+
+  let elapsed = 0;
+  let prevTs = performance.now();
+  let sparkAccum = 0;
+
+  function tick(now) {
+    const dt = Math.min(0.04, Math.max(0.008, (now - prevTs) / 1000));
+    prevTs = now;
+    elapsed += dt;
+
+    if (elapsed >= totalDur) {
+      stopLevelTestCarFx();
+      return;
+    }
+
+    const u = carProgress(elapsed);
+    const carY = (vh + 58) - u * (vh + 175);
+    const carVisible = elapsed <= carDur + 0.05;
+    const splitPx = calcSplitPx(elapsed);
+    const splitRatio = maxSplit > 0 ? splitPx / maxSplit : 0;
+    const flashA = calcFlashAlpha(elapsed);
+
+    // Apply real left/right screen split transforms
+    const tilt = splitRatio * 0.65;
+    leftHalf.style.transform = `translate3d(${(-splitPx).toFixed(2)}px, 0, 0) rotate(${(-tilt).toFixed(2)}deg)`;
+    rightHalf.style.transform = `translate3d(${(splitPx).toFixed(2)}px, 0, 0) rotate(${(tilt).toFixed(2)}deg)`;
+    bgLayer.style.opacity = Math.min(1, splitRatio * 1.15).toFixed(3);
+    flashLayer.style.opacity = flashA.toFixed(3);
+
+    ctx.clearRect(0, 0, vw, vh);
+
+    // 1. Center rift glow & luminous split edge beams
+    if (splitPx > 0.4) {
+      const seamGrad = ctx.createLinearGradient(centerX - splitPx, 0, centerX + splitPx, 0);
+      seamGrad.addColorStop(0, accentColor);
+      seamGrad.addColorStop(0.5, "rgba(255, 255, 255, 0.28)");
+      seamGrad.addColorStop(1, accentColor);
+      ctx.save();
+      ctx.globalAlpha = 0.24 * splitRatio + flashA * 0.45;
+      ctx.fillStyle = seamGrad;
+      ctx.fillRect(centerX - splitPx, 0, splitPx * 2, vh);
+      ctx.restore();
+
+      // Glowing neon borders hugging the left and right cut edges
+      const edgeAlpha = Math.min(1, splitRatio * 0.92 + flashA * 0.5);
+      [-splitPx, splitPx].forEach(off => {
+        const ex = centerX + off;
+        ctx.save();
+        ctx.globalAlpha = edgeAlpha;
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.shadowColor = accentColor;
+        ctx.shadowBlur = 16;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(ex, 0);
+        ctx.lineTo(ex, vh);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // Downward hyperspeed wind lines inside the open rift
+      ctx.save();
+      for (let i = 0; i < streaks.length; i++) {
+        const st = streaks[i];
+        st.y += st.speed * dt;
+        if (st.y - st.len > vh) {
+          st.y = -Math.random() * 80;
+          st.x = centerX + (Math.random() - 0.5) * Math.max(18, splitPx * 1.85);
+        }
+        if (Math.abs(st.x - centerX) <= splitPx + 14) {
+          ctx.globalAlpha = (0.28 + 0.42 * splitRatio) * (st.white ? 0.9 : 0.75);
+          ctx.strokeStyle = st.white ? "#FFFFFF" : accentColor;
+          ctx.lineWidth = st.w;
+          ctx.beginPath();
+          ctx.moveTo(st.x, st.y);
+          ctx.lineTo(st.x, st.y - st.len);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    // 2. Dual neon tire boost trails trailing behind the car up the vertical center
+    const trailAlpha = elapsed < 1.25 ? 0.85 : Math.max(0, 0.85 * (1 - (elapsed - 1.25) / 0.42));
+    if (trailAlpha > 0.01) {
+      const topY = Math.max(-20, carY + 24);
+      const botY = Math.min(vh + 10, carY + 380);
+      if (botY > topY) {
+        [-11, 11].forEach(ox => {
+          const tg = ctx.createLinearGradient(0, topY, 0, botY);
+          tg.addColorStop(0, "#FFFFFF");
+          tg.addColorStop(0.22, accentColor);
+          tg.addColorStop(1, "rgba(255, 255, 255, 0)");
+          ctx.save();
+          ctx.globalAlpha = trailAlpha;
+          ctx.strokeStyle = tg;
+          ctx.shadowColor = accentColor;
+          ctx.shadowBlur = 10;
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.moveTo(centerX + ox, topY);
+          ctx.lineTo(centerX + ox, botY);
+          ctx.stroke();
+          ctx.restore();
+        });
+      }
+    }
+
+    // 3. Emit vibrant exhaust sparks & split-shock embers while car dashes upward
+    if (carVisible && carY < vh + 30 && carY > -60) {
+      sparkAccum += dt;
+      while (sparkAccum >= 0.016) {
+        sparkAccum -= 0.016;
+        for (let k = 0; k < 2; k++) {
+          const side = Math.random() < 0.5 ? -1 : 1;
+          sparks.push({
+            x: centerX + (Math.random() - 0.5) * 20,
+            y: carY + 28 + Math.random() * 10,
+            vx: side * (55 + Math.random() * 145),
+            vy: 90 + Math.random() * 240,
+            r: 1.5 + Math.random() * 2.5,
+            age: 0,
+            life: 0.34 + Math.random() * 0.28,
+            col: Math.random() < 0.4 ? "#FFFFFF" : (Math.random() < 0.55 ? "#FDE047" : accentColor)
+          });
+        }
+      }
+    }
+
+    // Update & render sparks
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const p = sparks[i];
+      p.age += dt;
+      if (p.age >= p.life) {
+        sparks.splice(i, 1);
+        continue;
+      }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vx *= 0.96;
+      const a = 1 - (p.age / p.life);
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.fillStyle = p.col;
+      ctx.shadowColor = p.col;
+      ctx.shadowBlur = 6;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r * (0.4 + 0.6 * a), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 4. Draw the small racing car streaking straight up!
+    if (carVisible) {
+      drawSmallSportsCar(centerX, carY, elapsed);
+    }
+
+    ltCarFx.raf = requestAnimationFrame(tick);
+  }
+
+  ltCarFx.raf = requestAnimationFrame(tick);
+}
+
 function finishLevelTest() {
   clearTimeout(ltSession.autoTimer);
-  playSfx("lt_finish");
 
   const total = ltSession.questions.length || 10;
   const pct = Math.round((ltSession.correct / total) * 100);
@@ -10886,9 +11475,11 @@ function finishLevelTest() {
 
   updateHubLevelTestBox();
   showLtPanel("result");
+  launchLevelTestCarSplit(cat);
 }
 
 function reviewLevelTestWrongWords() {
+  stopLevelTestCarFx();
   const uniqueWrong = Array.from(new Set(ltSession.wrongIndices || []));
   if (uniqueWrong.length === 0) return;
   playSfx("mock_review_wrong");
@@ -10910,6 +11501,7 @@ function reviewLevelTestWrongWords() {
 }
 
 function applyLevelTestAndStart(openDirectChapter) {
+  stopLevelTestCarFx();
   const lvlId = ltSession.assignedLevel || (state.levelTest && state.levelTest.level) || "n5";
   state.activeCat = lvlId;
   activeGroup = 0;
