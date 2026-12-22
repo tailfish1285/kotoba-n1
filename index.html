@@ -190,6 +190,195 @@
     background: var(--ok);
   }
 
+  /* Categorized Weak Words Modal (급수별 취약 단어 정리) */
+  .wk-summary-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: color-mix(in srgb, #F43F5E 12%, var(--bg-card));
+    border: 1.5px solid rgba(244, 63, 94, 0.42);
+  }
+  .wk-sum-txt {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .wk-sum-sub {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-sub);
+    margin-top: 2px;
+  }
+  .wk-all-btn {
+    flex: 0 0 auto;
+    padding: 9px 13px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #E11D48, #FB7185);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 900;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(244, 63, 94, 0.34);
+    transition: transform .1s, opacity .15s;
+  }
+  .wk-all-btn:active { transform: scale(0.95); }
+  .wk-all-btn:disabled { opacity: 0.35; pointer-events: none; }
+
+  .wk-cat-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .wk-cat-card {
+    --wc-color: #6366F1;
+    --wc-grad: linear-gradient(135deg, #4F46E5, #818CF8);
+    --wc-glow: rgba(99, 102, 241, 0.28);
+    --wc-on: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--wc-color) 10%, var(--bg-card));
+    border: 1.5px solid color-mix(in srgb, var(--wc-color) 48%, var(--border));
+    border-left: 4.5px solid var(--wc-color);
+    box-shadow: 0 5px 14px -10px var(--wc-glow);
+    transition: transform .12s, opacity .15s;
+  }
+  [data-theme="light"] .wk-cat-card {
+    background: color-mix(in srgb, var(--wc-color) 8%, #ffffff);
+  }
+  .wk-cat-card.empty {
+    opacity: 0.45;
+    background: var(--bg-card);
+    border-color: var(--border);
+    border-left: 4.5px solid color-mix(in srgb, var(--wc-color) 45%, var(--border));
+    box-shadow: none;
+  }
+  .wk-cat-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .wk-cat-ico {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    background: var(--wc-grad);
+    color: var(--wc-on);
+    display: grid;
+    place-items: center;
+    font-size: 17px;
+    flex: 0 0 36px;
+  }
+  .wk-cat-name {
+    font-size: 14.5px;
+    font-weight: 900;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .wk-cat-cnt {
+    font-size: 11.5px;
+    font-weight: 900;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--wc-color) 20%, var(--bg-elev));
+    color: var(--wc-color);
+    font-variant-numeric: tabular-nums;
+  }
+  [data-theme="light"] .wk-cat-card.is-n3 .wk-cat-cnt { color: #A16207; }
+  .wk-cat-card.empty .wk-cat-cnt {
+    background: var(--bg-elev);
+    color: var(--text-muted);
+  }
+  .wk-cat-desc {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-sub);
+    margin-top: 2px;
+  }
+  .wk-cat-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+  }
+  .wk-btn-list {
+    padding: 7px 10px;
+    border-radius: 10px;
+    background: var(--bg-elev);
+    border: 1.3px solid color-mix(in srgb, var(--wc-color) 48%, var(--border));
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .wk-btn-list:active { transform: scale(0.94); }
+  .wk-btn-go {
+    padding: 7px 11px;
+    border-radius: 10px;
+    background: var(--wc-grad);
+    color: var(--wc-on);
+    font-size: 12px;
+    font-weight: 900;
+    white-space: nowrap;
+    box-shadow: 0 4px 10px -4px var(--wc-glow);
+  }
+  .wk-btn-go:active { transform: scale(0.94); }
+
+  .wk-detail-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .wk-detail-title {
+    font-size: 15px;
+    font-weight: 900;
+    color: var(--text);
+    text-align: center;
+    flex: 1;
+    min-width: 0;
+  }
+  .wk-detail-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    max-height: 52vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .wk-word-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 9px;
+    padding: 10px 12px;
+    border-radius: 13px;
+    background: color-mix(in srgb, var(--wc-color, #F43F5E) 7%, var(--bg-card));
+    border: 1.2px solid color-mix(in srgb, var(--wc-color, #F43F5E) 38%, var(--border));
+    border-left: 3.5px solid var(--wc-color, #F43F5E);
+  }
+  .wk-rm-btn {
+    padding: 6px 10px;
+    border-radius: 9px;
+    background: var(--ok-soft);
+    border: 1px solid rgba(16, 185, 129, 0.42);
+    color: var(--ok);
+    font-size: 11.5px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .wk-rm-btn:active { transform: scale(0.93); }
+
   /* Today's 10 Random Words Modal Box */
   .dw-dots {
     display: grid;
@@ -3709,7 +3898,7 @@
     </div>
 
     <div class="compact-dock">
-      <button class="cdock-btn weak" onclick="startSpecialDeck('weak')">
+      <button class="cdock-btn weak" onclick="openWeakDeckModal()">
         <span>🔥 취약</span>
         <b id="weakTotalCount">0</b>
       </button>
@@ -4128,6 +4317,36 @@
       <button class="close-btn" onclick="playSfx('modal_close');closeModal('wordlistModal')">✕</button>
     </div>
     <div class="wl-list" id="wlList"></div>
+  </div>
+</div>
+
+<!-- Categorized Weak Words Modal (급수별 취약 단어 정리) -->
+<div class="modal-backdrop" id="weakDeckModal" onclick="if(event.target===this)closeWeakDeckModal()">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <div class="modal-title" id="wkModalTitle">🔥 급수별 취약 단어</div>
+      <button class="close-btn" onclick="closeWeakDeckModal()">✕</button>
+    </div>
+
+    <div id="wkOverviewPane" style="display:flex;flex-direction:column;gap:11px;">
+      <div class="wk-summary-bar">
+        <div>
+          <div class="wk-sum-txt" id="wkTotalLabel">총 0개의 취약 단어</div>
+          <div class="wk-sum-sub">급수별로 자동 분류되어 정리·복습할 수 있어요</div>
+        </div>
+        <button class="wk-all-btn" id="wkAllStudyBtn" onclick="startWeakCategoryStudy('all')">전체 복습 →</button>
+      </div>
+      <div class="wk-cat-list" id="wkCatList"></div>
+    </div>
+
+    <div id="wkDetailPane" style="display:none;flex-direction:column;gap:11px;">
+      <div class="wk-detail-head">
+        <button class="back-btn" onclick="showWeakOverview()">← 급수 목록</button>
+        <div class="wk-detail-title" id="wkDetailTitle">📒 N3 취약 단어 (0)</div>
+        <button class="wk-btn-go" id="wkDetailStudyBtn" onclick="startWeakCategoryStudy(weakModalDetailCat)">⚡ 복습 →</button>
+      </div>
+      <div class="wk-detail-list" id="wkDetailList"></div>
+    </div>
   </div>
 </div>
 
@@ -6979,15 +7198,188 @@ function startStageAtWord(stageIdx, wordIdx) {
   startStage(stageIdx, wordIdx, "hub");
 }
 
+let weakModalDetailCat = null;
+
+function getWeakIndicesGrouped() {
+  const byCat = {};
+  CATEGORIES.forEach(c => { byCat[c.id] = []; });
+  const all = Object.keys(state.weak)
+    .map(Number)
+    .filter(i => i >= 0 && i < RAW_WORDS.length)
+    .sort((a, b) => a - b);
+
+  all.forEach(idx => {
+    const stageIdx = Math.floor(idx / STAGE_SIZE);
+    const { cat } = getCategoryByStage(stageIdx);
+    if (cat && byCat[cat.id]) byCat[cat.id].push(idx);
+  });
+  return { all, byCat };
+}
+
+function openWeakDeckModal(focusCatId = null) {
+  const { all } = getWeakIndicesGrouped();
+  playSfx(all.length > 0 ? "deck_weak" : "modal_open");
+  weakModalDetailCat = focusCatId;
+  renderWeakDeckModal();
+  document.getElementById("weakDeckModal").classList.add("open");
+}
+
+function closeWeakDeckModal() {
+  playSfx("modal_close");
+  closeModal("weakDeckModal");
+  weakModalDetailCat = null;
+  renderHub();
+}
+
+function showWeakOverview() {
+  playSfx("nav_back");
+  weakModalDetailCat = null;
+  renderWeakDeckModal();
+}
+
+function openWeakCatDetail(catId) {
+  playSfx("wordlist_open");
+  weakModalDetailCat = catId;
+  renderWeakDeckModal();
+}
+
+function removeWeakFromModal(wordIdx) {
+  if (!state.weak[wordIdx]) return;
+  delete state.weak[wordIdx];
+  saveState();
+  playSfx("weak_off");
+  showToast("✓ 취약 단어에서 정리되었습니다");
+  renderWeakDeckModal();
+  renderHub();
+}
+
+function renderWeakDeckModal() {
+  const { all, byCat } = getWeakIndicesGrouped();
+  const ovPane = document.getElementById("wkOverviewPane");
+  const dtPane = document.getElementById("wkDetailPane");
+  const titleEl = document.getElementById("wkModalTitle");
+
+  if (weakModalDetailCat && byCat[weakModalDetailCat]) {
+    const cat = CATEGORIES.find(c => c.id === weakModalDetailCat);
+    const list = byCat[weakModalDetailCat];
+    ovPane.style.display = "none";
+    dtPane.style.display = "flex";
+    if (titleEl) titleEl.textContent = `${cat.icon} ${cat.name} 취약 단어 정리`;
+
+    const dtTitle = document.getElementById("wkDetailTitle");
+    const dtBtn = document.getElementById("wkDetailStudyBtn");
+    const dtList = document.getElementById("wkDetailList");
+
+    dtTitle.textContent = `${cat.short} (${list.length}개)`;
+    dtBtn.style.setProperty("--wc-grad", cat.grad);
+    dtBtn.style.setProperty("--wc-glow", cat.glow);
+    dtBtn.style.setProperty("--wc-on", cat.on || "#fff");
+    dtBtn.disabled = list.length === 0;
+    dtBtn.style.opacity = list.length === 0 ? "0.35" : "1";
+
+    if (list.length === 0) {
+      dtList.innerHTML = `<div style="text-align:center;padding:28px 12px;color:var(--text-sub);font-size:13px;font-weight:700;">🎉 ${cat.name} 취약 단어를 모두 정리했습니다!</div>`;
+    } else {
+      dtList.innerHTML = list.map(idx => {
+        const [w, r, m] = RAW_WORDS[idx];
+        const stageMeta = getCategoryByStage(Math.floor(idx / STAGE_SIZE));
+        const stTag = `ST ${String(stageMeta.localStage).padStart(2, "0")}`;
+        return `
+          <div class="wk-word-row" style="--wc-color:${cat.color}">
+            <div class="wl-left" style="flex:1;min-width:0;">
+              <div><span class="wl-w">${escapeHtml(w)}</span><span class="wl-r" style="color:${cat.color}">${escapeHtml(r)}</span></div>
+              <div class="wl-m">${escapeHtml(m)} · <span style="opacity:0.75">${stTag}</span></div>
+            </div>
+            <div class="wl-right">
+              <button class="tag-btn" style="padding:6px 9px;" onclick="playSfx('wl_speak');speakWord('${escapeAttr(w)}')">🔊</button>
+              <button class="wk-rm-btn" onclick="removeWeakFromModal(${idx})">✓ 해제</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+    return;
+  }
+
+  ovPane.style.display = "flex";
+  dtPane.style.display = "none";
+  if (titleEl) titleEl.textContent = "🔥 급수별 취약 단어";
+
+  document.getElementById("wkTotalLabel").textContent = all.length > 0
+    ? `총 ${all.length.toLocaleString()}개의 취약 단어`
+    : "아직 표시된 취약 단어가 없습니다";
+  const allBtn = document.getElementById("wkAllStudyBtn");
+  allBtn.disabled = all.length === 0;
+  allBtn.textContent = all.length > 0 ? `전체 복습 (${all.length}) →` : "전체 복습";
+
+  const catListEl = document.getElementById("wkCatList");
+  catListEl.innerHTML = CATEGORIES.map(cat => {
+    const cnt = (byCat[cat.id] || []).length;
+    const isEmpty = cnt === 0;
+    const cls = `wk-cat-card${isEmpty ? " empty" : ""}${cat.id === "n3" ? " is-n3" : ""}`;
+    return `
+      <div class="${cls}" style="--wc-color:${cat.color};--wc-grad:${cat.grad};--wc-glow:${cat.glow};--wc-on:${cat.on || '#fff'}">
+        <div class="wk-cat-left">
+          <div class="wk-cat-ico">${cat.icon}</div>
+          <div style="min-width:0;">
+            <div class="wk-cat-name">
+              <span>${cat.name}</span>
+              <span class="wk-cat-cnt">${cnt}개</span>
+            </div>
+            <div class="wk-cat-desc">${cat.desc}</div>
+          </div>
+        </div>
+        <div class="wk-cat-actions">
+          ${isEmpty
+            ? `<span style="font-size:11.5px;font-weight:700;color:var(--text-muted);padding-right:4px;">없음</span>`
+            : `<button class="wk-btn-list" onclick="openWeakCatDetail('${cat.id}')">📋 정리</button>
+               <button class="wk-btn-go" onclick="startWeakCategoryStudy('${cat.id}')">복습 →</button>`
+          }
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function startWeakCategoryStudy(catId) {
+  const { all, byCat } = getWeakIndicesGrouped();
+  const indices = catId === "all" ? all : (byCat[catId] || []);
+  if (indices.length === 0) {
+    playSfx("deck_empty");
+    showToast("해당 급수에 표시된 취약 단어가 없습니다.");
+    return;
+  }
+  closeModal("weakDeckModal");
+  playSfx("deck_weak");
+  session = {
+    type: "weak",
+    weakCatId: catId,
+    stageIdx: -1,
+    indices: [...indices],
+    pos: 0,
+    revealed: false,
+    shuffled: false,
+    mode: "card",
+    quizAnswered: false,
+    quizScore: 0,
+    returnTo: "weakModal"
+  };
+  enterStudyView();
+}
+
 function startSpecialDeck(type) {
-  const map = type === "weak" ? state.weak : state.fav;
+  if (type === "weak") {
+    openWeakDeckModal();
+    return;
+  }
+  const map = state.fav;
   const indices = Object.keys(map).map(Number).filter(i => i >= 0 && i < RAW_WORDS.length).sort((a,b) => a - b);
   if (indices.length === 0) {
     playSfx("deck_empty");
-    showToast(type === "weak" ? "아직 표시된 취약 단어가 없습니다." : "아직 즐겨찾기한 단어가 없습니다.");
+    showToast("아직 즐겨찾기한 단어가 없습니다.");
     return;
   }
-  playSfx(type === "weak" ? "deck_weak" : "deck_fav");
+  playSfx("deck_fav");
   session = {
     type,
     stageIdx: -1,
@@ -7007,7 +7399,10 @@ function getSessionThemeCatId() {
   if ((session.type === "stage" || session.type === "stage-weak") && session.stageIdx >= 0) {
     return getCategoryByStage(session.stageIdx).cat.id;
   }
-  if (session.type === "weak") return "weak";
+  if (session.type === "weak") {
+    if (session.weakCatId && session.weakCatId !== "all") return session.weakCatId;
+    return "weak";
+  }
   if (session.type === "fav") return "fav";
   return getActiveCategory().id;
 }
@@ -7029,7 +7424,7 @@ function enterStudyView() {
   showScreen("study");
   applyStudyTheme();
   const backBtn = document.getElementById("studyBackBtn");
-  if (backBtn) backBtn.textContent = session.returnTo === "chapters" ? "← 챕터" : "← 홈";
+  if (backBtn) backBtn.textContent = session.returnTo === "chapters" ? "← 챕터" : (session.returnTo === "weakModal" ? "← 취약" : "← 홈");
   document.getElementById("btnShuffle").classList.toggle("on", session.shuffled);
   updateStudyHeader();
   setStudyMode(session.mode, true);
@@ -7051,6 +7446,9 @@ function backFromStudy(silent = false) {
     showScreen("chapters");
     renderChapterView();
     window.scrollTo(0, 0);
+  } else if (session.returnTo === "weakModal") {
+    goHome(true);
+    openWeakDeckModal(session.weakCatId && session.weakCatId !== "all" ? session.weakCatId : null);
   } else {
     goHome(true);
   }
@@ -7063,6 +7461,7 @@ function goHome(silent = false) {
   closeModal("mockResultModal");
   closeModal("mockSetupModal");
   closeModal("statsModal");
+  closeModal("weakDeckModal");
   renderHub();
   window.scrollTo(0, 0);
 }
@@ -7097,7 +7496,10 @@ function updateStudyHeader() {
     nextBtn.disabled = !canNext;
     nextBtn.textContent = canNext ? `ST ${String(localStage + 1).padStart(2, "0")} →` : "마지막";
   } else if (session.type === "weak") {
-    titleEl.textContent = "🔥 전체 취약 단어";
+    const wCat = session.weakCatId && session.weakCatId !== "all"
+      ? CATEGORIES.find(c => c.id === session.weakCatId)
+      : null;
+    titleEl.textContent = wCat ? `${wCat.icon} ${wCat.name} 취약 단어` : "🔥 전체 취약 단어";
     subEl.textContent = `총 ${session.indices.length}단어 집중 복습`;
     nextBtn.disabled = true;
     nextBtn.textContent = "복습 모드";
@@ -7484,6 +7886,7 @@ function completeReviewWeak() {
   if (weakList.length === 0) return;
   session = {
     type: session.stageIdx >= 0 ? "stage-weak" : "weak",
+    weakCatId: session.weakCatId || null,
     stageIdx: session.stageIdx,
     indices: weakList,
     pos: 0,
