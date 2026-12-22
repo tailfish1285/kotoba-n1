@@ -173,9 +173,12 @@
   }
   .daily-top-btn:active { transform: scale(0.93); }
   .daily-top-btn.done {
-    background: var(--ok-soft);
-    border-color: rgba(16, 185, 129, 0.55);
-    color: var(--ok);
+    background: color-mix(in srgb, #8B5CF6 26%, var(--bg-card));
+    border-color: color-mix(in srgb, #8B5CF6 72%, var(--border-strong));
+    color: #C4B5FD;
+  }
+  [data-theme="light"] .daily-top-btn.done {
+    color: #6D28D9;
   }
   .daily-top-cnt {
     font-size: 11px;
@@ -187,7 +190,7 @@
     font-variant-numeric: tabular-nums;
   }
   .daily-top-btn.done .daily-top-cnt {
-    background: var(--ok);
+    background: linear-gradient(135deg, #6D28D9 0%, #8B5CF6 100%);
   }
 
   /* Categorized Weak Words Modal (급수별 취약 단어 정리) */
@@ -2305,7 +2308,22 @@
   }
   .tag-btn:active { transform: scale(0.92); }
   .tag-btn.fav-on { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
-  .tag-btn.weak-on { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+  #btnWeak {
+    background: color-mix(in srgb, #F43F5E 18%, var(--bg-elev));
+    border: 1.4px solid rgba(244, 63, 94, 0.58);
+    color: #FB7185;
+    font-weight: 800;
+  }
+  [data-theme="light"] #btnWeak {
+    color: #E11D48;
+  }
+  .tag-btn.weak-on,
+  #btnWeak.weak-on {
+    background: linear-gradient(135deg, #E11D48 0%, #FB7185 100%);
+    border-color: #F43F5E;
+    color: #FFFFFF;
+    box-shadow: 0 4px 12px -3px rgba(244, 63, 94, 0.55);
+  }
 
   .card-body {
     flex: 1;
@@ -4116,7 +4134,7 @@
             <div class="card-tools">
               <button class="tag-btn" id="btnWordlistTop" onclick="openCurrentWordlist()">📋 목록</button>
               <button class="tag-btn" id="btnFav" onclick="toggleFavCurrent()">★</button>
-              <button class="tag-btn" id="btnWeak" onclick="toggleWeakCurrent()">🔥 취약</button>
+              <button class="tag-btn" id="btnWeak" onclick="toggleWeakCurrent()">🔥 모름</button>
             </div>
           </div>
 
