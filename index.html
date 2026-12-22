@@ -2551,8 +2551,8 @@
   /* Arrow Control Dock (Thumb Zone) */
   .arrow-dock {
     display: grid;
-    grid-template-columns: 1fr 1.1fr 1.35fr;
-    gap: 10px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
     padding-top: 4px;
   }
   .dock-btn {
@@ -2613,11 +2613,11 @@
   .sub-controls .tiny-btn:active { transform: scale(0.95); }
   .sub-controls .tiny-btn.speak-colored,
   .study-view.has-cat .sub-controls .tiny-btn.speak-colored {
-    background: var(--cat-grad, var(--accent-grad));
-    border-color: var(--cat-color, var(--accent));
-    color: var(--cat-on-text, #fff);
+    background: linear-gradient(135deg, #10B981 0%, #34D399 100%);
+    border-color: #10B981;
+    color: #FFFFFF;
     font-weight: 900;
-    box-shadow: 0 4px 14px -4px var(--cat-glow, rgba(99, 102, 241, 0.45));
+    box-shadow: 0 4px 14px -4px rgba(16, 185, 129, 0.50);
   }
   .tiny-btn.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
   [data-theme="dark"] .tiny-btn.on { color: #A5B4FC; }
@@ -4414,13 +4414,10 @@
           <span class="dw-cat-pill" id="dwCatPill">🌱 N5</span>
           <span class="dw-idx-pill" id="dwIdxPill">1 / 10</span>
         </div>
-        <div class="dw-word" id="dwWord">相変わらず</div>
-        <div class="dw-read-row">
-          <div class="dw-read" id="dwRead">あいかわらず</div>
-          <button class="dw-speak-mini" id="dwSpeakBtn" aria-label="오늘의 단어 발음 듣기" onclick="event.stopPropagation();speakDailyCurrent()">🔊</button>
-        </div>
+        <div class="dw-word" id="dwWord" onclick="event.stopPropagation();speakDailyCurrent()" title="터치하면 발음이 재생됩니다">相変わらず</div>
+        <div class="dw-read" id="dwRead" onclick="event.stopPropagation();speakDailyCurrent()" title="터치하면 발음이 재생됩니다">あいかわらず</div>
         <div class="dw-mean" id="dwMean">여전히·변함없이</div>
-        <div class="dw-tap-hint" id="dwTapHint">👆 터치하면 히라가나가 보입니다</div>
+        <div class="dw-tap-hint" id="dwTapHint">🔊 글자 터치: 발음 · 빈 곳 터치: 히라가나 보기</div>
       </div>
 
       <div class="dw-actions">
@@ -5124,7 +5121,7 @@ let gunshotBus = null;
 function getGunshotBus(ctx) {
   if (gunshotBus && gunshotBus.context === ctx) return gunshotBus;
   const input = ctx.createGain();
-  input.gain.setValueAtTime(1.85, ctx.currentTime);
+  input.gain.setValueAtTime(2.15, ctx.currentTime);
 
   const shaper = ctx.createWaveShaper();
   shaper.curve = makeSteelSaturationCurve(4.2);
@@ -5149,7 +5146,7 @@ function getGunshotBus(ctx) {
   limiter.release.setValueAtTime(0.08, ctx.currentTime);
 
   const makeup = ctx.createGain();
-  makeup.gain.setValueAtTime(1.35, ctx.currentTime);
+  makeup.gain.setValueAtTime(1.55, ctx.currentTime);
 
   input.connect(shaper);
   shaper.connect(eqLow);
@@ -5178,7 +5175,7 @@ function playCategoryGunshot(catId) {
   try {
     const ctx = getAudioCtx();
     const out = getGunshotBus(ctx);
-    const noiseBuf = getRevolverNoiseBuf(ctx);
+    const noiseBuf = getRevolverNoiseBuffer(ctx);
     const now = ctx.currentTime + 0.004;
 
     const fireNoise = (t, dur, filterType, freq, q, peakGain, endFreq) => {
@@ -9671,9 +9668,9 @@ function applyDailyRevealUI() {
   if (readEl) readEl.classList.toggle("masked", dailyRevealStep < 1);
   if (meanEl) meanEl.classList.toggle("masked", dailyRevealStep < 2);
   if (hintEl) {
-    if (dailyRevealStep === 0) hintEl.textContent = "👆 터치하면 히라가나가 보입니다";
-    else if (dailyRevealStep === 1) hintEl.textContent = "👆 한 번 더 터치하면 한글 뜻이 보입니다";
-    else hintEl.textContent = "✓ 모두 공개됨 · 다시 터치하면 가립니다";
+    if (dailyRevealStep === 0) hintEl.textContent = "🔊 글자 터치: 발음 · 빈 곳 터치: 히라가나 보기";
+    else if (dailyRevealStep === 1) hintEl.textContent = "🔊 글자 터치: 발음 · 한 번 더 터치: 한글 뜻 보기";
+    else hintEl.textContent = "🔊 글자 터치: 발음 · 빈 곳 터치: 다시 가리기";
   }
 }
 
