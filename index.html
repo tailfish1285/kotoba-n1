@@ -1172,12 +1172,63 @@
     opacity: 0.94;
   }
 
+  .revolver-footer-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
   .revolver-hint {
     font-size: 11.5px;
     font-weight: 700;
     color: var(--text-muted);
     letter-spacing: -0.01em;
     text-align: center;
+  }
+  .rev-bgm-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    background: var(--bg-card);
+    border: 1.2px solid var(--border-strong);
+    color: var(--text-sub);
+    white-space: nowrap;
+    transition: transform .1s, background .16s, border-color .16s, color .16s;
+  }
+  .rev-bgm-btn:active { transform: scale(0.94); }
+  .rev-bgm-btn.on {
+    background: color-mix(in srgb, #EF4444 16%, var(--bg-card));
+    border-color: color-mix(in srgb, #EF4444 58%, var(--border-strong));
+    color: #FCA5A5;
+  }
+  [data-theme="light"] .rev-bgm-btn.on {
+    background: color-mix(in srgb, #EF4444 11%, #ffffff);
+    color: #DC2626;
+  }
+  .rev-bgm-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    flex: 0 0 7px;
+  }
+  .rev-bgm-btn.on .rev-bgm-dot {
+    background: #EF4444;
+    box-shadow: 0 0 8px rgba(239, 68, 68, 0.75);
+  }
+  .rev-bgm-btn.playing .rev-bgm-dot {
+    animation: bgmOnAirPulse 1.0s ease-in-out infinite;
+  }
+  @keyframes bgmOnAirPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.38); opacity: 0.45; }
   }
 
   /* Compact 4-Button Utility Dock (4 Distinct Color-Coded Buttons) */
@@ -4052,7 +4103,13 @@
           </button>
         </div>
       </div>
-      <div class="revolver-hint">탄창을 손가락으로 돌리거나 원하는 급수를 탭하세요</div>
+      <div class="revolver-footer-row">
+        <div class="revolver-hint">탄창을 돌리거나 원하는 급수를 탭하세요</div>
+        <button class="rev-bgm-btn on" id="hubBgmBtn" onclick="toggleHubBgm()" title="리볼버 화면 뉴스 인트로 배경음 켜기/끄기">
+          <span class="rev-bgm-dot" aria-hidden="true"></span>
+          <span id="hubBgmLabel">뉴스 BGM</span>
+        </button>
+      </div>
     </div>
 
     <div class="compact-dock">
@@ -4629,6 +4686,14 @@
 
     <div class="set-row">
       <div>
+        <div class="set-label">📡 리볼버 화면 뉴스 배경음 (10초)</div>
+        <div class="set-sub">긴장감 있는 뉴스 인트로 리듬 배경음 반복 재생</div>
+      </div>
+      <button class="toggle-pill on" id="setHubBgm" onclick="toggleHubBgm()">ON</button>
+    </div>
+
+    <div class="set-row">
+      <div>
         <div class="set-label">🎯 JLPT 레벨 테스트 (10문항)</div>
         <div class="set-sub" id="setLtSub">비율별 N5~N1 맞춤 급수 다시 측정하기</div>
       </div>
@@ -4794,6 +4859,7 @@ let state = {
   ttsPitch: 1.0,
   ttsVoice: "auto",
   sfx: true,
+  hubBgm: true,
   mask: "kanji",
   activeCat: "n5",
   mockAutoAdv: true,
@@ -6514,8 +6580,12 @@ function showScreen(name) {
   if (name === "hub") {
     setTopbarLevelAccent(null);
     requestAnimationFrame(() => { syncTrainHeight(); updateFocusTrainVisuals(); });
-  } else if (name === "chapters") {
-    setTopbarLevelAccent(getActiveCategory().id);
+    syncHubBgm();
+  } else {
+    stopHubBgm(true);
+    if (name === "chapters") {
+      setTopbarLevelAccent(getActiveCategory().id);
+    }
   }
 }
 
@@ -8372,11 +8442,497 @@ function playRevolverButterflyChime() {
   } catch (e) {}
 }
 
+// =========================================================================
+// BBC-Style Breaking News Intro BGM (10.0s Seamless Loop for Revolver Hub)
+// 120 BPM · 5 Bars x 2.0s = 10.0s · Signature "뚜 - 뚜 - 뚜 - 뚜뚜!" Pips
+// =========================================================================
+const hubBgm = {
+  running: false,
+  timer: null,
+  barIdx: 0,
+  nextBarTime: 0,
+  masterGain: null,
+  comp: null,
+  activeNodes: new Set(),
+  BAR_DUR: 2.0,   // 4 beats at 120 BPM = 2.0s per bar
+  TOTAL_BARS: 5   // 5 bars x 2.0s = 10.0s complete dramatic news intro cycle
+};
+
+function isHubScreenActive() {
+  const hubEl = document.getElementById("hubView");
+  if (!hubEl || hubEl.classList.contains("hidden")) return false;
+  const ltEl = document.getElementById("levelTestOverlay");
+  if (ltEl && ltEl.classList.contains("open")) return false;
+  const dwEl = document.getElementById("dailyWordsModal");
+  if (dwEl && dwEl.classList.contains("open")) return false;
+  return true;
+}
+
+function shouldPlayHubBgm() {
+  return !!state.hubBgm && !document.hidden && isHubScreenActive();
+}
+
+function updateHubBgmUI() {
+  const btn = document.getElementById("hubBgmBtn");
+  const lbl = document.getElementById("hubBgmLabel");
+  if (btn && lbl) {
+    const on = !!state.hubBgm;
+    const playing = on && hubBgm.running && audioCtx && audioCtx.state === "running";
+    btn.classList.toggle("on", on);
+    btn.classList.toggle("playing", playing);
+    if (!on) {
+      lbl.textContent = "뉴스 BGM OFF";
+    } else if (playing) {
+      lbl.textContent = "뉴스 BGM ON";
+    } else {
+      lbl.textContent = "뉴스 BGM · 터치재생";
+    }
+  }
+  const setBtn = document.getElementById("setHubBgm");
+  if (setBtn) {
+    setBtn.textContent = state.hubBgm ? "ON" : "OFF";
+    setBtn.classList.toggle("on", !!state.hubBgm);
+  }
+}
+
+function ensureHubBgmBus(ctx) {
+  if (hubBgm.masterGain && hubBgm.masterGain.context === ctx) return hubBgm.masterGain;
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.setValueAtTime(-14, ctx.currentTime);
+  comp.knee.setValueAtTime(10, ctx.currentTime);
+  comp.ratio.setValueAtTime(6, ctx.currentTime);
+  comp.attack.setValueAtTime(0.003, ctx.currentTime);
+  comp.release.setValueAtTime(0.12, ctx.currentTime);
+
+  const master = ctx.createGain();
+  master.gain.setValueAtTime(0.0001, ctx.currentTime);
+  master.connect(comp);
+  comp.connect(ctx.destination);
+
+  hubBgm.masterGain = master;
+  hubBgm.comp = comp;
+  return master;
+}
+
+function trackBgmNode(node) {
+  hubBgm.activeNodes.add(node);
+  node.onended = () => hubBgm.activeNodes.delete(node);
+  return node;
+}
+
+function duckHubBgm(durationSec = 5.4) {
+  if (!hubBgm.running || !hubBgm.masterGain || !audioCtx) return;
+  try {
+    const now = audioCtx.currentTime;
+    const g = hubBgm.masterGain.gain;
+    g.cancelScheduledValues(now);
+    g.setValueAtTime(Math.max(0.001, g.value), now);
+    g.linearRampToValueAtTime(0.08, now + 0.25);
+    g.setValueAtTime(0.08, now + Math.max(0.4, durationSec - 0.7));
+    g.linearRampToValueAtTime(0.32, now + durationSec);
+  } catch (e) {}
+}
+
+function scheduleNewsBar(ctx, out, barStart, barIdx) {
+  const noiseBuf = getRevolverNoiseBuffer(ctx);
+
+  // Helper: Crisp BBC-inspired broadcast pip ("뚜!") with subtle studio echo tap
+  function playPip(t, freq, vol = 0.38, dur = 0.095, withEcho = true) {
+    // Pure resonant sine core
+    const osc = trackBgmNode(ctx.createOscillator());
+    const g = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.0035);
+    g.gain.setValueAtTime(vol * 0.86, t + 0.028);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(g);
+    g.connect(out);
+    osc.start(t);
+    osc.stop(t + dur + 0.015);
+
+    // Subtle crisp metallic broadcast harmonic (2x)
+    const h = trackBgmNode(ctx.createOscillator());
+    const hg = ctx.createGain();
+    h.type = "triangle";
+    h.frequency.setValueAtTime(freq * 2, t);
+    hg.gain.setValueAtTime(0.0001, t);
+    hg.gain.linearRampToValueAtTime(vol * 0.16, t + 0.002);
+    hg.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.55);
+    h.connect(hg);
+    hg.connect(out);
+    h.start(t);
+    h.stop(t + dur * 0.65);
+
+    // Subtle newsroom studio echo tap (+0.19s)
+    if (withEcho) {
+      const et = t + 0.19;
+      const eOsc = trackBgmNode(ctx.createOscillator());
+      const eg = ctx.createGain();
+      eOsc.type = "sine";
+      eOsc.frequency.setValueAtTime(freq, et);
+      eg.gain.setValueAtTime(0.0001, et);
+      eg.gain.linearRampToValueAtTime(vol * 0.16, et + 0.005);
+      eg.gain.exponentialRampToValueAtTime(0.0001, et + dur * 0.95);
+      eOsc.connect(eg);
+      eg.connect(out);
+      eOsc.start(et);
+      eOsc.stop(et + dur + 0.02);
+    }
+  }
+
+  // Helper: Tight broadcast sub-kick / timpani pulse (audible on phone speakers too)
+  function playKick(t, startHz = 138, endHz = 46, vol = 0.44, dur = 0.16) {
+    const osc = trackBgmNode(ctx.createOscillator());
+    const g = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(startHz, t);
+    osc.frequency.exponentialRampToValueAtTime(endHz, t + dur * 0.72);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(g);
+    g.connect(out);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+
+    // Upper-bass body punch (2x) so iPhone speakers carry the urgency
+    const body = trackBgmNode(ctx.createOscillator());
+    const bg = ctx.createGain();
+    body.type = "triangle";
+    body.frequency.setValueAtTime(startHz * 1.55, t);
+    body.frequency.exponentialRampToValueAtTime(endHz * 1.85, t + dur * 0.55);
+    bg.gain.setValueAtTime(0.0001, t);
+    bg.gain.linearRampToValueAtTime(vol * 0.24, t + 0.003);
+    bg.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.65);
+    body.connect(bg);
+    bg.connect(out);
+    body.start(t);
+    body.stop(t + dur * 0.75);
+  }
+
+  // Helper: Crisp newsroom telegraph tick / hi-hat / snare
+  function playTick(t, centerHz = 4200, q = 3.2, vol = 0.11, dur = 0.028) {
+    const src = trackBgmNode(ctx.createBufferSource());
+    src.buffer = noiseBuf;
+    const flt = ctx.createBiquadFilter();
+    flt.type = "bandpass";
+    flt.frequency.setValueAtTime(centerHz, t);
+    flt.Q.setValueAtTime(q, t);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(flt);
+    flt.connect(g);
+    g.connect(out);
+    src.start(t);
+    src.stop(t + dur + 0.015);
+  }
+
+  // Helper: Urgent staccato newsroom bass pulse
+  function playBass(t, freq, dur = 0.22, vol = 0.24, cutoff = 560) {
+    const osc = trackBgmNode(ctx.createOscillator());
+    const osc2 = trackBgmNode(ctx.createOscillator());
+    const flt = ctx.createBiquadFilter();
+    const g = ctx.createGain();
+    osc.type = "sawtooth";
+    osc2.type = "triangle";
+    osc.frequency.setValueAtTime(freq, t);
+    osc2.frequency.setValueAtTime(freq * 2, t);
+    flt.type = "lowpass";
+    flt.frequency.setValueAtTime(cutoff, t);
+    flt.frequency.exponentialRampToValueAtTime(Math.max(180, cutoff * 0.45), t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(flt);
+    osc2.connect(flt);
+    flt.connect(g);
+    g.connect(out);
+    osc.start(t);
+    osc2.start(t);
+    osc.stop(t + dur + 0.02);
+    osc2.stop(t + dur + 0.02);
+  }
+
+  // Helper: Dark cinematic newsroom string-brass pad swell
+  function playPadChord(t, freqs, dur, vol, cutStart, cutEnd) {
+    const flt = ctx.createBiquadFilter();
+    flt.type = "lowpass";
+    flt.Q.setValueAtTime(1.4, t);
+    flt.frequency.setValueAtTime(cutStart, t);
+    flt.frequency.exponentialRampToValueAtTime(cutEnd, t + dur * 0.88);
+
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + Math.min(0.28, dur * 0.22));
+    g.gain.setValueAtTime(vol * 0.92, t + dur * 0.78);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+    flt.connect(g);
+    g.connect(out);
+
+    freqs.forEach((f, idx) => {
+      const o = trackBgmNode(ctx.createOscillator());
+      o.type = idx % 2 === 0 ? "sawtooth" : "triangle";
+      o.frequency.setValueAtTime(f, t);
+      o.detune.setValueAtTime((idx % 2 === 0 ? -5 : 5), t);
+      o.connect(flt);
+      o.start(t);
+      o.stop(t + dur + 0.03);
+    });
+  }
+
+  // -----------------------------------------------------------------------
+  // 1. ICONIC BREAKING-NEWS PIPS: "뚜 (0.00) - 뚜 (0.50) - 뚜 (1.00) - 뚜뚜! (1.375, 1.50)"
+  // -----------------------------------------------------------------------
+  const pipTimes = [0.0, 0.50, 1.00, 1.375, 1.50];
+  const pipVols  = [0.40, 0.30, 0.34, 0.34, 0.45];
+  pipTimes.forEach((off, i) => {
+    // Escalate double-tap pitch on Bar 3 (countdown climax) from D6 -> E6, resolve to D6 on Bar 4
+    let freq = 1174.66; // D6 crisp broadcast tone
+    if (barIdx === 3 && i >= 3) freq = 1318.51; // E6 urgent climax lift
+    const isFinalHit = (barIdx === 4 && i === 4);
+    const boost = (barIdx === 3 ? 1.08 : barIdx === 4 ? 1.04 : 1.0);
+    playPip(barStart + off, freq, pipVols[i] * boost, isFinalHit ? 0.16 : 0.095, i !== 3);
+  });
+
+  // Subtle answering harmonic pip on beat 4.5 (bars 1, 2, 3) for global newsroom depth
+  if (barIdx >= 1 && barIdx <= 3) {
+    playPip(barStart + 1.75, barIdx === 3 ? 1174.66 : 880.0, 0.14, 0.075, false);
+  }
+
+  // -----------------------------------------------------------------------
+  // 2. DRIVING BROADCAST PERCUSSION (Syncs with "뚜 - 뚜 - 뚜 - 뚜뚜!")
+  // -----------------------------------------------------------------------
+  if (barIdx === 4) {
+    // Bar 4 (8.0s): Big dramatic breaking-news timpani boom on headline downbeat!
+    playKick(barStart + 0.00, 165, 42, 0.62, 0.48);
+    playKick(barStart + 1.00, 138, 46, 0.42, 0.18);
+    playKick(barStart + 1.375, 145, 50, 0.36, 0.14);
+    playKick(barStart + 1.50, 152, 44, 0.48, 0.24);
+  } else {
+    const kickScale = barIdx === 0 ? 0.82 : (barIdx === 3 ? 1.08 : 0.96);
+    playKick(barStart + 0.00, 138, 46, 0.46 * kickScale, 0.17);
+    playKick(barStart + 0.50, 126, 48, 0.28 * kickScale, 0.13);
+    playKick(barStart + 1.00, 138, 46, 0.42 * kickScale, 0.16);
+    playKick(barStart + 1.375, 146, 52, 0.34 * kickScale, 0.12);
+    playKick(barStart + 1.50, 148, 44, 0.48 * kickScale, 0.20);
+  }
+
+  // Newsroom telegraph 16th-note pulse & taut rim/snare accents
+  for (let step = 0; step < 16; step++) {
+    const st = barStart + step * 0.125;
+    if (barIdx === 0 && step % 2 !== 0) continue; // sparser opening bar
+    if (barIdx === 4 && step >= 13) continue;     // clean breath before next 10s cycle
+    const isOff = (step % 2 === 1);
+    const isSnareAccent = (barIdx >= 1 && (step === 4 || step === 12));
+    if (isSnareAccent) {
+      playTick(st, 2300, 1.4, 0.19, 0.065);
+    } else {
+      playTick(st, isOff ? 5200 : 3900, 3.6, (isOff ? 0.065 : 0.095) * (barIdx === 3 ? 1.25 : 1), 0.024);
+    }
+  }
+
+  // Bar 3 (6.0-8.0s): Urgent snare roll + noise riser sweeping into the 8.0s headline hit!
+  if (barIdx === 3) {
+    [1.50, 1.625, 1.75, 1.875].forEach((off, idx) => {
+      playTick(barStart + off, 1900 + idx * 350, 1.3, 0.15 + idx * 0.045, 0.06);
+      playKick(barStart + off, 145 + idx * 12, 56, 0.22 + idx * 0.05, 0.09);
+    });
+    const rSrc = trackBgmNode(ctx.createBufferSource());
+    rSrc.buffer = noiseBuf;
+    const rFlt = ctx.createBiquadFilter();
+    rFlt.type = "bandpass";
+    rFlt.Q.setValueAtTime(2.2, barStart + 0.9);
+    rFlt.frequency.setValueAtTime(520, barStart + 0.9);
+    rFlt.frequency.exponentialRampToValueAtTime(3400, barStart + 1.98);
+    const rg = ctx.createGain();
+    rg.gain.setValueAtTime(0.0001, barStart + 0.9);
+    rg.gain.linearRampToValueAtTime(0.16, barStart + 1.94);
+    rg.gain.exponentialRampToValueAtTime(0.0001, barStart + 2.02);
+    rSrc.connect(rFlt);
+    rFlt.connect(rg);
+    rg.connect(out);
+    rSrc.start(barStart + 0.9);
+    rSrc.stop(barStart + 2.04);
+  }
+
+  // -----------------------------------------------------------------------
+  // 3. TENSE D-MINOR BROADCAST BASS OSTINATO & ORCHESTRAL-SYNTH SWELL
+  // -----------------------------------------------------------------------
+  if (barIdx === 0) {
+    // Bar 0 (0-2s): Dark Dm suspense entry
+    playBass(barStart + 0.00, 73.42, 0.45, 0.20, 420);
+    playBass(barStart + 1.00, 73.42, 0.35, 0.20, 440);
+    playBass(barStart + 1.50, 73.42, 0.42, 0.24, 520);
+    playPadChord(barStart, [146.83, 220.0, 293.66], 1.98, 0.085, 340, 580);
+  } else if (barIdx === 1) {
+    // Bar 1 (2-4s): Driving Dm 8th-note newsroom ostinato
+    const notes = [73.42, 73.42, 146.83, 73.42, 87.31, 82.41, 73.42, 65.41];
+    notes.forEach((f, idx) => playBass(barStart + idx * 0.25, f, 0.21, 0.22, 620));
+    playPadChord(barStart, [146.83, 220.0, 349.23], 1.98, 0.10, 480, 780);
+  } else if (barIdx === 2) {
+    // Bar 2 (4-6s): Dramatic Bb -> Gm shift
+    const notes = [58.27, 116.54, 58.27, 116.54, 98.0, 98.0, 87.31, 98.0];
+    notes.forEach((f, idx) => playBass(barStart + idx * 0.25, f, 0.21, 0.23, 760));
+    playPadChord(barStart, [116.54, 233.08, 293.66, 349.23], 1.02, 0.11, 680, 1080);
+    playPadChord(barStart + 1.0, [98.0, 196.0, 293.66, 392.0], 0.98, 0.12, 780, 1280);
+  } else if (barIdx === 3) {
+    // Bar 3 (6-8s): Urgent A7sus4 -> A7 countdown build
+    for (let idx = 0; idx < 8; idx++) {
+      playBass(barStart + idx * 0.25, idx % 2 === 0 ? 110.0 : 55.0, 0.20, 0.25, 680 + idx * 95);
+    }
+    playPadChord(barStart, [110.0, 220.0, 293.66, 329.63], 1.02, 0.12, 900, 1650);
+    playPadChord(barStart + 1.0, [110.0, 220.0, 277.18, 392.0], 0.98, 0.145, 1250, 2450);
+  } else {
+    // Bar 4 (8-10s): Breaking News Headline Reveal Chord (Dm Power) + smooth resolve
+    playBass(barStart + 0.00, 73.42, 0.85, 0.30, 920);
+    playBass(barStart + 1.00, 73.42, 0.35, 0.22, 620);
+    playBass(barStart + 1.50, 73.42, 0.45, 0.24, 520);
+    playPadChord(barStart, [146.83, 220.0, 293.66, 349.23, 440.0], 1.85, 0.155, 2100, 620);
+    // Bright headline bell chime over downbeat
+    playPip(barStart + 0.0, 1760.0, 0.18, 0.38, false);
+  }
+}
+
+function pumpHubBgmScheduler() {
+  if (!hubBgm.running || !shouldPlayHubBgm()) {
+    stopHubBgm(true);
+    return;
+  }
+  try {
+    const ctx = getAudioCtx();
+    if (ctx.state === "suspended") {
+      updateHubBgmUI();
+      return;
+    }
+    const out = ensureHubBgmBus(ctx);
+    const lookAhead = 0.35;
+    while (hubBgm.nextBarTime < ctx.currentTime + lookAhead) {
+      scheduleNewsBar(ctx, out, hubBgm.nextBarTime, hubBgm.barIdx);
+      hubBgm.nextBarTime += hubBgm.BAR_DUR;
+      hubBgm.barIdx = (hubBgm.barIdx + 1) % hubBgm.TOTAL_BARS;
+    }
+    updateHubBgmUI();
+  } catch (e) {}
+}
+
+function startHubBgm(forceFromGesture = false) {
+  if (!shouldPlayHubBgm()) {
+    updateHubBgmUI();
+    return;
+  }
+  try {
+    const ctx = getAudioCtx();
+    if (ctx.state === "suspended") {
+      const p = ctx.resume();
+      if (p && typeof p.then === "function") {
+        p.then(() => {
+          if (shouldPlayHubBgm() && !hubBgm.running) startHubBgm(false);
+          updateHubBgmUI();
+        }).catch(() => {});
+      }
+      if (!forceFromGesture) {
+        updateHubBgmUI();
+        return;
+      }
+    }
+    if (hubBgm.running) {
+      updateHubBgmUI();
+      return;
+    }
+    const out = ensureHubBgmBus(ctx);
+    const now = ctx.currentTime;
+    out.gain.cancelScheduledValues(now);
+    out.gain.setValueAtTime(0.0001, now);
+    out.gain.linearRampToValueAtTime(0.32, now + 0.22);
+
+    hubBgm.running = true;
+    hubBgm.barIdx = 0;
+    hubBgm.nextBarTime = now + 0.04;
+    pumpHubBgmScheduler();
+    clearInterval(hubBgm.timer);
+    hubBgm.timer = setInterval(pumpHubBgmScheduler, 220);
+    updateHubBgmUI();
+  } catch (e) {}
+}
+
+function stopHubBgm(smooth = true) {
+  clearInterval(hubBgm.timer);
+  hubBgm.timer = null;
+  const wasRunning = hubBgm.running;
+  hubBgm.running = false;
+  try {
+    if (hubBgm.masterGain && audioCtx) {
+      const now = audioCtx.currentTime;
+      const g = hubBgm.masterGain.gain;
+      g.cancelScheduledValues(now);
+      if (smooth && wasRunning) {
+        g.setValueAtTime(Math.max(0.0001, g.value), now);
+        g.linearRampToValueAtTime(0.0001, now + 0.18);
+      } else {
+        g.setValueAtTime(0.0001, now);
+      }
+    }
+    const stopAt = (audioCtx && smooth && wasRunning) ? audioCtx.currentTime + 0.20 : 0;
+    hubBgm.activeNodes.forEach(n => {
+      try {
+        if (stopAt > 0) n.stop(stopAt);
+        else n.stop();
+      } catch (e) {}
+    });
+    if (!smooth) hubBgm.activeNodes.clear();
+  } catch (e) {}
+  updateHubBgmUI();
+}
+
+function syncHubBgm() {
+  if (shouldPlayHubBgm()) startHubBgm(false);
+  else stopHubBgm(true);
+}
+
+function toggleHubBgm() {
+  state.hubBgm = !state.hubBgm;
+  saveState();
+  if (state.hubBgm) {
+    if (isHubScreenActive()) {
+      startHubBgm(true);
+      showToast("📡 뉴스 인트로 배경음 ON (10초 루프)");
+    } else {
+      updateHubBgmUI();
+      showToast("📡 리볼버 홈 화면 배경음이 켜졌습니다");
+    }
+  } else {
+    stopHubBgm(true);
+    playSfx("sfx_off");
+    showToast("🔇 뉴스 배경음 OFF");
+  }
+}
+
+// Auto-unlock Web Audio BGM on the very first touch/click on the revolver hub screen (iOS Safari requirement)
+["pointerdown", "touchstart", "click"].forEach(ev => {
+  window.addEventListener(ev, () => {
+    if (state.hubBgm && isHubScreenActive() && (!hubBgm.running || (audioCtx && audioCtx.state === "suspended"))) {
+      startHubBgm(true);
+    }
+  }, { passive: true, capture: true });
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) stopHubBgm(false);
+  else syncHubBgm();
+});
+window.addEventListener("pagehide", () => stopHubBgm(false));
+
 // Revolver 5-Spin Celebration — 2 Graceful Butterflies Fluttering Across Screen & Gently Fading Away (~5.9s)
 function launchRevolverButterflies() {
   const host = document.getElementById("flowerShower");
   if (!host) return;
   stopCelebrationFlowers();
+  duckHubBgm(5.6);
   playRevolverButterflyChime();
 
   const vw = window.innerWidth || 390;
@@ -9608,6 +10164,8 @@ function syncSettingsUI() {
   const sfxEl = document.getElementById("setSfx");
   sfxEl.textContent = state.sfx ? "ON" : "OFF";
   sfxEl.classList.toggle("on", state.sfx);
+  if (typeof state.hubBgm !== 'boolean') state.hubBgm = true;
+  updateHubBgmUI();
 }
 function toggleAutoTTS() {
   state.autoTTS = !state.autoTTS;
@@ -10098,6 +10656,7 @@ function openLevelTest(isFirstLaunch = false) {
   if (!isFirstLaunch) playSfx("lt_open");
   showLtPanel("intro");
   document.getElementById("levelTestOverlay").classList.add("open");
+  stopHubBgm(true);
 }
 
 function skipLevelTest() {
@@ -10111,6 +10670,7 @@ function skipLevelTest() {
   document.getElementById("levelTestOverlay").classList.remove("open");
   updateHubLevelTestBox();
   requestAnimationFrame(() => { syncTrainHeight(); updateFocusTrainVisuals(); });
+  syncHubBgm();
   if (!state.levelTest.level) {
     showToast("언제든 홈 화면 박스에서 레벨 테스트를 볼 수 있어요!");
   }
@@ -10498,18 +11058,21 @@ function openDailyWordsModal() {
   dailyRevealStep = 0;
   renderDailyWordsModal();
   document.getElementById("dailyWordsModal").classList.add("open");
+  stopHubBgm(true);
 }
 
 function closeDailyWordsModal() {
   playSfx("modal_close");
   closeModal("dailyWordsModal");
   updateDailyTopBadge();
+  syncHubBgm();
 }
 
 function skipAllDailyWords() {
   playSfx("card_prev");
   closeModal("dailyWordsModal");
   updateDailyTopBadge();
+  syncHubBgm();
   showToast("오늘의 단어를 스킵했습니다");
 }
 
@@ -10630,6 +11193,8 @@ ensureDailyWords(false);
 renderHub();
 if (!state.levelTest || !state.levelTest.done) {
   openLevelTest(true);
+} else {
+  syncHubBgm();
 }
 </script>
 </body>
