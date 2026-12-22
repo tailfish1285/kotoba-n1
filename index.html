@@ -4951,7 +4951,7 @@ let session = {
   stageIdx: 0,
   indices: [],
   pos: 0,
-  revealed: false,
+  revealed: 0,
   shuffled: false,
   mode: "card",    // 'card' | 'quiz'
   quizAnswered: false,
@@ -7596,7 +7596,7 @@ function startStage(stageIdx, startAtWordIdx = -1, returnTo = "chapters") {
     stageIdx,
     indices,
     pos: initialPos,
-    revealed: false,
+    revealed: 0,
     shuffled: false,
     mode: "card",
     quizAnswered: false,
@@ -7613,7 +7613,7 @@ function restartCurrentFromFirst() {
   if (!session.indices || session.indices.length === 0) return;
   playSfx("cmp_restart");
   session.pos = 0;
-  session.revealed = false;
+  session.revealed = 0;
   session.quizAnswered = false;
   session.exampleStage = 0;
   session.exampleWordIdx = -1;
@@ -7788,7 +7788,7 @@ function startWeakCategoryStudy(catId) {
     stageIdx: -1,
     indices: [...indices],
     pos: 0,
-    revealed: false,
+    revealed: 0,
     shuffled: false,
     mode: "card",
     quizAnswered: false,
@@ -7816,7 +7816,7 @@ function startSpecialDeck(type) {
     stageIdx: -1,
     indices,
     pos: 0,
-    revealed: false,
+    revealed: 0,
     shuffled: false,
     mode: "card",
     quizAnswered: false,
@@ -7969,14 +7969,26 @@ function setMask(m) {
   playSfx("mask_" + m);
   state.mask = m;
   saveState();
-  session.revealed = false;
+  session.revealed = 0;
   document.querySelectorAll(".mask-chip").forEach(el => {
     el.classList.toggle("active", el.dataset.mask === m);
   });
   renderCurrentItem();
 }
 
-function renderCurrentItem() {
+function getRevealMaxStep(mask) {
+  if (mask === "fast") return 0;
+  if (mask === "reading") return 1;
+  return 2; // 'kanji' (1: 히라가나 -> 2: 한국어 뜻) & 'meaning' (1: 히라가나 -> 2: 일본어 단어)
+}
+
+function getRevealStep() {
+  if (session.revealed === true) return getRevealMaxStep(state.mask);
+  const n = Number(session.revealed);
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+}
+
+function renderCurrentItem(speakIfAuto = true) {
   const total = session.indices.length;
   if (total === 0) { goHome(); return; }
   const idx = session.indices[session.pos];
@@ -7994,7 +8006,7 @@ function renderCurrentItem() {
     renderQuiz(idx, w, r, m);
   }
 
-  if (state.autoTTS) {
+  if (speakIfAuto && state.autoTTS) {
     speakWord(r);
   }
 }
@@ -8017,11 +8029,21 @@ function renderFlashcard(idx, w, r, m) {
   mEl.textContent = m;
 
   const mask = state.mask;
-  const rev = session.revealed || mask === "fast";
+  const maxStep = getRevealMaxStep(mask);
+  const step = mask === "fast" ? 2 : Math.min(getRevealStep(), maxStep);
 
-  wEl.classList.toggle("masked", mask === "meaning" && !rev);
-  rEl.classList.toggle("masked", (mask === "kanji" || mask === "reading" || mask === "meaning") && !rev);
-  mEl.classList.toggle("masked", mask === "kanji" && !rev);
+  // Sequential tap reveal across all levels & categories:
+  // 'kanji'   -> step 0: 단어만 | step 1 (1번 터치): +히라가나 | step 2 (2번 터치): +한국어 뜻
+  // 'meaning' -> step 0: 뜻만   | step 1 (1번 터치): +히라가나 | step 2 (2번 터치): +일본어 단어
+  // 'reading' -> step 0: 단어+뜻 | step 1 (1번 터치): +히라가나
+  // 'fast'    -> 전체 표시
+  const hideWord = (mask === "meaning" && step < 2);
+  const hideReading = (mask !== "fast" && step < 1);
+  const hideMeaning = (mask === "kanji" && step < 2);
+
+  wEl.classList.toggle("masked", hideWord);
+  rEl.classList.toggle("masked", hideReading);
+  mEl.classList.toggle("masked", hideMeaning);
   renderFlashcardExample(idx);
 
   document.querySelectorAll(".mask-chip").forEach(el => {
@@ -8031,23 +8053,62 @@ function renderFlashcard(idx, w, r, m) {
   document.getElementById("btnPrev").disabled = session.pos === 0;
   const isLast = session.pos === session.indices.length - 1;
   document.getElementById("btnNext").textContent = isLast ? "회독 완료 ✓" : "다음 →";
-  document.getElementById("btnReveal").textContent = rev ? "🙈 가리기" : "👁 뒤집기";
-  document.getElementById("tapHint").textContent = rev
-    ? "→ 화살표로 바로 다음 단어로 넘어가세요"
-    : "카드를 탭하면 정답이 열립니다 · 좌우 스와이프 지원";
+
+  const revBtn = document.getElementById("btnReveal");
+  const hintEl = document.getElementById("tapHint");
+  if (mask === "fast") {
+    revBtn.textContent = "⚡ 전체 표시";
+    hintEl.textContent = "고속 회독 모드 · → 화살표로 빠르게 넘어가세요";
+  } else if (mask === "kanji") {
+    if (step === 0) {
+      revBtn.textContent = "👁 히라가나";
+      hintEl.textContent = "1번 터치: 히라가나 · 2번 터치: 한국어 뜻 · 좌우 스와이프";
+    } else if (step === 1) {
+      revBtn.textContent = "👁 한국어 뜻";
+      hintEl.textContent = "한 번 더 터치하면 한국어 뜻이 보입니다";
+    } else {
+      revBtn.textContent = "🙈 가리기";
+      hintEl.textContent = "→ 화살표로 바로 다음 단어로 넘어가세요";
+    }
+  } else if (mask === "meaning") {
+    if (step === 0) {
+      revBtn.textContent = "👁 히라가나";
+      hintEl.textContent = "1번 터치: 히라가나 · 2번 터치: 일본어 단어 · 좌우 스와이프";
+    } else if (step === 1) {
+      revBtn.textContent = "👁 단어 보기";
+      hintEl.textContent = "한 번 더 터치하면 일본어 단어가 보입니다";
+    } else {
+      revBtn.textContent = "🙈 가리기";
+      hintEl.textContent = "→ 화살표로 바로 다음 단어로 넘어가세요";
+    }
+  } else {
+    // 'reading'
+    if (step === 0) {
+      revBtn.textContent = "👁 히라가나";
+      hintEl.textContent = "카드를 터치하면 히라가나가 보입니다 · 좌우 스와이프";
+    } else {
+      revBtn.textContent = "🙈 가리기";
+      hintEl.textContent = "→ 화살표로 바로 다음 단어로 넘어가세요";
+    }
+  }
 }
 
 function toggleReveal() {
-  if (state.mask === "fast") return;
-  session.revealed = !session.revealed;
-  playSfx(session.revealed ? "reveal_open" : "reveal_hide");
-  renderCurrentItem();
+  const maxStep = getRevealMaxStep(state.mask);
+  if (maxStep === 0) return;
+  const cur = getRevealStep();
+  const next = cur >= maxStep ? 0 : cur + 1;
+  session.revealed = next;
+  if (next === 0) playSfx("reveal_hide");
+  else if (next === 1) playSfx("reveal_open");
+  else playSfx("daily_reveal_2");
+  renderCurrentItem(false);
 }
 
 function prevCard() {
   if (session.pos <= 0) return;
   session.pos--;
-  session.revealed = false;
+  session.revealed = 0;
   session.quizAnswered = false;
   if (session.type === "stage" && !session.shuffled && session.stageIdx >= 0) {
     saveStageResumePos(session.stageIdx, session.pos);
@@ -8066,7 +8127,7 @@ function nextCard() {
 
   if (session.pos < session.indices.length - 1) {
     session.pos++;
-    session.revealed = false;
+    session.revealed = 0;
     session.quizAnswered = false;
     if (session.type === "stage" && !session.shuffled && session.stageIdx >= 0) {
       saveStageResumePos(session.stageIdx, session.pos);
@@ -8085,7 +8146,7 @@ function toggleFavCurrent() {
   else delete state.fav[idx];
   saveState();
   playSfx(turningOn ? "fav_on" : "fav_off");
-  renderCurrentItem();
+  renderCurrentItem(false);
 }
 
 function toggleWeakCurrent() {
@@ -8101,7 +8162,7 @@ function toggleWeakCurrent() {
   }
   saveState();
   playSfx(turningOn ? "weak_on" : "weak_off");
-  renderCurrentItem();
+  renderCurrentItem(false);
 }
 
 function toggleShuffle() {
@@ -8117,7 +8178,7 @@ function toggleShuffle() {
     session.indices.sort((a, b) => a - b);
   }
   session.pos = 0;
-  session.revealed = false;
+  session.revealed = 0;
   session.quizAnswered = false;
   showToast(session.shuffled ? "🔀 순서를 섞었습니다" : "오십음도 순으로 복원");
   renderCurrentItem();
@@ -9366,7 +9427,7 @@ function completeReviewWeak() {
     stageIdx: session.stageIdx,
     indices: weakList,
     pos: 0,
-    revealed: false,
+    revealed: 0,
     shuffled: false,
     mode: "card",
     quizAnswered: false,
@@ -9380,7 +9441,7 @@ function completeRestart() {
   playSfx("cmp_restart");
   closeModal("completeModal");
   session.pos = 0;
-  session.revealed = false;
+  session.revealed = 0;
   session.quizAnswered = false;
   session.quizScore = 0;
   if (session.type === "stage" && !session.shuffled && session.stageIdx >= 0) {
@@ -9460,7 +9521,7 @@ function jumpFromWordlist(stageIdx, wordIdx, pos) {
   closeModal("wordlistModal");
   if (document.getElementById("studyView").classList.contains("active")) {
     session.pos = pos;
-    session.revealed = false;
+    session.revealed = 0;
     session.quizAnswered = false;
     if (session.type === "stage" && !session.shuffled && session.stageIdx >= 0) {
       saveStageResumePos(session.stageIdx, pos);
@@ -10065,7 +10126,7 @@ function reviewMockWrongWords() {
     stageIdx: -1,
     indices: uniqueWrong,
     pos: 0,
-    revealed: false,
+    revealed: 0,
     shuffled: false,
     mode: "card",
     quizAnswered: false,
@@ -11482,7 +11543,7 @@ function reviewLevelTestWrongWords() {
     stageIdx: -1,
     indices: uniqueWrong,
     pos: 0,
-    revealed: false,
+    revealed: 0,
     shuffled: false,
     mode: "card",
     quizAnswered: false,
