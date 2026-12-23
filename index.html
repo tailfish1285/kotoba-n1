@@ -12074,13 +12074,13 @@ function startPicnicDancer() {
     return c * c * (3 - 2 * c);
   }
 
-  function spawnKickFx(x, y, dir, isBigBeat) {
+  function spawnKickFx(x, y, dir, isYellowKick, isBigBeat) {
     const noteGlyphs = ["♪", "♫", "✦", "★"];
     for (let i = 0; i < (isBigBeat ? 4 : 2); i++) {
       fxParticles.push({
         type: i === 0 ? "note" : "dust",
         glyph: noteGlyphs[Math.floor(Math.random() * noteGlyphs.length)],
-        x: x + dir * (22 + Math.random() * 8),
+        x: x + dir * (24 + Math.random() * 8),
         y: y + 18 + (Math.random() - 0.5) * 8,
         vx: dir * (26 + Math.random() * 34),
         vy: -22 - Math.random() * 30,
@@ -12088,7 +12088,7 @@ function startPicnicDancer() {
         life: 0,
         maxLife: 0.54 + Math.random() * 0.30,
         rot: (Math.random() - 0.5) * 0.5,
-        color: i === 0 ? (Math.random() < 0.5 ? "#FACC15" : "#38BDF8") : "rgba(255,255,255,0.72)"
+        color: i === 0 ? (isYellowKick ? "#FACC15" : "#38BDF8") : "rgba(255,255,255,0.75)"
       });
     }
   }
@@ -12108,22 +12108,25 @@ function startPicnicDancer() {
     ctx.closePath();
   }
 
-  // Computes side-profile dance orientation:
-  // 0~10s: Left profile -> 10~11s: Face glances Front (body still Left)
-  // -> 11~21s: Head turns Right & dance switches Right profile -> 21~22s: Face glances Front (body still Right)
-  // -> repeats (switches back to Left profile)
+  // Side-profile dance orientation schedule:
+  // 0~10s: Left profile dance
+  // 10~13s: Face turns FRONT for 3s (body keeps dancing Left) + 1 crisp wink
+  // 13~23s: Head turns RIGHT & body flips to Right profile dance (10s)
+  // 23~26s: Face turns FRONT for 3s (body keeps dancing Right) + 1 crisp wink
+  // -> repeats smoothly back to Left profile
   function getOrientation(elapsed) {
     const sideDur = 10.0;
-    const frontDur = 1.0;
-    const halfCycle = sideDur + frontDur; // 11s
-    const fullCycle = halfCycle * 2;      // 22s
-    const turnIn = 0.18;
-    const turnOut = 0.22;
+    const frontDur = 3.0;
+    const halfCycle = sideDur + frontDur; // 13s
+    const fullCycle = halfCycle * 2;      // 26s
+    const turnIn = 0.22;
+    const turnOut = 0.26;
     const c = elapsed % fullCycle;
 
     let bodyScaleX = -1; // -1 = Left, +1 = Right
     let headYaw = -1;    // -1 = Left profile, 0 = Front, +1 = Right profile
-    let frontGlance = 0; // 0..1 intensity of front-facing wink/sparkle
+    let frontTime = -1;  // 0..3s while facing front (-1 otherwise)
+    let frontSide = -1;  // which side body is facing during this front glance
 
     if (c < sideDur) {
       // Left-facing dance (10s)
@@ -12136,19 +12139,18 @@ function startPicnicDancer() {
         bodyScaleX = -1;
       }
     } else if (c < halfCycle) {
-      // 10s ~ 11s: Face turns to FRONT for 1s while body stays dancing LEFT
+      // 10s ~ 13s: Face turns FRONT for 3s while body stays dancing LEFT
       bodyScaleX = -1;
-      const t = c - sideDur;
-      if (t < turnIn) {
-        const u = smoothstep(t / turnIn);
+      frontSide = -1;
+      frontTime = c - sideDur;
+      if (frontTime < turnIn) {
+        const u = smoothstep(frontTime / turnIn);
         headYaw = -1 + u;
-        frontGlance = u;
       } else {
         headYaw = 0;
-        frontGlance = 1;
       }
     } else if (c < halfCycle + sideDur) {
-      // 11s ~ 21s: Head turns RIGHT & dance flips to RIGHT profile (10s)
+      // 13s ~ 23s: Head turns RIGHT & dance switches to RIGHT profile (10s)
       const t = c - halfCycle;
       if (t < turnOut) {
         const u = smoothstep(t / turnOut);
@@ -12159,16 +12161,15 @@ function startPicnicDancer() {
         bodyScaleX = 1;
       }
     } else {
-      // 21s ~ 22s: Face turns to FRONT for 1s while body stays dancing RIGHT
+      // 23s ~ 26s: Face turns FRONT for 3s while body stays dancing RIGHT
       bodyScaleX = 1;
-      const t = c - (halfCycle + sideDur);
-      if (t < turnIn) {
-        const u = smoothstep(t / turnIn);
+      frontSide = 1;
+      frontTime = c - (halfCycle + sideDur);
+      if (frontTime < turnIn) {
+        const u = smoothstep(frontTime / turnIn);
         headYaw = 1 - u;
-        frontGlance = u;
       } else {
         headYaw = 0;
-        frontGlance = 1;
       }
     }
 
@@ -12181,7 +12182,8 @@ function startPicnicDancer() {
       bodyScaleX: clampedBodyX,
       bodyDir: bodyScaleX >= 0 ? 1 : -1,
       headYaw,
-      frontGlance
+      frontTime,
+      frontSide
     };
   }
 
@@ -12190,31 +12192,34 @@ function startPicnicDancer() {
     const bodyScaleX = orient.bodyScaleX;
     const bodyDir = orient.bodyDir;
     const headYaw = orient.headYaw;
-    const frontGlance = orient.frontGlance;
+    const frontTime = orient.frontTime;
+    const frontSide = orient.frontSide;
 
-    // Sync squat-kick rhythm (~142 BPM -> ~2.38 beats/sec)
-    const beatRate = 2.38;
+    // Crisp squat-kick rhythm (~137 BPM -> ~2.28 beats/sec so alternating Black/Yellow kicks read clearly!)
+    const beatRate = 2.28;
     const beatPos = elapsed * beatRate;
     const stepIdx = Math.floor(beatPos);
     const f = beatPos - stepIdx; // 0..1 within one kick beat
-    const nearLegKicks = (stepIdx % 2 === 0);
+    const yellowLegKicks = (stepIdx % 2 === 1); // Beat 0: Black boot kicks, Beat 1: Yellow boot kicks!
     const isShowBeat = (stepIdx % 4 === 3);
 
-    // Snappy forward kick extension + springy squat hop
-    const kickEnv = Math.sin(Math.min(1, f * 1.12) * Math.PI);
-    const kickAmt = Math.pow(Math.max(0, kickEnv), 0.72);
+    // Snappy scissor-kick extension + springy squat hop
+    const kickEnv = Math.sin(Math.min(1, f * 1.08) * Math.PI);
+    const kickAmt = Math.pow(Math.max(0, kickEnv), 0.68);
+    // Retracted/supporting leg pumps slightly backward as kicking leg shoots forward (clear scissor alternation!)
+    const tuckPull = Math.sin(f * Math.PI);
     const hopHeight = Math.sin(f * Math.PI) * (isShowBeat ? 14 : 9.5);
     const squatDrop = (1 - Math.sin(f * Math.PI)) * 3.5;
 
     // Trigger comic kick dust & notes from the forward-kicking boot
     if (stepIdx !== lastKickStep && f > 0.22) {
       lastKickStep = stepIdx;
-      spawnKickFx(x, y, bodyDir, isShowBeat);
+      spawnKickFx(x, y, bodyDir, yellowLegKicks, isShowBeat);
     }
 
     // In side profile, Cossack dancer leans slightly back (-X in local facing space) as leg kicks forward (+X)
     const bodyTiltLocal = -0.09 - kickAmt * 0.14 + (moveTilt * bodyDir) * 0.08;
-    const scale = 0.98 * scaleIn; // Slightly larger than the revolver butterflies
+    const scale = 0.98 * scaleIn;
 
     const outline = "#23181A";
 
@@ -12227,7 +12232,7 @@ function startPicnicDancer() {
     ctx.save();
     ctx.fillStyle = "rgba(7, 10, 20, 0.34)";
     ctx.beginPath();
-    ctx.ellipse(bodyDir * 3, 31, 22 * shadowScale, 5.5 * shadowScale, 0, 0, Math.PI * 2);
+    ctx.ellipse(bodyDir * 3, 31.5, 23 * shadowScale, 5.5 * shadowScale, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
@@ -12237,90 +12242,104 @@ function startPicnicDancer() {
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
 
-    // Helper: draw pointed curved-toe folk boot facing +X
-    function drawProfileBoot(bx, by, angle, isFar) {
+    // Helper: draw pointed curved-toe folk boot facing +X in distinct BLACK or BRIGHT YELLOW
+    function drawProfileBoot(bx, by, angle, isYellow) {
       ctx.save();
       ctx.translate(bx, by);
       ctx.rotate(angle);
 
-      ctx.fillStyle = isFar ? "#141122" : "#1F1B33";
+      if (isYellow) {
+        const yGrad = ctx.createLinearGradient(-7, -7, 12, 7);
+        yGrad.addColorStop(0, "#FEF08A");
+        yGrad.addColorStop(0.5, "#FACC15");
+        yGrad.addColorStop(1, "#EAB308");
+        ctx.fillStyle = yGrad;
+      } else {
+        const bGrad = ctx.createLinearGradient(-7, -7, 12, 7);
+        bGrad.addColorStop(0, "#2B2D42");
+        bGrad.addColorStop(0.5, "#151520");
+        bGrad.addColorStop(1, "#0B0B12");
+        ctx.fillStyle = bGrad;
+      }
       ctx.strokeStyle = outline;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2.05;
       ctx.beginPath();
       ctx.moveTo(-6, -6.8);
-      ctx.lineTo(4.2, -6.8);
-      ctx.lineTo(5.2, -0.2);
-      ctx.quadraticCurveTo(12.5, 0.8, 15.2, -3.8); // cute curled-up toe
-      ctx.quadraticCurveTo(13.5, 6.6, 4, 6.6);
-      ctx.lineTo(-6, 6.6);
-      ctx.quadraticCurveTo(-8.5, 6.6, -8, 1);
+      ctx.lineTo(4.4, -6.8);
+      ctx.lineTo(5.4, -0.2);
+      ctx.quadraticCurveTo(13.0, 0.8, 15.8, -4.0); // curled-up folk boot toe
+      ctx.quadraticCurveTo(14.0, 6.8, 4.2, 6.8);
+      ctx.lineTo(-6, 6.8);
+      ctx.quadraticCurveTo(-8.6, 6.8, -8.1, 1);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      // Gold boot cuff trim
-      ctx.fillStyle = isFar ? "#CA8A04" : "#FACC15";
-      ctx.fillRect(-6.4, -8.2, 11, 3.2);
-      ctx.strokeRect(-6.4, -8.2, 11, 3.2);
+      // Contrasting cuff trim (dark cuff on yellow boot, bright white/red trim on black boot)
+      ctx.fillStyle = isYellow ? "#1E1B2E" : "#F8FAFC";
+      ctx.fillRect(-6.5, -8.4, 11.4, 3.3);
+      ctx.strokeRect(-6.5, -8.4, 11.4, 3.3);
 
-      if (!isFar) {
-        ctx.fillStyle = "rgba(255,255,255,0.45)";
-        ctx.beginPath();
-        ctx.ellipse(6.8, 1.5, 2.3, 1.1, -0.3, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      // Glossy boot highlight
+      ctx.fillStyle = isYellow ? "rgba(255,255,255,0.68)" : "rgba(255,255,255,0.42)";
+      ctx.beginPath();
+      ctx.ellipse(6.5, 1.3, 2.6, 1.2, -0.3, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
     }
 
-    // Helper: draw tucked/squatting leg in side profile (facing +X)
-    function drawTuckedLeg(isFar) {
-      const ox = isFar ? 2.5 : -1.5;
-      const oy = isFar ? -1.5 : 0.5;
+    // Leg color themes so the two legs visibly alternate:
+    // Black-boot leg: Deep Royal Indigo pants (#1E3A8A) + Jet Black boot
+    // Yellow-boot leg: Bright Turquoise pants (#14B8A6) + Vivid Yellow boot
+    function drawTuckedLeg(isYellow) {
+      const pantColor = isYellow ? "#0F9D8F" : "#1E3A6E";
+      const pullBackX = -5.0 - tuckPull * 3.8; // visibly tucks back underneath hip while other kicks out!
+      const oy = isYellow ? -0.6 : 0.8;
       ctx.save();
-      ctx.translate(ox, oy);
-      ctx.fillStyle = isFar ? "#0C3F4D" : "#155E75";
+      ctx.translate(pullBackX, oy);
+      ctx.fillStyle = pantColor;
       ctx.strokeStyle = outline;
       ctx.lineWidth = 2.1;
 
-      // Bent thigh + knee jutting forward (+X), shin tucked under hip
+      // Squatting thigh + bent knee tucked clearly behind the kicking leg
       ctx.beginPath();
-      ctx.moveTo(-6, 10);
-      ctx.quadraticCurveTo(11, 10, 12.5, 16.5);
-      ctx.quadraticCurveTo(11.5, 22.5, 1.5, 22);
-      ctx.quadraticCurveTo(-8, 21.5, -8.5, 15.5);
+      ctx.moveTo(-3, 10.5);
+      ctx.quadraticCurveTo(11, 11, 12.2, 17);
+      ctx.quadraticCurveTo(11, 22.8, 1.5, 22.5);
+      ctx.quadraticCurveTo(-7.5, 22, -7.2, 15.5);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      // Squatting boot planted under hip
-      drawProfileBoot(0.5, 24, 0.08 + (1 - kickAmt) * 0.06, isFar);
+      // Supporting boot clearly visible underneath hip (opposite color of kicking boot!)
+      drawProfileBoot(-1.2, 24.4, 0.14 + tuckPull * 0.10, isYellow);
       ctx.restore();
     }
 
-    // Helper: draw kicking leg shooting forward (+X) in side profile!
-    function drawKickingLeg(isFar) {
-      const ox = isFar ? 2.0 : -0.5;
-      const oy = isFar ? -1.8 : 0.4;
-      const reachX = 10 + 18.5 * kickAmt;
-      const reachY = 21.5 - 6.8 * kickAmt;
+    function drawKickingLeg(isYellow) {
+      const pantColor = isYellow ? "#14B8A6" : "#254E93";
+      const ox = isYellow ? 1.5 : 0.0;
+      const oy = isYellow ? -1.4 : 0.4;
+      const reachX = 11.5 + 19.5 * kickAmt;
+      const reachY = 21.2 - 7.4 * kickAmt;
       ctx.save();
       ctx.translate(ox, oy);
-      ctx.fillStyle = isFar ? "#0E4A5A" : "#186E87";
+      ctx.fillStyle = pantColor;
       ctx.strokeStyle = outline;
       ctx.lineWidth = 2.1;
 
       // Puffy Cossack balloon pant shooting straight forward (+X)
       ctx.beginPath();
       ctx.moveTo(-4, 11);
-      ctx.quadraticCurveTo(8 + 8 * kickAmt, 8.5 - 2.5 * kickAmt, reachX - 1.5, reachY - 3.5);
-      ctx.lineTo(reachX - 3.5, reachY + 3.5);
-      ctx.quadraticCurveTo(8 + 6 * kickAmt, 23.5, -3.5, 19.5);
+      ctx.quadraticCurveTo(9 + 8.5 * kickAmt, 8.2 - 2.6 * kickAmt, reachX - 1.5, reachY - 3.6);
+      ctx.lineTo(reachX - 3.5, reachY + 3.6);
+      ctx.quadraticCurveTo(8.5 + 6.5 * kickAmt, 23.6, -3.5, 19.6);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      // Kicking boot: heel forward, curled toe kicked up cheekily!
-      drawProfileBoot(reachX + 2.2, reachY + 0.5, -0.42 * kickAmt, isFar);
+      // Kicking boot: shoots far forward with upturned toe!
+      drawProfileBoot(reachX + 2.4, reachY + 0.4, -0.45 * kickAmt, isYellow);
       ctx.restore();
     }
 
@@ -12328,13 +12347,14 @@ function startPicnicDancer() {
     ctx.save();
     ctx.scale(bodyScaleX, 1);
 
-    // Draw far leg first, then near leg (alternating kicks every beat!)
-    if (nearLegKicks) {
-      drawTuckedLeg(true);
-      drawKickingLeg(false);
+    // Draw tucked supporting leg behind, and actively kicking leg cleanly in front
+    // so Black boot & Yellow boot unmistakably alternate kicking forward every single beat!
+    if (yellowLegKicks) {
+      drawTuckedLeg(false); // Black boot tucked under
+      drawKickingLeg(true); // Yellow boot kicking out!
     } else {
-      drawKickingLeg(true);
-      drawTuckedLeg(false);
+      drawTuckedLeg(true);   // Yellow boot tucked under
+      drawKickingLeg(false); // Black boot kicking out!
     }
 
     // Upper torso (tilts backward slightly on each kick)
@@ -12419,7 +12439,6 @@ function startPicnicDancer() {
     ctx.restore(); // end bodyScaleX flip
 
     // === 3. HEAD & ISLAMIC TURBAN HAT (Independent Yaw: Left -1 / Front 0 / Right +1) ===
-    // Compute exact neck-top anchor in unflipped coordinates
     const neckLocalX = 0.8;
     const neckLocalY = -16.5;
     const cosB = Math.cos(bodyTiltLocal);
@@ -12431,13 +12450,13 @@ function startPicnicDancer() {
 
     const absYaw = Math.abs(headYaw);
     const yawDir = headYaw >= 0 ? 1 : -1;
-    const headBobRot = (bodyTiltLocal * 0.45 * bodyScaleX) + (nearLegKicks ? 1 : -1) * kickAmt * 0.08;
+    const headBobRot = (bodyTiltLocal * 0.45 * bodyScaleX) + (yellowLegKicks ? 1 : -1) * kickAmt * 0.08;
 
     ctx.save();
     ctx.translate(headAnchorX, headAnchorY);
     ctx.rotate(headBobRot);
 
-    // Ears: both visible when facing front, back ear only in side profile
+    // Ears
     ctx.fillStyle = "#F7C69C";
     ctx.strokeStyle = outline;
     ctx.lineWidth = 1.9;
@@ -12449,14 +12468,13 @@ function startPicnicDancer() {
       ctx.fill();
       ctx.stroke();
     } else {
-      // Single side-profile ear set slightly back
       ctx.beginPath();
       ctx.arc(-yawDir * 5.2, 1.5, 3.4, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
     }
 
-    // Head shape (round in front view, cute chibi nose-bump silhouette in side profile)
+    // Face circle
     const skinGrad = ctx.createRadialGradient(-headYaw * 3 - 2, -3, 2, 0, 0, 14);
     skinGrad.addColorStop(0, "#FFF0DE");
     skinGrad.addColorStop(1, "#F7C69C");
@@ -12469,7 +12487,7 @@ function startPicnicDancer() {
     ctx.fill();
     ctx.stroke();
 
-    // Cute protruding button nose when in side profile!
+    // Cute protruding button nose in side profile
     if (absYaw > 0.35) {
       const noseAmt = Math.min(1, (absYaw - 0.35) / 0.45);
       const nx = yawDir * (11.2 + 2.4 * noseAmt);
@@ -12495,22 +12513,35 @@ function startPicnicDancer() {
       ctx.fill();
     }
 
-    // Eyes & mischievous eyebrows (Front glance = cheeky wink directly at viewer; Side profile = lively side eye!)
+    // Eyes & eyebrows
     if (absYaw < 0.48) {
+      // FRONT-FACING 3s HOLD:
+      // 0.0~1.05s: Both sparkling eyes open
+      // 1.05~1.80s: ONE clear cheeky wink! (with sparkle pop!)
+      // 1.80~3.00s: Both sparkling eyes open again
       const shiftX = headYaw * 4.5;
-      const winkRightEye = (Math.floor(elapsed * 2) % 2 === 0);
+      const isWinkingNow = (frontTime >= 1.05 && frontTime <= 1.80);
+      const winkSide = (frontSide < 0) ? 1 : -1; // Left-dancing -> winks right eye (+1); Right-dancing -> winks left eye (-1)
+      const winkLeft = isWinkingNow && winkSide < 0;
+      const winkRight = isWinkingNow && winkSide > 0;
 
       function drawFrontEye(ex, isWink) {
         if (isWink) {
           ctx.strokeStyle = outline;
-          ctx.lineWidth = 2.3;
+          ctx.lineWidth = 2.4;
           ctx.beginPath();
-          ctx.arc(ex, -0.3, 3.1, Math.PI * 1.1, Math.PI * 1.9);
+          ctx.arc(ex, -0.1, 3.3, Math.PI * 1.12, Math.PI * 1.88);
+          ctx.stroke();
+          // Tiny playful wink lash flick
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(ex + (ex > 0 ? 3.2 : -3.2), -1.0);
+          ctx.lineTo(ex + (ex > 0 ? 4.8 : -4.8), -2.2);
           ctx.stroke();
         } else {
           ctx.fillStyle = outline;
           ctx.beginPath();
-          ctx.ellipse(ex, -0.8, 2.3, 2.7, 0, 0, Math.PI * 2);
+          ctx.ellipse(ex, -0.8, 2.3, 2.8, 0, 0, Math.PI * 2);
           ctx.fill();
           ctx.fillStyle = "#FFFFFF";
           ctx.beginPath();
@@ -12518,17 +12549,19 @@ function startPicnicDancer() {
           ctx.fill();
         }
       }
-      drawFrontEye(-4.5 + shiftX, !winkRightEye);
-      drawFrontEye(4.5 + shiftX, winkRightEye);
+      drawFrontEye(-4.5 + shiftX, winkLeft);
+      drawFrontEye(4.5 + shiftX, winkRight);
 
-      // Playful raised eyebrow during front glance
+      // Playful eyebrows (winking eyebrow lifts slightly for cheeky charm!)
+      const browL = winkLeft ? -1.2 : 0;
+      const browR = winkRight ? -1.2 : 0;
       ctx.strokeStyle = outline;
       ctx.lineWidth = 2.1;
       ctx.beginPath();
-      ctx.moveTo(-7.6 + shiftX, -5.0);
-      ctx.quadraticCurveTo(-4.5 + shiftX, -7.2, -1.6 + shiftX, -4.8);
-      ctx.moveTo(1.6 + shiftX, -4.8);
-      ctx.quadraticCurveTo(4.5 + shiftX, -7.2, 7.6 + shiftX, -5.0);
+      ctx.moveTo(-7.6 + shiftX, -4.9 + browL);
+      ctx.quadraticCurveTo(-4.5 + shiftX, -7.1 + browL, -1.6 + shiftX, -4.8 + browL * 0.5);
+      ctx.moveTo(1.6 + shiftX, -4.8 + browR * 0.5);
+      ctx.quadraticCurveTo(4.5 + shiftX, -7.1 + browR, 7.6 + shiftX, -4.9 + browR);
       ctx.stroke();
 
       // Big cheeky front grin
@@ -12559,8 +12592,32 @@ function startPicnicDancer() {
       ctx.bezierCurveTo(9, -0.2, 4, -3.0, 0, -1.2);
       ctx.fill();
       ctx.restore();
+
+      // Golden wink sparkle pops right next to the winking eye!
+      if (isWinkingNow) {
+        const wp = (frontTime - 1.05) / 0.75; // 0..1 across the wink
+        const spScale = Math.sin(wp * Math.PI) * 1.25;
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, Math.sin(wp * Math.PI) * 1.4);
+        ctx.translate(winkSide * 16.5 + shiftX, -4.5);
+        ctx.rotate(wp * 0.9);
+        ctx.scale(spScale, spScale);
+        ctx.fillStyle = "#FDE047";
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const ang = (i * Math.PI) / 4;
+          const rad = (i % 2 === 0) ? 5.8 : 1.9;
+          const px = Math.cos(ang) * rad;
+          const py = Math.sin(ang) * rad;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
     } else {
-      // SIDE PROFILE FACE (Unmistakably looking Left or Right!)
+      // SIDE PROFILE FACE (Unmistakably looking Left or Right)
       const eyeX = yawDir * (4.8 + 2.1 * absYaw);
       const happySquint = isShowBeat && kickAmt > 0.35;
 
@@ -12602,7 +12659,7 @@ function startPicnicDancer() {
       ctx.fill();
       ctx.stroke();
 
-      // Side-profile jutting handlebar mustache (bounces forward jauntily!)
+      // Side-profile jutting handlebar mustache
       const stacheBounce = Math.sin(elapsed * 22) * 0.10;
       ctx.save();
       ctx.translate(yawDir * 7.8, 3.6);
@@ -12618,34 +12675,11 @@ function startPicnicDancer() {
       ctx.restore();
     }
 
-    // Tiny golden sparkle beside face when glancing forward at viewer!
-    if (frontGlance > 0.45) {
-      const spAlpha = (frontGlance - 0.45) / 0.55;
-      const spPulse = 0.8 + 0.35 * Math.sin(elapsed * 24);
-      ctx.save();
-      ctx.globalAlpha = spAlpha;
-      ctx.translate(-bodyDir * 16.5, -6);
-      ctx.scale(spPulse, spPulse);
-      ctx.fillStyle = "#FDE047";
-      ctx.beginPath();
-      for (let i = 0; i < 8; i++) {
-        const ang = (i * Math.PI) / 4;
-        const rad = (i % 2 === 0) ? 5.2 : 1.7;
-        const px = Math.cos(ang) * rad;
-        const py = Math.sin(ang) * rad;
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-    }
-
     // === 4. ICONIC ISLAMIC ONION-DOME TURBAN HAT (Rotates smoothly with headYaw!) ===
     ctx.save();
     ctx.translate(0, -8.4);
 
-    // Bouncy feather plume mounted near brooch (sweeps back jauntily in side profile!)
+    // Bouncy feather plume mounted near brooch
     const plumeBaseX = headYaw * 9.5;
     const plumeSway = -headYaw * 0.45 + Math.sin(elapsed * 15) * 0.22 - bodyTiltLocal * 1.1;
     ctx.save();
@@ -12667,7 +12701,7 @@ function startPicnicDancer() {
     ctx.stroke();
     ctx.restore();
 
-    // Pointed onion-dome crown (tilts slightly back when viewed from side)
+    // Pointed onion-dome crown
     const domeGrad = ctx.createRadialGradient(-headYaw * 3 - 3, -10, 2, 0, -6, 18);
     domeGrad.addColorStop(0, "#2DD4BF");
     domeGrad.addColorStop(0.55, "#0D9488");
@@ -12709,7 +12743,7 @@ function startPicnicDancer() {
     ctx.quadraticCurveTo(6.5, -2.4, 1.0, -0.5);
     ctx.stroke();
 
-    // Front gold brooch + ruby jewel + tiny crescent (slides to forehead brow in side profile, centers in front view!)
+    // Front gold brooch + ruby jewel + tiny crescent
     const broochX = headYaw * 10.8;
     const broochScaleX = 1 - absYaw * 0.32;
     ctx.save();
