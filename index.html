@@ -1779,23 +1779,19 @@
   .chapter-picnic-card:active {
     transform: scale(0.985);
   }
+  .chapter-picnic-card.tap-jiggle {
+    animation: picnicTapOnce 0.36s cubic-bezier(0.22, 1.35, 0.36, 1) 1;
+  }
+  @keyframes picnicTapOnce {
+    0%   { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+    24%  { transform: translate3d(-3px, -2px, 0) scale(1.022) rotate(-1.1deg); }
+    52%  { transform: translate3d(3px, 1px, 0) scale(0.992) rotate(0.9deg); }
+    78%  { transform: translate3d(-1px, 0, 0) scale(1.006) rotate(-0.3deg); }
+    100% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+  }
   .chapter-picnic-card.is-playing {
     border-color: var(--cat-color);
-    animation: picnicCardPulse 0.92s ease-in-out infinite;
-  }
-  @keyframes picnicCardPulse {
-    0%, 100% {
-      transform: translateY(0) scale(1);
-      box-shadow: 0 0 0 2px color-mix(in srgb, var(--cat-color) 65%, #ffffff), 0 12px 26px -10px var(--cat-glow);
-    }
-    25%, 75% {
-      transform: translateY(-2.5px) scale(1.012);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--cat-color) 88%, #ffffff), 0 16px 34px -6px var(--cat-glow);
-    }
-    50% {
-      transform: translateY(0.5px) scale(0.996);
-      box-shadow: 0 0 0 2px color-mix(in srgb, var(--cat-color) 55%, #ffffff), 0 10px 22px -10px var(--cat-glow);
-    }
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--cat-color) 65%, #ffffff), 0 12px 26px -10px var(--cat-glow);
   }
   .chapter-picnic-img {
     display: block;
@@ -1803,33 +1799,17 @@
     height: clamp(180px, 23.5vh, 224px);
     object-fit: cover;
     object-position: center 72%;
-    transform-origin: center 76%;
-    will-change: transform;
-    transition: transform .26s ease, filter .26s ease;
+    transition: filter .26s ease;
   }
   .chapter-picnic-card.is-playing .chapter-picnic-img {
-    filter: saturate(1.12) brightness(1.04);
-    animation: picnicDanceBounce 0.92s cubic-bezier(0.36, 0.07, 0.19, 0.97) infinite;
+    filter: saturate(1.08) brightness(1.02);
   }
-  @keyframes picnicDanceBounce {
-    0%, 100% {
-      transform: translate3d(0, 0px, 0) scale(1.06, 1.04) rotate(0deg);
-    }
-    18% {
-      transform: translate3d(-3px, -7px, 0) scale(1.08, 1.10) rotate(-1.8deg);
-    }
-    36% {
-      transform: translate3d(0, 2px, 0) scale(1.09, 1.03) rotate(0.4deg);
-    }
-    50% {
-      transform: translate3d(0, 0px, 0) scale(1.06, 1.04) rotate(0deg);
-    }
-    68% {
-      transform: translate3d(3px, -7px, 0) scale(1.08, 1.10) rotate(1.8deg);
-    }
-    86% {
-      transform: translate3d(0, 2px, 0) scale(1.09, 1.03) rotate(-0.4deg);
-    }
+  .picnic-dancer-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 94;
+    pointer-events: none;
+    overflow: hidden;
   }
   .chapter-picnic-notes {
     position: absolute;
@@ -5046,6 +5026,7 @@
   </div>
 </div>
 
+<div class="picnic-dancer-layer" id="picnicDancerLayer" aria-hidden="true"></div>
 <div class="flower-shower" id="flowerShower" aria-hidden="true"></div>
 <div class="toast" id="toast"></div>
 
@@ -11993,17 +11974,607 @@ function rerollDailyWords() {
   showToast("🎲 오늘의 랜덤 단어 10개를 새로 뽑았습니다!");
 }
 
-// === Chapter Picnic Illustration Music (Od Yishama) ===
+// === Chapter Picnic Illustration Music (Od Yishama) + Roaming Cheeky Cossack Dancer ===
 let chapterPicnicAudio = null;
+let picnicDancerRaf = 0;
+let picnicDancerResizeHandler = null;
+
+function triggerPicnicTapShake() {
+  const card = document.getElementById("chapterPicnicCard");
+  if (!card) return;
+  card.classList.remove("tap-jiggle");
+  void card.offsetWidth;
+  card.classList.add("tap-jiggle");
+}
+
+function stopPicnicDancer() {
+  if (picnicDancerRaf) {
+    cancelAnimationFrame(picnicDancerRaf);
+    picnicDancerRaf = 0;
+  }
+  if (picnicDancerResizeHandler) {
+    window.removeEventListener("resize", picnicDancerResizeHandler);
+    picnicDancerResizeHandler = null;
+  }
+  const layer = document.getElementById("picnicDancerLayer");
+  if (layer) layer.innerHTML = "";
+}
+
+function startPicnicDancer() {
+  stopPicnicDancer();
+  const layer = document.getElementById("picnicDancerLayer");
+  if (!layer) return;
+
+  const canvas = document.createElement("canvas");
+  canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;";
+  layer.appendChild(canvas);
+
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  let vw = window.innerWidth || 390;
+  let vh = window.innerHeight || 800;
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  function resizeCanvas() {
+    vw = window.innerWidth || 390;
+    vh = window.innerHeight || 800;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(vw * dpr);
+    canvas.height = Math.round(vh * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resizeCanvas();
+  picnicDancerResizeHandler = resizeCanvas;
+  window.addEventListener("resize", resizeCanvas);
+
+  // Spawn right from the picnic photo center
+  let startX = vw * 0.5;
+  let startY = vh * 0.78;
+  const cardEl = document.getElementById("chapterPicnicCard");
+  if (cardEl) {
+    const r = cardEl.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) {
+      startX = r.left + r.width * 0.5;
+      startY = r.top + r.height * 0.48;
+    }
+  }
+
+  function pickWaypoint(fromX, fromY) {
+    const padX = Math.min(54, vw * 0.14);
+    const minY = Math.max(82, vh * 0.12);
+    const maxY = Math.max(minY + 120, vh - 72);
+    let tx = fromX, ty = fromY;
+    for (let tries = 0; tries < 10; tries++) {
+      tx = padX + Math.random() * Math.max(40, vw - padX * 2);
+      ty = minY + Math.random() * Math.max(40, maxY - minY);
+      if (Math.hypot(tx - fromX, ty - fromY) > Math.min(vw, vh) * 0.30) break;
+    }
+    return { x: tx, y: ty };
+  }
+
+  // Smooth wandering segment state (roams playfully around the whole app like the butterflies)
+  let segFrom = { x: startX, y: startY };
+  let segTo = pickWaypoint(startX, startY);
+  let segCtrl = {
+    x: (segFrom.x + segTo.x) * 0.5 + (Math.random() - 0.5) * 110,
+    y: Math.min(segFrom.y, segTo.y) - 45 - Math.random() * 55
+  };
+  let segStart = performance.now();
+  let segDur = 2100;
+  let segMode = "move"; // "move" | "groove" (brief cheeky in-place dance solo)
+  let curX = startX;
+  let curY = startY;
+  let lastKickStep = -1;
+
+  // Comic dust puffs & tiny sparkles/notes kicked up by boots
+  const fxParticles = [];
+  const startTime = performance.now();
+
+  function spawnKickFx(x, y, side, isBigBeat) {
+    const noteGlyphs = ["♪", "♫", "✦", "★"];
+    for (let i = 0; i < (isBigBeat ? 4 : 2); i++) {
+      fxParticles.push({
+        type: i === 0 ? "note" : "dust",
+        glyph: noteGlyphs[Math.floor(Math.random() * noteGlyphs.length)],
+        x: x + side * (16 + Math.random() * 8),
+        y: y + 18 + (Math.random() - 0.5) * 8,
+        vx: side * (24 + Math.random() * 34),
+        vy: -22 - Math.random() * 32,
+        size: i === 0 ? (11 + Math.random() * 4) : (4 + Math.random() * 4),
+        life: 0,
+        maxLife: 0.55 + Math.random() * 0.32,
+        rot: (Math.random() - 0.5) * 0.5,
+        color: i === 0 ? (Math.random() < 0.5 ? "#FACC15" : "#38BDF8") : "rgba(255,255,255,0.72)"
+      });
+    }
+  }
+
+  function rRect(rx, ry, rw, rh, rad) {
+    const r = Math.min(rad, rw * 0.5, rh * 0.5);
+    ctx.beginPath();
+    ctx.moveTo(rx + r, ry);
+    ctx.lineTo(rx + rw - r, ry);
+    ctx.quadraticCurveTo(rx + rw, ry, rx + rw, ry + r);
+    ctx.lineTo(rx + rw, ry + rh - r);
+    ctx.quadraticCurveTo(rx + rw, ry + rh, rx + rw - r, ry + rh);
+    ctx.lineTo(rx + r, ry + rh);
+    ctx.quadraticCurveTo(rx, ry + rh, rx, ry + rh - r);
+    ctx.lineTo(rx, ry + r);
+    ctx.quadraticCurveTo(rx, ry, rx + r, ry);
+    ctx.closePath();
+  }
+
+  function drawDancer(x, y, elapsed, moveTilt, scaleIn) {
+    // Sync squat-kick rhythm (~140 BPM -> ~2.38 beats/sec)
+    const beatRate = 2.38;
+    const beatPos = elapsed * beatRate;
+    const stepIdx = Math.floor(beatPos);
+    const f = beatPos - stepIdx; // 0..1 within one kick beat
+    const kickSide = (stepIdx % 2 === 0) ? 1 : -1;
+    const isShowBeat = (stepIdx % 4 === 3);
+
+    // Snappy kick extension + springy squat hop
+    const kickEnv = Math.sin(Math.min(1, f * 1.12) * Math.PI);
+    const kickAmt = Math.pow(Math.max(0, kickEnv), 0.72);
+    const hopHeight = Math.sin(f * Math.PI) * (isShowBeat ? 14 : 9.5);
+    const squatDrop = (1 - Math.sin(f * Math.PI)) * 3.5;
+
+    // Trigger tiny comic particles at peak kick
+    if (stepIdx !== lastKickStep && f > 0.22) {
+      lastKickStep = stepIdx;
+      spawnKickFx(x, y, kickSide, isShowBeat);
+    }
+
+    // Cheeky torso swagger leaning opposite the kicking foot
+    const swaggerTilt = -kickSide * kickAmt * 0.16 + moveTilt * 0.12;
+    const scale = 0.96 * scaleIn; // ~74px tall — slightly larger than the ~46px revolver butterflies
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+
+    // 1. Ground shadow (stays below the hopping body)
+    const shadowScale = Math.max(0.58, 1 - hopHeight * 0.022);
+    ctx.save();
+    ctx.fillStyle = "rgba(7, 10, 20, 0.34)";
+    ctx.beginPath();
+    ctx.ellipse(0, 31, 21 * shadowScale, 5.5 * shadowScale, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Lift character by hopHeight
+    ctx.translate(0, -hopHeight + squatDrop);
+
+    const outline = "#23181A";
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+
+    // Helper: draw pointed curved-toe folk boot
+    function drawBoot(bx, by, dir, angle) {
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.rotate(angle);
+      ctx.scale(dir, 1);
+
+      // Boot body (dark shiny leather with upturned toe)
+      ctx.fillStyle = "#1E1B2E";
+      ctx.strokeStyle = outline;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-6, -7);
+      ctx.lineTo(4, -7);
+      ctx.lineTo(5, 0);
+      ctx.quadraticCurveTo(12, 1, 14.5, -3.5); // cute curled-up toe
+      ctx.quadraticCurveTo(13, 6.5, 4, 6.5);
+      ctx.lineTo(-6, 6.5);
+      ctx.quadraticCurveTo(-8.5, 6.5, -8, 1);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Gold boot cuff trim
+      ctx.fillStyle = "#FACC15";
+      ctx.fillRect(-6.5, -8.2, 11, 3.2);
+      ctx.strokeRect(-6.5, -8.2, 11, 3.2);
+
+      // Cute shine highlight on boot
+      ctx.fillStyle = "rgba(255,255,255,0.45)";
+      ctx.beginPath();
+      ctx.ellipse(6.5, 1.5, 2.2, 1.1, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 2. Supporting (tucked/squatting) leg behind
+    const supSide = -kickSide;
+    ctx.save();
+    ctx.fillStyle = "#0F4C5C";
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = 2.1;
+    ctx.beginPath();
+    ctx.ellipse(supSide * 8.5, 16, 10.5, 8.2, supSide * 0.25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    drawBoot(supSide * 10, 23.5, supSide, supSide * 0.08);
+    ctx.restore();
+
+    // 3. Kicking leg (classic Cossack kick straight out!)
+    const kickOutX = kickSide * (10 + 18.5 * kickAmt);
+    const kickOutY = 20.5 - 5.5 * kickAmt;
+    ctx.save();
+    ctx.fillStyle = "#155E75";
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = 2.1;
+    ctx.beginPath();
+    ctx.moveTo(kickSide * 3, 10);
+    ctx.quadraticCurveTo(kickSide * (12 + 8 * kickAmt), 8 - 2 * kickAmt, kickOutX - kickSide * 2, kickOutY - 3);
+    ctx.lineTo(kickOutX - kickSide * 4, kickOutY + 3.5);
+    ctx.quadraticCurveTo(kickSide * (9 + 6 * kickAmt), 23, 0, 19);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    drawBoot(kickOutX + kickSide * 2, kickOutY + 1, kickSide, -kickSide * (0.38 * kickAmt));
+    ctx.restore();
+
+    // 4. Upper body & head group (tilts cheekily opposite the kick)
+    ctx.save();
+    ctx.rotate(swaggerTilt);
+
+    // Festive Cossack red tunic
+    const tunicGrad = ctx.createLinearGradient(-13, -6, 13, 15);
+    tunicGrad.addColorStop(0, "#F43F5E");
+    tunicGrad.addColorStop(1, "#BE123C");
+    ctx.fillStyle = tunicGrad;
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(-11, -5);
+    ctx.quadraticCurveTo(-15, 6, -13.5, 14.5);
+    ctx.quadraticCurveTo(0, 17.5, 13.5, 14.5);
+    ctx.quadraticCurveTo(15, 6, 11, -5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Gold vertical embroidered trim on tunic
+    ctx.fillStyle = "#FACC15";
+    ctx.fillRect(-2.4, -4.5, 4.8, 16);
+
+    // Waist sash belt (emerald & gold buckle)
+    ctx.fillStyle = "#0D9488";
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = 1.8;
+    rRect(-13.5, 9.5, 27, 5.2, 2.6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#FDE047";
+    ctx.fillRect(-3.6, 9.2, 7.2, 5.8);
+    ctx.strokeRect(-3.6, 9.2, 7.2, 5.8);
+
+    // Crossed arms across chest (classic squat dance posture, bobbing cheekily!)
+    const armBob = Math.sin(f * Math.PI) * 2.2;
+    ctx.save();
+    ctx.translate(0, armBob);
+    ctx.fillStyle = "#E11D48";
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = 2;
+
+    // Back arm
+    rRect(-15.5, 0.5, 21, 6.8, 3.4);
+    ctx.fill();
+    ctx.stroke();
+    // Front arm
+    rRect(-5.5, 1.5, 21, 6.8, 3.4);
+    ctx.fill();
+    ctx.stroke();
+
+    // Gold sleeve cuffs & cute hands tucked at elbows
+    ctx.fillStyle = "#FACC15";
+    ctx.fillRect(-13.5, 1, 3.2, 5.8);
+    ctx.fillRect(10.5, 2, 3.2, 5.8);
+    ctx.fillStyle = "#FDE2C8";
+    ctx.beginPath();
+    ctx.arc(-15, 4.2, 3.4, 0, Math.PI * 2);
+    ctx.arc(15, 5, 3.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // 5. Cute Chibi Head (bobs with playful tilt)
+    ctx.save();
+    ctx.translate(0, -16.5);
+    const headBobRot = kickSide * kickAmt * 0.10;
+    ctx.rotate(headBobRot);
+
+    // Cute ears
+    ctx.fillStyle = "#F7C69C";
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = 1.9;
+    ctx.beginPath();
+    ctx.arc(-12.5, 1, 3.3, 0, Math.PI * 2);
+    ctx.arc(12.5, 1, 3.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Face circle
+    const skinGrad = ctx.createRadialGradient(-3, -3, 2, 0, 0, 14);
+    skinGrad.addColorStop(0, "#FFF0DE");
+    skinGrad.addColorStop(1, "#F7C69C");
+    ctx.fillStyle = skinGrad;
+    ctx.beginPath();
+    ctx.arc(0, 0, 12.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Rosy cheeky blush
+    ctx.fillStyle = "rgba(251, 113, 133, 0.52)";
+    ctx.beginPath();
+    ctx.ellipse(-7.8, 3.2, 3.2, 2.0, 0, 0, Math.PI * 2);
+    ctx.ellipse(7.8, 3.2, 3.2, 2.0, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Cheeky animated eyes (alternates playful wink & sparkling gaze!)
+    const winkLeft = (stepIdx % 4 === 1);
+    const winkRight = (stepIdx % 4 === 3);
+    const lookX = kickSide * 1.1;
+
+    function drawEye(ex, isWink) {
+      if (isWink) {
+        ctx.strokeStyle = outline;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(ex, -0.2, 3.0, Math.PI * 1.12, Math.PI * 1.88);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = outline;
+        ctx.beginPath();
+        ctx.ellipse(ex + lookX * 0.4, -0.8, 2.2, 2.6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath();
+        ctx.arc(ex + lookX * 0.4 - 0.7, -1.7, 0.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    drawEye(-4.6, winkLeft);
+    drawEye(4.6, winkRight);
+
+    // Mischievous bouncing eyebrows
+    const browL = kickSide > 0 ? -1.4 : 0.4;
+    const browR = kickSide > 0 ? 0.4 : -1.4;
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = 2.1;
+    ctx.beginPath();
+    ctx.moveTo(-7.6, -4.6 + browL);
+    ctx.quadraticCurveTo(-4.6, -6.5 + browL, -1.8, -4.6 + browL * 0.4);
+    ctx.moveTo(1.8, -4.6 + browR * 0.4);
+    ctx.quadraticCurveTo(4.6, -6.5 + browR, 7.6, -4.6 + browR);
+    ctx.stroke();
+
+    // Cheeky big grin underneath mustache
+    ctx.fillStyle = "#9F1239";
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(0, 4.6, 4.4, 0.05 * Math.PI, 0.95 * Math.PI);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#FB7185";
+    ctx.beginPath();
+    ctx.arc(0, 7.6, 2.1, Math.PI, Math.PI * 2);
+    ctx.fill();
+
+    // Cute wiggling cartoon handlebar mustache
+    const stacheWiggle = Math.sin(elapsed * 22) * 0.08;
+    ctx.save();
+    ctx.translate(0, 3.6);
+    ctx.rotate(stacheWiggle);
+    ctx.fillStyle = "#261B24";
+    ctx.beginPath();
+    ctx.moveTo(0, -1.2);
+    ctx.bezierCurveTo(-4, -3.0, -9, -0.2, -9.8, -2.5);
+    ctx.bezierCurveTo(-10.5, 1.8, -5.5, 3.4, 0, 1.3);
+    ctx.bezierCurveTo(5.5, 3.4, 10.5, 1.8, 9.8, -2.5);
+    ctx.bezierCurveTo(9, -0.2, 4, -3.0, 0, -1.2);
+    ctx.fill();
+    ctx.restore();
+
+    // 6. Iconic Islamic-Style Onion-Dome Turban Hat (with jewel, crescent & bouncy feather!)
+    ctx.save();
+    ctx.translate(0, -8.5);
+
+    // Bouncy feather plume on top
+    const plumeSway = -swaggerTilt * 2.1 + Math.sin(elapsed * 15) * 0.22;
+    ctx.save();
+    ctx.translate(0, -15.5);
+    ctx.rotate(plumeSway);
+    const plumeGrad = ctx.createLinearGradient(0, 0, 6, -13);
+    plumeGrad.addColorStop(0, "#FACC15");
+    plumeGrad.addColorStop(0.55, "#FB923C");
+    plumeGrad.addColorStop(1, "#F43F5E");
+    ctx.fillStyle = plumeGrad;
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(0, 2);
+    ctx.bezierCurveTo(-5, -4, -3, -12, 3, -14);
+    ctx.bezierCurveTo(6.5, -9, 5, -2, 0, 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Pointed onion-dome crown (classic Islamic / Tetris dome silhouette)
+    const domeGrad = ctx.createRadialGradient(-4, -10, 2, 0, -6, 17);
+    domeGrad.addColorStop(0, "#2DD4BF");
+    domeGrad.addColorStop(0.55, "#0D9488");
+    domeGrad.addColorStop(1, "#115E59");
+    ctx.fillStyle = domeGrad;
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = 2.1;
+    ctx.beginPath();
+    ctx.moveTo(-14.5, -1);
+    ctx.bezierCurveTo(-17.5, -9, -9, -15.5, 0, -18.5);
+    ctx.bezierCurveTo(9, -15.5, 17.5, -9, 14.5, -1);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Plump wrapped cream & gold turban folds
+    const wrapGrad = ctx.createLinearGradient(-16, -8, 16, 2);
+    wrapGrad.addColorStop(0, "#FFFBEB");
+    wrapGrad.addColorStop(0.5, "#FEF3C7");
+    wrapGrad.addColorStop(1, "#FDE68A");
+    ctx.fillStyle = wrapGrad;
+
+    ctx.beginPath();
+    ctx.ellipse(-7.8, -3.2, 9.6, 6.2, -0.26, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(7.8, -3.2, 9.6, 6.2, 0.26, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Gold decorative fold stripes
+    ctx.strokeStyle = "#D97706";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-13.5, -5.5);
+    ctx.quadraticCurveTo(-7, -2.5, -1.5, -0.5);
+    ctx.moveTo(13.5, -5.5);
+    ctx.quadraticCurveTo(7, -2.5, 1.5, -0.5);
+    ctx.stroke();
+
+    // Center gold brooch with crimson ruby
+    ctx.fillStyle = "#FACC15";
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.ellipse(0, -4.5, 4.4, 5.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#E11D48";
+    ctx.beginPath();
+    ctx.ellipse(0, -4.5, 2.3, 3.0, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Tiny golden crescent accent above jewel
+    ctx.fillStyle = "#FEF08A";
+    ctx.beginPath();
+    ctx.arc(0, -11.8, 3.2, 0.2 * Math.PI, 1.8 * Math.PI);
+    ctx.arc(1.1, -12.1, 2.4, 1.72 * Math.PI, 0.28 * Math.PI, true);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.restore(); // end hat
+    ctx.restore(); // end head
+    ctx.restore(); // end upper body
+    ctx.restore(); // end dancer
+  }
+
+  let prevFrame = startTime;
+
+  function tick(now) {
+    const dt = Math.min(0.05, (now - prevFrame) / 1000);
+    prevFrame = now;
+    const elapsed = (now - startTime) / 1000;
+
+    // Bouncy pop-in entrance from photo
+    let scaleIn = 1;
+    if (elapsed < 0.34) {
+      const p = elapsed / 0.34;
+      scaleIn = 0.2 + 0.8 * (1 + 2.1 * Math.pow(p - 1, 3) + 1.1 * Math.pow(p - 1, 2));
+    }
+
+    // Advance roaming path across the entire app
+    let moveTilt = 0;
+    const segT = (now - segStart) / segDur;
+    if (segT >= 1) {
+      segFrom = { x: curX, y: curY };
+      if (segMode === "move" && Math.random() < 0.38) {
+        segMode = "groove";
+        segDur = 950 + Math.random() * 650;
+      } else {
+        segMode = "move";
+        segTo = pickWaypoint(curX, curY);
+        segCtrl = {
+          x: Math.max(40, Math.min(vw - 40, (segFrom.x + segTo.x) * 0.5 + (Math.random() - 0.5) * 130)),
+          y: Math.max(76, Math.min(vh - 68, (segFrom.y + segTo.y) * 0.5 + (Math.random() - 0.5) * 110))
+        };
+        segDur = 2100 + Math.random() * 1100;
+      }
+      segStart = now;
+    } else if (segMode === "move") {
+      const u = segT < 0.5 ? 2 * segT * segT : 1 - Math.pow(-2 * segT + 2, 2) / 2;
+      const omt = 1 - u;
+      const nx = omt * omt * segFrom.x + 2 * omt * u * segCtrl.x + u * u * segTo.x;
+      const ny = omt * omt * segFrom.y + 2 * omt * u * segCtrl.y + u * u * segTo.y;
+      const dx = nx - curX;
+      moveTilt = Math.max(-1, Math.min(1, dx * 0.22));
+      curX = nx;
+      curY = ny;
+    }
+
+    ctx.clearRect(0, 0, vw, vh);
+
+    // Update & draw kick particles (dust puffs + mini musical notes)
+    for (let i = fxParticles.length - 1; i >= 0; i--) {
+      const p = fxParticles[i];
+      p.life += dt;
+      if (p.life >= p.maxLife) {
+        fxParticles.splice(i, 1);
+        continue;
+      }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 38 * dt;
+      const alpha = 1 - (p.life / p.maxLife);
+      ctx.save();
+      ctx.globalAlpha = alpha * 0.92;
+      if (p.type === "note") {
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot + p.life * 1.4);
+        ctx.font = `900 ${Math.round(p.size)}px -apple-system, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = "rgba(0,0,0,0.45)";
+        ctx.shadowBlur = 4;
+        ctx.fillText(p.glyph, 0, 0);
+      } else {
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * (0.65 + p.life * 0.8), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    drawDancer(curX, curY, elapsed, moveTilt, scaleIn);
+    picnicDancerRaf = requestAnimationFrame(tick);
+  }
+
+  picnicDancerRaf = requestAnimationFrame(tick);
+}
 
 function updateChapterPicnicUI(playing) {
   const card = document.getElementById("chapterPicnicCard");
   const txt = document.getElementById("chapterPicnicBadgeText");
   if (card) card.classList.toggle("is-playing", !!playing);
   if (txt) txt.textContent = playing ? "재생 중 · 터치해 정지" : "🎵 터치해서 재생";
+  if (playing) {
+    if (!picnicDancerRaf) startPicnicDancer();
+  } else {
+    stopPicnicDancer();
+  }
 }
 
 function stopChapterPicnicMusic(resetPos = true) {
+  stopPicnicDancer();
   if (!chapterPicnicAudio) {
     updateChapterPicnicUI(false);
     return;
@@ -12016,6 +12587,8 @@ function stopChapterPicnicMusic(resetPos = true) {
 }
 
 function toggleChapterPicnicMusic() {
+  triggerPicnicTapShake();
+
   if (!chapterPicnicAudio) {
     chapterPicnicAudio = new Audio("od_yishama.mp3");
     chapterPicnicAudio.loop = true;
@@ -12027,8 +12600,7 @@ function toggleChapterPicnicMusic() {
   }
 
   if (!chapterPicnicAudio.paused) {
-    chapterPicnicAudio.pause();
-    updateChapterPicnicUI(false);
+    stopChapterPicnicMusic(true);
     return;
   }
 
