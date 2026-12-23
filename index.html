@@ -12088,7 +12088,7 @@ function startPicnicDancer() {
         life: 0,
         maxLife: 0.54 + Math.random() * 0.30,
         rot: (Math.random() - 0.5) * 0.5,
-        color: i === 0 ? (isYellowKick ? "#FACC15" : "#38BDF8") : "rgba(255,255,255,0.75)"
+        color: i === 0 ? (isYellowKick ? "#FACC15" : "#F472B6") : "rgba(255,255,255,0.75)"
       });
     }
   }
@@ -12242,7 +12242,7 @@ function startPicnicDancer() {
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
 
-    // Helper: draw pointed curved-toe folk boot facing +X in distinct BLACK or BRIGHT YELLOW
+    // Helper: draw pointed curved-toe folk boot facing +X in BRIGHT YELLOW or VIVID PINK
     function drawProfileBoot(bx, by, angle, isYellow) {
       ctx.save();
       ctx.translate(bx, by);
@@ -12255,11 +12255,11 @@ function startPicnicDancer() {
         yGrad.addColorStop(1, "#EAB308");
         ctx.fillStyle = yGrad;
       } else {
-        const bGrad = ctx.createLinearGradient(-7, -7, 12, 7);
-        bGrad.addColorStop(0, "#2B2D42");
-        bGrad.addColorStop(0.5, "#151520");
-        bGrad.addColorStop(1, "#0B0B12");
-        ctx.fillStyle = bGrad;
+        const pGrad = ctx.createLinearGradient(-7, -7, 12, 7);
+        pGrad.addColorStop(0, "#FCE7F3");
+        pGrad.addColorStop(0.45, "#F472B6");
+        pGrad.addColorStop(1, "#EC4899");
+        ctx.fillStyle = pGrad;
       }
       ctx.strokeStyle = outline;
       ctx.lineWidth = 2.05;
@@ -12275,13 +12275,13 @@ function startPicnicDancer() {
       ctx.fill();
       ctx.stroke();
 
-      // Contrasting cuff trim (dark cuff on yellow boot, bright white/red trim on black boot)
-      ctx.fillStyle = isYellow ? "#1E1B2E" : "#F8FAFC";
+      // Contrasting cuff trim (dark cuff on yellow boot, crisp white trim on pink boot)
+      ctx.fillStyle = isYellow ? "#1E1B2E" : "#FFFFFF";
       ctx.fillRect(-6.5, -8.4, 11.4, 3.3);
       ctx.strokeRect(-6.5, -8.4, 11.4, 3.3);
 
       // Glossy boot highlight
-      ctx.fillStyle = isYellow ? "rgba(255,255,255,0.68)" : "rgba(255,255,255,0.42)";
+      ctx.fillStyle = isYellow ? "rgba(255,255,255,0.68)" : "rgba(255,255,255,0.62)";
       ctx.beginPath();
       ctx.ellipse(6.5, 1.3, 2.6, 1.2, -0.3, 0, Math.PI * 2);
       ctx.fill();
@@ -12357,26 +12357,32 @@ function startPicnicDancer() {
       drawKickingLeg(false); // Black boot kicking out!
     }
 
+    // Front-facing V-arm blend: 0 in side profile, 1 when facing front
+    const frontArmBlend = smoothstep(Math.max(0, Math.min(1, (1 - Math.abs(headYaw) - 0.12) / 0.72)));
+
     // Upper torso (tilts backward slightly on each kick)
     ctx.save();
     ctx.rotate(bodyTiltLocal);
 
-    // Back folded arm peeking slightly ahead of chest
+    // Back folded arm peeking slightly ahead of chest (fades out when raising V-arms)
     const armBob = Math.sin(f * Math.PI) * 2.2;
-    ctx.save();
-    ctx.translate(0, armBob);
-    ctx.fillStyle = "#BE123C";
-    ctx.strokeStyle = outline;
-    ctx.lineWidth = 1.9;
-    rRect(1, 0.2, 16.5, 6.2, 3.1);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = "#FDE2C8";
-    ctx.beginPath();
-    ctx.arc(17.5, 3.3, 3.0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
+    if (frontArmBlend < 0.98) {
+      ctx.save();
+      ctx.globalAlpha = 1 - frontArmBlend;
+      ctx.translate(0, armBob);
+      ctx.fillStyle = "#BE123C";
+      ctx.strokeStyle = outline;
+      ctx.lineWidth = 1.9;
+      rRect(1, 0.2, 16.5, 6.2, 3.1);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#FDE2C8";
+      ctx.beginPath();
+      ctx.arc(17.5, 3.3, 3.0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
 
     // Side-profile festive red Cossack tunic (curved back on -X, proud chest on +X)
     const tunicGrad = ctx.createLinearGradient(-11, -5, 12, 15);
@@ -12416,27 +12422,68 @@ function startPicnicDancer() {
     ctx.fillRect(3.2, 9.1, 6.2, 5.8);
     ctx.strokeRect(3.2, 9.1, 6.2, 5.8);
 
-    // Near folded arm across chest (side-profile crossed-arm squat pose!)
-    ctx.save();
-    ctx.translate(0, armBob);
-    ctx.fillStyle = "#E11D48";
-    ctx.strokeStyle = outline;
-    ctx.lineWidth = 2;
-    rRect(-4.5, 1.5, 19.5, 6.8, 3.4);
-    ctx.fill();
-    ctx.stroke();
-    // Gold cuff & cute tucked hand
-    ctx.fillStyle = "#FACC15";
-    ctx.fillRect(9.5, 2.0, 3.3, 5.8);
-    ctx.fillStyle = "#FDE2C8";
-    ctx.beginPath();
-    ctx.arc(15.2, 4.9, 3.3, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
+    // Near folded arm across chest (side-profile crossed-arm squat pose; fades out in front V-pose)
+    if (frontArmBlend < 0.98) {
+      ctx.save();
+      ctx.globalAlpha = 1 - frontArmBlend;
+      ctx.translate(0, armBob);
+      ctx.fillStyle = "#E11D48";
+      ctx.strokeStyle = outline;
+      ctx.lineWidth = 2;
+      rRect(-4.5, 1.5, 19.5, 6.8, 3.4);
+      ctx.fill();
+      ctx.stroke();
+      // Gold cuff & cute tucked hand
+      ctx.fillStyle = "#FACC15";
+      ctx.fillRect(9.5, 2.0, 3.3, 5.8);
+      ctx.fillStyle = "#FDE2C8";
+      ctx.beginPath();
+      ctx.arc(15.2, 4.9, 3.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
 
     ctx.restore(); // end torso tilt
     ctx.restore(); // end bodyScaleX flip
+
+    // Symmetrical 45-degree raised V-arms when facing front!
+    if (frontArmBlend > 0.02) {
+      const vArmBounce = Math.sin(f * Math.PI) * 0.055 * frontArmBlend;
+      const vAngle = (-0.22 + (Math.PI / 4 + 0.22) * frontArmBlend) + vArmBounce; // reaches exact 45° upward!
+      ctx.save();
+      ctx.globalAlpha = frontArmBlend;
+      ctx.rotate(bodyTiltLocal * 0.42 * bodyScaleX);
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.translate(side * 8.6, -1.6 + armBob * 0.4);
+        if (side < 0) ctx.scale(-1, 1);
+        ctx.rotate(-vAngle);
+
+        const sleeveGrad = ctx.createLinearGradient(0, -3.5, 18, 3.5);
+        sleeveGrad.addColorStop(0, "#E11D48");
+        sleeveGrad.addColorStop(1, "#FB7185");
+        ctx.fillStyle = sleeveGrad;
+        ctx.strokeStyle = outline;
+        ctx.lineWidth = 2.0;
+        rRect(-2.0, -3.3, 18.8, 6.6, 3.3);
+        ctx.fill();
+        ctx.stroke();
+
+        // Gold embroidered cuff
+        ctx.fillStyle = "#FACC15";
+        ctx.fillRect(11.0, -2.7, 3.2, 5.4);
+
+        // Cute raised hand at tip of V-arm
+        ctx.fillStyle = "#FDE2C8";
+        ctx.beginPath();
+        ctx.arc(17.6, 0, 3.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
 
     // === 3. HEAD & ISLAMIC TURBAN HAT (Independent Yaw: Left -1 / Front 0 / Right +1) ===
     const neckLocalX = 0.8;
@@ -12675,101 +12722,107 @@ function startPicnicDancer() {
       ctx.restore();
     }
 
-    // === 4. ICONIC ISLAMIC ONION-DOME TURBAN HAT (Rotates smoothly with headYaw!) ===
+    // === 4. FULL WHITE CLOTH-WRAPPED ISLAMIC TURBAN HAT (All white wrapped to the very top!) ===
     ctx.save();
     ctx.translate(0, -8.4);
 
-    // Bouncy feather plume mounted near brooch
-    const plumeBaseX = headYaw * 9.5;
-    const plumeSway = -headYaw * 0.45 + Math.sin(elapsed * 15) * 0.22 - bodyTiltLocal * 1.1;
+    // Pure white wrapped crown all the way to the top
+    const topWhiteGrad = ctx.createRadialGradient(-headYaw * 2.5 - 3, -13, 2, 0, -9, 19);
+    topWhiteGrad.addColorStop(0, "#FFFFFF");
+    topWhiteGrad.addColorStop(0.62, "#F8FAFC");
+    topWhiteGrad.addColorStop(1, "#E2E8F0");
+    ctx.fillStyle = topWhiteGrad;
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = 2.05;
+    ctx.beginPath();
+    ctx.moveTo(-15.0, -1.2);
+    ctx.bezierCurveTo(-18.2, -9.5, -12.0 - headYaw * 1.5, -18.8, -headYaw * 1.2, -19.6);
+    ctx.bezierCurveTo(12.0 - headYaw * 1.5, -18.8, 18.2, -9.5, 15.0, -1.2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Upper layered white cloth wraps curving all the way up to the top
+    ctx.fillStyle = "#FFFFFF";
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = 1.65;
+    ctx.beginPath();
+    ctx.ellipse(-4.8, -11.4, 9.2, 5.2, -0.34, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(4.8, -11.4, 9.2, 5.2, 0.34, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Topmost white cloth cap wrap closing the peak cleanly
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath();
+    ctx.ellipse(-headYaw * 0.8, -15.4, 7.6, 3.8, -headYaw * 0.12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Soft cloth-fold crease lines across the upper white wraps
+    ctx.strokeStyle = "#CBD5E1";
+    ctx.lineWidth = 1.35;
+    ctx.beginPath();
+    ctx.moveTo(-12.2, -11.6);
+    ctx.quadraticCurveTo(-2.5, -15.6, 8.8, -12.2);
+    ctx.moveTo(-8.8, -15.8);
+    ctx.quadraticCurveTo(0, -17.8, 8.5, -15.4);
+    ctx.stroke();
+
+    // Plump lower wrapped white turban folds
+    const wrapWhiteGrad = ctx.createLinearGradient(-16, -8, 16, 2);
+    wrapWhiteGrad.addColorStop(0, "#FFFFFF");
+    wrapWhiteGrad.addColorStop(0.55, "#F8FAFC");
+    wrapWhiteGrad.addColorStop(1, "#E2E8F0");
+    ctx.fillStyle = wrapWhiteGrad;
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = 2.0;
+
+    ctx.beginPath();
+    ctx.ellipse(-7.6, -3.2, 9.8, 6.2, -0.25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(7.6, -3.2, 9.8, 6.2, 0.25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Overlapping white cloth wrap creases crossing cleanly at center
+    ctx.strokeStyle = "#94A3B8";
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(-14.6, -4.6);
+    ctx.quadraticCurveTo(-6.2, -7.2, 1.8, -1.0);
+    ctx.moveTo(14.6, -4.6);
+    ctx.quadraticCurveTo(6.2, -7.2, -1.8, -1.0);
+    ctx.moveTo(-12.8, -1.4);
+    ctx.quadraticCurveTo(-5.8, -4.0, 0.6, 0.4);
+    ctx.moveTo(12.8, -1.4);
+    ctx.quadraticCurveTo(5.8, -4.0, -0.6, 0.4);
+    ctx.stroke();
+
+    // Clean white front wrap tuck/knot rotating with headYaw
+    const knotX = headYaw * 9.8;
+    const knotScaleX = 1 - absYaw * 0.30;
     ctx.save();
-    ctx.translate(plumeBaseX, -14.5 + absYaw * 2.5);
-    ctx.rotate(plumeSway);
-    const plumeGrad = ctx.createLinearGradient(0, 0, -yawDir * 6, -14);
-    plumeGrad.addColorStop(0, "#FACC15");
-    plumeGrad.addColorStop(0.55, "#FB923C");
-    plumeGrad.addColorStop(1, "#F43F5E");
-    ctx.fillStyle = plumeGrad;
+    ctx.translate(knotX, -4.8);
+    ctx.scale(knotScaleX, 1);
+    ctx.fillStyle = "#FFFFFF";
     ctx.strokeStyle = outline;
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(0, 2.5);
-    ctx.bezierCurveTo(-5, -4, -3.5, -12, 3, -14.5);
-    ctx.bezierCurveTo(6.5, -9, 5, -2, 0, 2.5);
-    ctx.closePath();
+    ctx.ellipse(0, 0, 3.8, 4.6, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    ctx.restore();
-
-    // Pointed onion-dome crown
-    const domeGrad = ctx.createRadialGradient(-headYaw * 3 - 3, -10, 2, 0, -6, 18);
-    domeGrad.addColorStop(0, "#2DD4BF");
-    domeGrad.addColorStop(0.55, "#0D9488");
-    domeGrad.addColorStop(1, "#115E59");
-    ctx.fillStyle = domeGrad;
-    ctx.strokeStyle = outline;
-    ctx.lineWidth = 2.1;
+    ctx.strokeStyle = "#CBD5E1";
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.moveTo(-14.5, -1);
-    ctx.bezierCurveTo(-17.5, -9, -9 - headYaw * 2, -15.5, -headYaw * 1.5, -18.8);
-    ctx.bezierCurveTo(9 - headYaw * 2, -15.5, 17.5, -9, 14.5, -1);
-    ctx.closePath();
-    ctx.fill();
+    ctx.moveTo(-1.8, -2.0);
+    ctx.quadraticCurveTo(0, 0, 1.8, 2.0);
     ctx.stroke();
-
-    // Plump wrapped cream & gold turban folds
-    const wrapGrad = ctx.createLinearGradient(-16, -8, 16, 2);
-    wrapGrad.addColorStop(0, "#FFFBEB");
-    wrapGrad.addColorStop(0.5, "#FEF3C7");
-    wrapGrad.addColorStop(1, "#FDE68A");
-    ctx.fillStyle = wrapGrad;
-
-    ctx.beginPath();
-    ctx.ellipse(-7.5, -3.0, 9.6, 6.2, -0.24, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.ellipse(7.5, -3.0, 9.6, 6.2, 0.24, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Gold decorative turban fold stripes
-    ctx.strokeStyle = "#D97706";
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(-13.5, -5.2);
-    ctx.quadraticCurveTo(-6.5, -2.4, -1.0, -0.5);
-    ctx.moveTo(13.5, -5.2);
-    ctx.quadraticCurveTo(6.5, -2.4, 1.0, -0.5);
-    ctx.stroke();
-
-    // Front gold brooch + ruby jewel + tiny crescent
-    const broochX = headYaw * 10.8;
-    const broochScaleX = 1 - absYaw * 0.32;
-    ctx.save();
-    ctx.translate(broochX, -4.5);
-    ctx.scale(broochScaleX, 1);
-
-    ctx.fillStyle = "#FACC15";
-    ctx.strokeStyle = outline;
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 4.4, 5.2, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = "#E11D48";
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 2.3, 3.0, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Tiny golden crescent above jewel
-    ctx.fillStyle = "#FEF08A";
-    ctx.beginPath();
-    ctx.arc(0, -7.3, 3.2, 0.2 * Math.PI, 1.8 * Math.PI);
-    ctx.arc(1.1, -7.6, 2.4, 1.72 * Math.PI, 0.28 * Math.PI, true);
-    ctx.closePath();
-    ctx.fill();
     ctx.restore();
 
     ctx.restore(); // end hat
