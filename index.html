@@ -12459,6 +12459,14 @@ function startPicnicDancer() {
         const pt = (u, v) => ({ x: ox + u * dispW, y: oy + v * dispH });
         return {
           valid: true,
+          imgEl,
+          natW,
+          natH,
+          ox,
+          oy,
+          dispW,
+          dispH,
+          pt,
           cardRect: r,
           boxScale: dispW / 440,
           BL: pt(0.228, 0.750),
@@ -12512,6 +12520,10 @@ function startPicnicDancer() {
   let lidBurstDone = false;
   let lastKickStep = -1;
   let carpetTrailAccum = 0;
+  let micPeakFxDone = false;
+  let sandwichBiteFxDone = false;
+  let sandwichBitten = false;
+  let wavePetalAccum = 0;
 
   // Exit choreography:
   // Phase 1 (0.00 ~ 2.32s): 2x duration polite front bow (NO carpet yet!)
@@ -12581,6 +12593,7 @@ function startPicnicDancer() {
     riderBodyX = 1;
     riderTilt = 0;
     carpetTrailAccum = 0;
+    wavePetalAccum = 0;
 
     // Build randomized multi-loop counter-clockwise flight plan ending near bottom-left heading RIGHT
     const cx = vw * 0.50;
@@ -12791,6 +12804,565 @@ function startPicnicDancer() {
         drag: 0.975
       });
     }
+  }
+
+  function spawnMicSparkles(cx, cy, s) {
+    const glyphs = ["♪", "✦", "♫", "★"];
+    const colors = ["#FDE047", "#F472B6", "#38BDF8", "#FFFFFF"];
+    for (let i = 0; i < 6; i++) {
+      const ang = -Math.PI * 0.92 + (i / 5) * Math.PI * 0.84;
+      const spd = (24 + Math.random() * 28) * s;
+      fxParticles.push({
+        type: i % 2 === 0 ? "note" : "star4",
+        glyph: glyphs[i % glyphs.length],
+        x: cx + Math.cos(ang) * 8 * s,
+        y: cy + Math.sin(ang) * 6 * s,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 14 * s,
+        size: i % 2 === 0 ? (10 + Math.random() * 4) * s : (4.2 + Math.random() * 2.5) * s,
+        life: 0,
+        maxLife: 0.56 + Math.random() * 0.28,
+        rot: (Math.random() - 0.5) * 0.6,
+        vrot: (Math.random() - 0.5) * 3.5,
+        color: colors[i % colors.length],
+        gravity: 20
+      });
+    }
+  }
+
+  function spawnSandwichCrumbs(cx, cy, s) {
+    const crumbColors = ["#F5C16C", "#D9923B", "#FDE68A", "#7CC242", "#FDE047"];
+    for (let i = 0; i < 10; i++) {
+      const isSpark = i >= 8;
+      const ang = -Math.PI * 0.25 + (Math.random() - 0.5) * Math.PI * 1.1;
+      const spd = (24 + Math.random() * 44) * s;
+      fxParticles.push({
+        type: isSpark ? "star4" : "crumb",
+        x: cx + (Math.random() - 0.5) * 10 * s,
+        y: cy + (Math.random() - 0.5) * 6 * s,
+        vx: Math.cos(ang) * spd,
+        vy: (-18 - Math.random() * 28) * s,
+        size: isSpark ? (4.5 + Math.random() * 2.2) * s : (2.2 + Math.random() * 2.0) * s,
+        life: 0,
+        maxLife: isSpark ? 0.55 : (0.52 + Math.random() * 0.34),
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 7.5,
+        color: isSpark ? "#FDE047" : crumbColors[i % crumbColors.length],
+        gravity: isSpark ? 10 : 125
+      });
+    }
+  }
+
+  function spawnWavePollen(cx, cy, s, waveDir) {
+    const petalColors = ["#F9A8D4", "#F472B6", "#FDE047", "#FFFFFF", "#FDBA74", "#DDD6FE"];
+    const pollenColors = ["#FEF08A", "#FDE047", "#FBCFE8", "#FFFFFF", "#FCD34D"];
+    // 1~2 fluttering flower petals
+    const petalCount = Math.random() < 0.58 ? 2 : 1;
+    for (let i = 0; i < petalCount; i++) {
+      fxParticles.push({
+        type: "petal",
+        x: cx + (Math.random() - 0.5) * 18 * s,
+        y: cy + (Math.random() - 0.5) * 12 * s,
+        vx: waveDir * (8 + Math.random() * 16) + (Math.random() - 0.5) * 18,
+        vy: (12 + Math.random() * 20) * s,
+        size: (4.4 + Math.random() * 3.4) * Math.max(0.78, s),
+        life: 0,
+        maxLife: 1.25 + Math.random() * 0.75,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 4.2,
+        swayFreq: 3.4 + Math.random() * 2.4,
+        swayAmp: (14 + Math.random() * 18) * Math.max(0.75, s),
+        swayPhase: Math.random() * Math.PI * 2,
+        color: petalColors[Math.floor(Math.random() * petalColors.length)],
+        gravity: 22,
+        drag: 0.992
+      });
+    }
+    // 2 fine shimmering golden flower pollen specks (꽃가루)
+    for (let i = 0; i < 2; i++) {
+      fxParticles.push({
+        type: "pollen",
+        x: cx + (Math.random() - 0.5) * 20 * s,
+        y: cy + (Math.random() - 0.5) * 14 * s,
+        vx: waveDir * (5 + Math.random() * 14) + (Math.random() - 0.5) * 16,
+        vy: (8 + Math.random() * 18) * s,
+        size: (1.7 + Math.random() * 1.9) * Math.max(0.78, s),
+        life: 0,
+        maxLife: 0.95 + Math.random() * 0.65,
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 4,
+        swayFreq: 4.5 + Math.random() * 2.5,
+        swayAmp: (9 + Math.random() * 12) * Math.max(0.75, s),
+        swayPhase: Math.random() * Math.PI * 2,
+        color: pollenColors[Math.floor(Math.random() * pollenColors.length)],
+        gravity: 16,
+        drag: 0.99
+      });
+    }
+  }
+
+  // Interactive picnic illustration character animations:
+  // Start of music: Mic girl lifts mic up & down once + Sandwich girl takes a bite of her sandwich
+  // During Aladdin's bow: Sandwich girl winks + Mic girl waves her free hand "bye-bye" with falling flower dust!
+  function drawPicnicPhotoFx(m, elapsed, isBowPhase, bowElapsed, dt) {
+    if (!m || !m.valid || !m.imgEl || !m.cardRect || !m.pt) return;
+    const imgEl = m.imgEl;
+    if (!imgEl.complete || imgEl.naturalWidth < 20) return;
+
+    const r = m.cardRect;
+    const s = Math.max(0.55, m.boxScale);
+    const pt = m.pt;
+
+    function tracePoly(uvs) {
+      ctx.beginPath();
+      for (let i = 0; i < uvs.length; i++) {
+        const p = pt(uvs[i][0], uvs[i][1]);
+        if (i === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      }
+      ctx.closePath();
+    }
+
+    function drawShiftedPhoto(shiftU, shiftV) {
+      ctx.drawImage(
+        imgEl,
+        0, 0, m.natW, m.natH,
+        m.ox + shiftU * m.dispW,
+        m.oy + shiftV * m.dispH,
+        m.dispW,
+        m.dispH
+      );
+    }
+
+    function drawBiteMark(offsetX, offsetY) {
+      const b1 = pt(0.391, 0.537);
+      const b2 = pt(0.405, 0.530);
+      const bx1 = b1.x + offsetX, by1 = b1.y + offsetY;
+      const bx2 = b2.x + offsetX, by2 = b2.y + offsetY;
+
+      // Fill bitten notch with her white shirt (and tiny green sleeve overlap at top-right)
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(bx1, by1, 6.2 * s, 0, Math.PI * 2);
+      ctx.arc(bx2, by2, 4.4 * s, 0, Math.PI * 2);
+      ctx.fillStyle = "#F7F8F3";
+      ctx.fill();
+      ctx.clip();
+      const slv = pt(0.410, 0.522);
+      ctx.fillStyle = "#149350";
+      ctx.beginPath();
+      ctx.ellipse(slv.x + offsetX, slv.y + offsetY, 9 * s, 6 * s, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Cute cartoon brown bread-bite scalloped outline
+      ctx.save();
+      ctx.strokeStyle = "#482614";
+      ctx.lineWidth = 1.65 * s;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.arc(bx1, by1, 5.9 * s, -0.08 * Math.PI, 0.72 * Math.PI);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(bx2, by2, 4.1 * s, 0.14 * Math.PI, 0.84 * Math.PI);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.save();
+    rRect(r.left, r.top, r.width, r.height, 16.5);
+    ctx.clip();
+
+    // =========================================================================
+    // 1. START-OF-MUSIC: MIC GIRL LIFTS MICROPHONE UP & DOWN ONCE (0.34s~1.44s)
+    // =========================================================================
+    if (!isBowPhase && elapsed >= 0.34 && elapsed <= 1.46) {
+      let liftP = 0;
+      if (elapsed < 0.78) {
+        liftP = smoothstep((elapsed - 0.34) / 0.44);
+      } else if (elapsed < 0.90) {
+        liftP = 1.0 + Math.sin(((elapsed - 0.78) / 0.12) * Math.PI) * 0.05;
+      } else {
+        liftP = 1.0 - smoothstep((elapsed - 0.90) / 0.56);
+      }
+
+      if (liftP > 0.01) {
+        if (!micPeakFxDone && elapsed >= 0.74) {
+          micPeakFxDone = true;
+          const grill = pt(0.608, 0.456);
+          spawnMicSparkles(grill.x + 2 * s, grill.y - 12 * s, s);
+        }
+
+        const micBgPoly = [
+          [0.533, 0.553], [0.542, 0.534], [0.553, 0.517], [0.555, 0.494],
+          [0.566, 0.478], [0.581, 0.470], [0.591, 0.450], [0.608, 0.445],
+          [0.625, 0.456], [0.627, 0.479], [0.618, 0.497], [0.602, 0.509],
+          [0.596, 0.528], [0.582, 0.546], [0.556, 0.568], [0.539, 0.565]
+        ];
+        const micCutPoly = [
+          [0.538, 0.553], [0.545, 0.542], [0.559, 0.525], [0.558, 0.510],
+          [0.564, 0.493], [0.575, 0.483], [0.585, 0.482], [0.587, 0.470],
+          [0.596, 0.456], [0.608, 0.452], [0.620, 0.460], [0.622, 0.476],
+          [0.615, 0.492], [0.602, 0.502], [0.596, 0.512], [0.594, 0.523],
+          [0.581, 0.538], [0.558, 0.562], [0.546, 0.563]
+        ];
+
+        // Patch static mic silhouette with adjacent flowers & grass
+        ctx.save();
+        tracePoly(micBgPoly);
+        ctx.clip();
+        drawShiftedPhoto(0.088, 0);
+        ctx.restore();
+
+        const dx = liftP * 2.2 * s;
+        const dy = -liftP * 11.5 * s;
+
+        // Smooth forearm connecting lower arm up to lifted hand
+        const aBL = pt(0.556, 0.574);
+        const aBR = pt(0.582, 0.574);
+        const aTL = pt(0.560, 0.526);
+        const aTR = pt(0.584, 0.524);
+        const armGrad = ctx.createLinearGradient(aBL.x, aBL.y, aBR.x, aBR.y);
+        armGrad.addColorStop(0, "#FDE3CC");
+        armGrad.addColorStop(0.75, "#FBCEAA");
+        armGrad.addColorStop(1, "#F4BA92");
+        ctx.save();
+        ctx.fillStyle = armGrad;
+        ctx.beginPath();
+        ctx.moveTo(aBL.x, aBL.y);
+        ctx.quadraticCurveTo(aBL.x + dx * 0.35, (aBL.y + aTL.y + dy) * 0.5, aTL.x + dx, aTL.y + dy);
+        ctx.lineTo(aTR.x + dx, aTR.y + dy);
+        ctx.quadraticCurveTo(aBR.x + dx * 0.35, (aBR.y + aTR.y + dy) * 0.5, aBR.x, aBR.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#482616";
+        ctx.lineWidth = 1.6 * s;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(aBL.x, aBL.y);
+        ctx.quadraticCurveTo(aBL.x + dx * 0.35, (aBL.y + aTL.y + dy) * 0.5, aTL.x + dx, aTL.y + dy);
+        ctx.moveTo(aBR.x, aBR.y);
+        ctx.quadraticCurveTo(aBR.x + dx * 0.35, (aBR.y + aTR.y + dy) * 0.5, aTR.x + dx, aTR.y + dy);
+        ctx.stroke();
+        ctx.restore();
+
+        // Draw actual cropped mic + hand lifted up with slight excited tilt
+        const piv = pt(0.576, 0.514);
+        ctx.save();
+        ctx.translate(piv.x + dx, piv.y + dy);
+        ctx.rotate(-liftP * 0.065);
+        ctx.translate(-piv.x, -piv.y);
+        tracePoly(micCutPoly);
+        ctx.clip();
+        drawShiftedPhoto(0, 0);
+        ctx.restore();
+      }
+    }
+
+    // =========================================================================
+    // 2. START-OF-MUSIC: SANDWICH GIRL TAKES ONE BITE (0.38s~2.28s) + BITE MARK
+    // =========================================================================
+    if (!isBowPhase && elapsed >= 0.38 && elapsed <= 2.28) {
+      let liftAmt = 0;
+      let mouthOpen = 0;
+      let munchPhase = 0;
+
+      if (elapsed < 0.78) {
+        liftAmt = smoothstep((elapsed - 0.38) / 0.40);
+        mouthOpen = smoothstep((elapsed - 0.46) / 0.28);
+      } else if (elapsed < 1.06) {
+        const bp = (elapsed - 0.78) / 0.28;
+        liftAmt = 1.0 - Math.sin(bp * Math.PI) * 0.06;
+        // Chomp down right at bp ~ 0.42
+        mouthOpen = bp < 0.36 ? 1.0 : Math.max(0, 1.0 - smoothstep((bp - 0.36) / 0.34));
+        if (!sandwichBiteFxDone && bp >= 0.40) {
+          sandwichBiteFxDone = true;
+          sandwichBitten = true;
+          const mp = pt(0.382, 0.445);
+          spawnSandwichCrumbs(mp.x, mp.y, s);
+        }
+      } else if (elapsed < 1.44) {
+        liftAmt = 1.0 - smoothstep((elapsed - 1.06) / 0.38);
+        munchPhase = (elapsed - 1.06) / 1.22;
+      } else {
+        liftAmt = 0;
+        munchPhase = (elapsed - 1.06) / 1.22;
+      }
+
+      const swCutPoly = [
+        [0.378, 0.542], [0.389, 0.530], [0.402, 0.522], [0.415, 0.520],
+        [0.427, 0.517], [0.438, 0.526], [0.442, 0.542], [0.442, 0.552],
+        [0.451, 0.556], [0.456, 0.573], [0.454, 0.594], [0.444, 0.606],
+        [0.432, 0.614], [0.414, 0.622], [0.400, 0.622], [0.384, 0.620],
+        [0.371, 0.608], [0.369, 0.585], [0.376, 0.562]
+      ];
+
+      if (liftAmt > 0.01) {
+        // Mask ONLY the resting sandwich silhouette cleanly with shirt white + sleeve + grass right edge
+        ctx.save();
+        tracePoly(swCutPoly);
+        ctx.clip();
+        const shTL = pt(0.365, 0.508);
+        const shBR = pt(0.462, 0.630);
+        ctx.fillStyle = "#F7F8F3";
+        ctx.fillRect(shTL.x, shTL.y, shBR.x - shTL.x, shBR.y - shTL.y);
+
+        // Green raglan sleeve corner at top-right of shirt
+        ctx.fillStyle = "#149350";
+        tracePoly([[0.404, 0.510], [0.434, 0.510], [0.436, 0.538], [0.414, 0.534]]);
+        ctx.fill();
+
+        // Grass on the right edge (u >= 0.425)
+        ctx.save();
+        tracePoly([[0.424, 0.512], [0.464, 0.512], [0.464, 0.630], [0.424, 0.630]]);
+        ctx.clip();
+        drawShiftedPhoto(-0.038, 0);
+        ctx.restore();
+        ctx.restore();
+
+        const dx = -liftAmt * 5.8 * s;
+        const dy = -liftAmt * 21.5 * s;
+
+        // Smooth curved forearms with cartoon brown outline connecting elbows to lifted hands
+        function drawSkinForearm(u1, v1, u2, v2, u3, v3, u4, v4) {
+          const p1 = pt(u1, v1), p2 = pt(u2, v2);
+          const p3 = pt(u3, v3), p4 = pt(u4, v4);
+          ctx.save();
+          ctx.fillStyle = "#FCDDC1";
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p4.x + dx, p4.y + dy);
+          ctx.lineTo(p3.x + dx, p3.y + dy);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = "#482616";
+          ctx.lineWidth = 1.55 * s;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p4.x + dx, p4.y + dy);
+          ctx.moveTo(p2.x, p2.y);
+          ctx.lineTo(p3.x + dx, p3.y + dy);
+          ctx.stroke();
+          ctx.restore();
+        }
+        drawSkinForearm(0.352, 0.616, 0.376, 0.612, 0.382, 0.592, 0.370, 0.588);
+        drawSkinForearm(0.436, 0.628, 0.456, 0.622, 0.454, 0.594, 0.434, 0.602);
+
+        // Draw lifted tight sandwich + hands
+        const spiv = pt(0.410, 0.568);
+        ctx.save();
+        ctx.translate(spiv.x + dx, spiv.y + dy);
+        ctx.rotate(-liftAmt * 0.08);
+        ctx.translate(-spiv.x, -spiv.y);
+        tracePoly(swCutPoly);
+        ctx.clip();
+        drawShiftedPhoto(0, 0);
+        if (sandwichBitten) {
+          drawBiteMark(0, 0);
+        }
+        ctx.restore();
+      } else if (sandwichBitten) {
+        drawBiteMark(0, 0);
+      }
+
+      // Animated mouth: wide "Ah~" opening -> biting over top edge -> happy "오물오물" chewing!
+      const mp = pt(0.378, 0.437);
+      if (mouthOpen > 0.06) {
+        ctx.save();
+        const rx = (8.2 + mouthOpen * 1.4) * s;
+        const ry = (5.2 + mouthOpen * 4.4) * s;
+        ctx.fillStyle = "#B93D30";
+        ctx.strokeStyle = "#482414";
+        ctx.lineWidth = 1.6 * s;
+        ctx.beginPath();
+        ctx.ellipse(mp.x, mp.y + mouthOpen * 1.4 * s, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        // Cute top teeth bar
+        ctx.fillStyle = "#FFFDF9";
+        ctx.beginPath();
+        ctx.ellipse(mp.x, mp.y - ry * 0.46 + mouthOpen * 1.4 * s, rx * 0.78, ry * 0.30, 0, Math.PI, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else if (munchPhase > 0.01 && munchPhase < 0.98) {
+        const chewEnv = Math.sin(Math.min(1, munchPhase) * Math.PI);
+        const chewCycle = Math.sin(munchPhase * Math.PI * 6); // 3 cute munch cycles
+        // Cover original open mouth with skin tone & draw chewing smile
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, chewEnv * 3.0);
+        ctx.fillStyle = "#FCDDC1";
+        ctx.beginPath();
+        ctx.ellipse(mp.x, mp.y + 0.5 * s, 9.8 * s, 7.0 * s, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Cute munching mouth ("오물오물")
+        ctx.strokeStyle = "#482414";
+        ctx.lineWidth = 1.75 * s;
+        ctx.lineCap = "round";
+        const mw = (4.8 + chewCycle * 0.9) * s;
+        const my = mp.y + (0.6 + chewCycle * 0.9) * s;
+        ctx.beginPath();
+        ctx.arc(mp.x, my - 1.2 * s, mw, 0.14 * Math.PI, 0.86 * Math.PI);
+        ctx.stroke();
+
+        // Rosy chewing cheek puffs
+        const puff = (0.5 + 0.5 * chewCycle) * chewEnv;
+        const ckL = pt(0.336, 0.422);
+        const ckR = pt(0.409, 0.415);
+        ctx.fillStyle = `rgba(255, 140, 118, ${(0.28 * puff).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.ellipse(ckL.x, ckL.y - puff * 1.1 * s, (8.5 + puff * 1.4) * s, (5.5 + puff * 0.9) * s, 0, 0, Math.PI * 2);
+        ctx.ellipse(ckR.x, ckR.y - puff * 1.1 * s, (6.5 + puff * 1.2) * s, (5.2 + puff * 0.8) * s, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    } else if (sandwichBitten) {
+      // Keep the cute bite mark visible on the resting sandwich after she took a bite!
+      drawBiteMark(0, 0);
+    }
+
+    // =========================================================================
+    // 3. DURING ALADDIN'S BOW: SANDWICH GIRL WINKS (bowElapsed 0.28s~2.46s)
+    // =========================================================================
+    if (isBowPhase && bowElapsed >= 0.28 && bowElapsed <= 2.46) {
+      let winkEnv = 1;
+      if (bowElapsed < 0.46) winkEnv = smoothstep((bowElapsed - 0.28) / 0.18);
+      else if (bowElapsed > 2.14) winkEnv = 1 - smoothstep((bowElapsed - 2.14) / 0.32);
+
+      if (winkEnv > 0.02) {
+        const eyeP = pt(0.398, 0.388);
+        const cheekP = pt(0.408, 0.415);
+        ctx.save();
+        ctx.globalAlpha = winkEnv;
+        // Soft skin patch seamlessly covering her right eye dot
+        const skinGrad = ctx.createRadialGradient(eyeP.x, eyeP.y, 1.5 * s, eyeP.x, eyeP.y, 6.4 * s);
+        skinGrad.addColorStop(0, "#FCDDC1");
+        skinGrad.addColorStop(0.75, "#FCDDC1");
+        skinGrad.addColorStop(1, "rgba(252, 221, 193, 0)");
+        ctx.fillStyle = skinGrad;
+        ctx.beginPath();
+        ctx.ellipse(eyeP.x, eyeP.y, 6.4 * s, 5.8 * s, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Crisp cute curved winking eye arc + tiny lash
+        ctx.strokeStyle = "#3B2214";
+        ctx.lineWidth = 2.0 * s;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.arc(eyeP.x, eyeP.y + 1.4 * s, 4.4 * s, Math.PI * 1.12, Math.PI * 1.88);
+        ctx.stroke();
+        ctx.lineWidth = 1.35 * s;
+        ctx.beginPath();
+        ctx.moveTo(eyeP.x + 3.9 * s, eyeP.y + 0.1 * s);
+        ctx.lineTo(eyeP.x + 5.6 * s, eyeP.y - 1.1 * s);
+        ctx.stroke();
+
+        // Warm happy blush lift under winking eye
+        ctx.fillStyle = "rgba(255, 138, 114, 0.26)";
+        ctx.beginPath();
+        ctx.ellipse(cheekP.x, cheekP.y - 1.0 * s, 6.4 * s, 4.6 * s, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Twinkling golden sparkle beside her winking eye
+        const spPulse = 0.65 + 0.35 * Math.sin((bowElapsed - 0.28) * 9.5);
+        const spX = eyeP.x + 9.5 * s;
+        const spY = eyeP.y - 4.2 * s;
+        const sr = 4.5 * s * spPulse * winkEnv;
+        ctx.save();
+        ctx.translate(spX, spY);
+        ctx.rotate((bowElapsed - 0.28) * 1.8);
+        ctx.fillStyle = "#FDE047";
+        ctx.shadowColor = "#FACC15";
+        ctx.shadowBlur = 5;
+        ctx.beginPath();
+        for (let k = 0; k < 8; k++) {
+          const a = (k * Math.PI) / 4;
+          const rad = k % 2 === 0 ? sr : sr * 0.28;
+          if (k === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+          else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        ctx.restore();
+      }
+    }
+
+    // =========================================================================
+    // 4. DURING ALADDIN'S BOW: MIC GIRL WAVES FREE HAND "BYE-BYE" + FLOWER DUST
+    // =========================================================================
+    if (isBowPhase && bowElapsed >= 0.26 && bowElapsed <= 2.66) {
+      const waveDur = 2.40;
+      const wp = (bowElapsed - 0.26) / waveDur;
+      let waveEnv = 1;
+      if (wp < 0.08) waveEnv = smoothstep(wp / 0.08);
+      else if (wp > 0.86) waveEnv = 1 - smoothstep((wp - 0.86) / 0.14);
+
+      const waveAngle = Math.sin(wp * Math.PI * 2 * 3.5) * 0.30 * waveEnv;
+
+      if (waveEnv > 0.01) {
+        const bgHandPoly = [
+          [0.785, 0.556], [0.784, 0.530], [0.790, 0.506], [0.798, 0.493],
+          [0.812, 0.494], [0.834, 0.492], [0.856, 0.506], [0.858, 0.538],
+          [0.848, 0.558], [0.822, 0.570], [0.802, 0.573]
+        ];
+        const cutHandPoly = [
+          [0.790, 0.554], [0.790, 0.533], [0.795, 0.514], [0.799, 0.500],
+          [0.805, 0.500], [0.807, 0.517], [0.818, 0.506], [0.831, 0.498],
+          [0.835, 0.502], [0.824, 0.516], [0.842, 0.507], [0.846, 0.512],
+          [0.833, 0.526], [0.848, 0.523], [0.850, 0.529], [0.833, 0.539],
+          [0.846, 0.540], [0.845, 0.546], [0.828, 0.556], [0.813, 0.564],
+          [0.803, 0.567]
+        ];
+
+        // 1) Patch static hand cleanly with adjacent meadow+flower strip
+        ctx.save();
+        tracePoly(bgHandPoly);
+        ctx.clip();
+        drawShiftedPhoto(-0.068, 0);
+        ctx.restore();
+
+        // 2) Subtle skin wrist bridge underneath so rotation joint stays 100% seamless
+        const piv = pt(0.796, 0.558);
+        ctx.save();
+        ctx.fillStyle = "#FCDDC1";
+        ctx.beginPath();
+        ctx.ellipse(piv.x, piv.y + 0.5 * s, 4.4 * s, 3.8 * s, -0.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 3) Draw actual cropped hand rotating around wrist pivot!
+        ctx.save();
+        ctx.translate(piv.x, piv.y);
+        ctx.rotate(waveAngle);
+        ctx.translate(-piv.x, -piv.y);
+        tracePoly(cutHandPoly);
+        ctx.clip();
+        drawShiftedPhoto(0, 0);
+        ctx.restore();
+
+        // 4) Spawn delicate falling flower petals & golden flower dust (꽃가루) from her waving fingertips!
+        if (bowElapsed >= 0.34 && bowElapsed <= 2.42) {
+          wavePetalAccum += dt;
+          if (wavePetalAccum >= 0.085) {
+            wavePetalAccum = 0;
+            const tipBase = pt(0.834, 0.514);
+            const relX = tipBase.x - piv.x;
+            const relY = tipBase.y - piv.y;
+            const ca = Math.cos(waveAngle), sa = Math.sin(waveAngle);
+            const tipX = piv.x + relX * ca - relY * sa;
+            const tipY = piv.y + relX * sa + relY * ca;
+            const waveVelDir = Math.cos(wp * Math.PI * 2 * 3.5) >= 0 ? 1 : -1;
+            spawnWavePollen(tipX, tipY, s, waveVelDir);
+          }
+        }
+      }
+    }
+
+    ctx.restore(); // end cardRect clip
   }
 
   function rRect(rx, ry, rw, rh, rad) {
@@ -14564,13 +15136,52 @@ function startPicnicDancer() {
           p.vx *= p.drag;
           p.vy *= p.drag;
         }
-        p.x += p.vx * dt;
+        const swayDx = p.swayAmp ? Math.sin(p.life * p.swayFreq + (p.swayPhase || 0)) * p.swayAmp * dt : 0;
+        p.x += p.vx * dt + swayDx;
         p.y += p.vy * dt;
         p.vy += (p.gravity !== undefined ? p.gravity : 38) * dt;
-        const alpha = 1 - (p.life / p.maxLife);
+        const lifeRatio = p.life / p.maxLife;
+        const alpha = lifeRatio < 0.12 ? (lifeRatio / 0.12) : (1 - (lifeRatio - 0.12) / 0.88);
         ctx.save();
-        ctx.globalAlpha = alpha * 0.94;
-        if (p.type === "note") {
+        ctx.globalAlpha = Math.max(0, alpha) * 0.94;
+        if (p.type === "petal") {
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot || 0) + p.life * (p.vrot || 2.4));
+          const flutter = 0.58 + 0.42 * Math.abs(Math.cos(p.life * (p.swayFreq || 4.0) + (p.swayPhase || 0)));
+          ctx.scale(1, flutter);
+          const sz = p.size;
+          ctx.fillStyle = p.color;
+          ctx.shadowColor = "rgba(244, 114, 182, 0.35)";
+          ctx.shadowBlur = 4;
+          ctx.beginPath();
+          ctx.moveTo(0, -sz);
+          ctx.bezierCurveTo(sz * 0.85, -sz * 0.55, sz * 0.72, sz * 0.65, 0, sz);
+          ctx.bezierCurveTo(-sz * 0.72, sz * 0.65, -sz * 0.85, -sz * 0.55, 0, -sz);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = "rgba(255,255,255,0.45)";
+          ctx.beginPath();
+          ctx.ellipse(-sz * 0.14, -sz * 0.22, sz * 0.22, sz * 0.36, -0.3, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (p.type === "pollen") {
+          const twinkle = 0.65 + 0.35 * Math.sin(p.life * 14 + (p.swayPhase || 0));
+          ctx.fillStyle = p.color;
+          ctx.shadowColor = p.color;
+          ctx.shadowBlur = 6;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * twinkle, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (p.type === "crumb") {
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot || 0) + p.life * (p.vrot || 5));
+          ctx.fillStyle = p.color;
+          ctx.strokeStyle = "rgba(72, 38, 20, 0.65)";
+          ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.size, p.size * 0.72, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else if (p.type === "note") {
           ctx.translate(p.x, p.y);
           ctx.rotate((p.rot || 0) + p.life * (p.vrot || 1.4));
           ctx.font = `900 ${Math.round(p.size)}px -apple-system, sans-serif`;
@@ -14615,6 +15226,9 @@ function startPicnicDancer() {
         stopPicnicDancer(true);
         return;
       }
+
+      const photoMetricsA = getBasketMetrics();
+      drawPicnicPhotoFx(photoMetricsA, elapsed, true, bowElapsed, dt);
 
       if (bowElapsed < T_BOW_END) {
         // Phase 1: 2x Polite Front Bow (NO magic carpet yet!)
@@ -14793,6 +15407,9 @@ function startPicnicDancer() {
         curY = ny;
       }
     }
+
+    const photoMetricsB = basket || getBasketMetrics();
+    drawPicnicPhotoFx(photoMetricsB, elapsed, false, 0, dt);
 
     if (basket && lidAlpha > 0.01) {
       drawLunchboxBack(basket, lidOpen, lidAlpha, lidShakeX, lidShakeY);
