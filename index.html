@@ -12383,6 +12383,273 @@ let picnicDancerRaf = 0;
 let picnicDancerResizeHandler = null;
 let picnicDancerBowTrigger = null;
 let picnicDancerExiting = false;
+let picnicMagicAudioCtrl = null;
+
+function stopPicnicMagicAudio() {
+  const ctrl = picnicMagicAudioCtrl;
+  picnicMagicAudioCtrl = null;
+  if (!ctrl) return;
+  try {
+    const { ctx, bus, nodes } = ctrl;
+    const now = ctx.currentTime;
+    bus.gain.cancelScheduledValues(now);
+    bus.gain.setValueAtTime(Math.max(0.0001, bus.gain.value), now);
+    bus.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
+    setTimeout(() => {
+      for (const n of nodes) {
+        try { if (typeof n.stop === "function") n.stop(); } catch (e) {}
+        try { n.disconnect(); } catch (e) {}
+      }
+      try { bus.disconnect(); } catch (e) {}
+    }, 90);
+  } catch (e) {}
+}
+
+function getPicnicMagicAudioCtrl() {
+  const ctx = getAudioCtx();
+  if (picnicMagicAudioCtrl && picnicMagicAudioCtrl.ctx === ctx) {
+    return picnicMagicAudioCtrl;
+  }
+  const bus = ctx.createGain();
+  bus.gain.setValueAtTime(1.0, ctx.currentTime);
+  bus.connect(ctx.destination);
+  picnicMagicAudioCtrl = { ctx, bus, nodes: [] };
+  return picnicMagicAudioCtrl;
+}
+
+function scheduleMagicChime(ctrl, dest, freq, t0, dur, vol, shimmerRatio = 0.30) {
+  const { ctx, nodes } = ctrl;
+  const osc1 = ctx.createOscillator();
+  const osc2 = ctx.createOscillator();
+  const g1 = ctx.createGain();
+  const g2 = ctx.createGain();
+
+  osc1.type = "sine";
+  osc1.frequency.setValueAtTime(freq, t0);
+  osc2.type = "triangle";
+  osc2.frequency.setValueAtTime(freq * 2.003, t0); // Sparkling celesta/bell octave overtone
+
+  g1.gain.setValueAtTime(0.0001, t0);
+  g1.gain.linearRampToValueAtTime(vol, t0 + 0.007);
+  g1.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+  g2.gain.setValueAtTime(0.0001, t0);
+  g2.gain.linearRampToValueAtTime(vol * shimmerRatio, t0 + 0.005);
+  g2.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * 0.62);
+
+  osc1.connect(g1);
+  g1.connect(dest);
+  osc2.connect(g2);
+  g2.connect(dest);
+
+  osc1.start(t0);
+  osc1.stop(t0 + dur + 0.03);
+  osc2.start(t0);
+  osc2.stop(t0 + dur * 0.65 + 0.03);
+  nodes.push(osc1, osc2, g1, g2);
+}
+
+// 1) "뾰로롱~" Magic Carpet Takeoff Sound (right after bow when carpet unfurls & Aladdin flies!)
+function playCarpetTakeoffPyororong() {
+  if (!state.sfx) return;
+  try {
+    const ctrl = getPicnicMagicAudioCtrl();
+    const { ctx, bus, nodes } = ctrl;
+    const base = ctx.currentTime + 0.01;
+
+    // A. Cute upward "뾰!" fairy pop chirp
+    const popOsc = ctx.createOscillator();
+    const popGain = ctx.createGain();
+    popOsc.type = "sine";
+    popOsc.frequency.setValueAtTime(680, base);
+    popOsc.frequency.exponentialRampToValueAtTime(1420, base + 0.095);
+    popGain.gain.setValueAtTime(0.0001, base);
+    popGain.gain.linearRampToValueAtTime(0.11, base + 0.012);
+    popGain.gain.exponentialRampToValueAtTime(0.0001, base + 0.16);
+    popOsc.connect(popGain);
+    popGain.connect(bus);
+    popOsc.start(base);
+    popOsc.stop(base + 0.18);
+    nodes.push(popOsc, popGain);
+
+    // B. Bright ascending "뾰-로-로-롱~" sparkling harp/celesta glissando
+    const notes = [1046.5, 1174.7, 1318.5, 1480.0, 1568.0, 1760.0, 1975.5, 2093.0, 2637.0];
+    notes.forEach((f, i) => {
+      const t = base + 0.04 + i * 0.052;
+      const isLast = i === notes.length - 1;
+      const dur = isLast ? 0.92 : (0.42 + i * 0.035);
+      const vol = isLast ? 0.105 : (0.068 + (i / notes.length) * 0.028);
+      scheduleMagicChime(ctrl, bus, f, t, dur, vol, 0.34);
+    });
+
+    // C. Silky magic carpet lift-off whoosh breeze
+    const noiseLen = Math.floor(ctx.sampleRate * 0.90);
+    const nBuf = ctx.createBuffer(1, noiseLen, ctx.sampleRate);
+    const ch = nBuf.getChannelData(0);
+    for (let i = 0; i < noiseLen; i++) ch[i] = Math.random() * 2 - 1;
+    const nSrc = ctx.createBufferSource();
+    nSrc.buffer = nBuf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.Q.setValueAtTime(2.6, base);
+    bp.frequency.setValueAtTime(520, base);
+    bp.frequency.exponentialRampToValueAtTime(2400, base + 0.38);
+    bp.frequency.exponentialRampToValueAtTime(1100, base + 0.88);
+    const nGain = ctx.createGain();
+    nGain.gain.setValueAtTime(0.0001, base);
+    nGain.gain.linearRampToValueAtTime(0.048, base + 0.16);
+    nGain.gain.exponentialRampToValueAtTime(0.0001, base + 0.88);
+    nSrc.connect(bp);
+    bp.connect(nGain);
+    nGain.connect(bus);
+    nSrc.start(base);
+    nSrc.stop(base + 0.90);
+    nodes.push(nSrc, bp, nGain);
+  } catch (e) {}
+}
+
+// 2) Lighter mid-flight "뾰로롱~" sparkle accent during CCW random up/down loops
+function playCarpetFlightTwinkle(pitchMul = 1.0) {
+  if (!state.sfx) return;
+  try {
+    const ctrl = getPicnicMagicAudioCtrl();
+    const { ctx, bus } = ctrl;
+    const base = ctx.currentTime + 0.01;
+    const notes = [1174.7, 1480.0, 1760.0, 2217.5, 2637.0];
+    notes.forEach((f, i) => {
+      const t = base + i * 0.048;
+      scheduleMagicChime(ctrl, bus, f * pitchMul, t, 0.38 + i * 0.05, 0.044, 0.28);
+    });
+  } catch (e) {}
+}
+
+// 3) Long gradually fading "뾰로롱~" Vanish Sound synced with the 5.60s rightward carpet dissolve!
+function playCarpetVanishPyororong(durationSec = 5.60) {
+  if (!state.sfx) return;
+  try {
+    const ctrl = getPicnicMagicAudioCtrl();
+    const { ctx, bus, nodes } = ctrl;
+    const base = ctx.currentTime + 0.01;
+    const endT = base + durationSec;
+
+    // Master vanish envelope synced to visual vanishP + portal ring bloom + smooth fade-out
+    const vanishGain = ctx.createGain();
+    vanishGain.gain.setValueAtTime(0.0001, base);
+    vanishGain.gain.linearRampToValueAtTime(0.96, base + 0.12);
+    vanishGain.gain.linearRampToValueAtTime(0.80, base + durationSec * 0.42);
+    vanishGain.gain.linearRampToValueAtTime(0.86, base + durationSec * 0.54); // Gentle bloom as magic ring expands
+    vanishGain.gain.exponentialRampToValueAtTime(0.24, base + durationSec * 0.84); // Through vanish_burst
+    vanishGain.gain.exponentialRampToValueAtTime(0.0001, endT);
+    vanishGain.connect(bus);
+    nodes.push(vanishGain);
+
+    // Wave 1 (0.00s): Opening "뾰로롱~" magic departure chime flourish
+    const popOsc = ctx.createOscillator();
+    const popGain = ctx.createGain();
+    popOsc.type = "sine";
+    popOsc.frequency.setValueAtTime(740, base);
+    popOsc.frequency.exponentialRampToValueAtTime(1568, base + 0.10);
+    popGain.gain.setValueAtTime(0.0001, base);
+    popGain.gain.linearRampToValueAtTime(0.09, base + 0.014);
+    popGain.gain.exponentialRampToValueAtTime(0.0001, base + 0.18);
+    popOsc.connect(popGain);
+    popGain.connect(vanishGain);
+    popOsc.start(base);
+    popOsc.stop(base + 0.20);
+    nodes.push(popOsc, popGain);
+
+    const w1 = [784.0, 987.8, 1174.7, 1480.0, 1760.0, 1975.5, 2349.3, 3136.0];
+    w1.forEach((f, i) => {
+      const t = base + 0.05 + i * 0.062;
+      const dur = i === w1.length - 1 ? 1.15 : (0.52 + i * 0.05);
+      scheduleMagicChime(ctrl, vanishGain, f, t, dur, 0.072, 0.34);
+    });
+
+    // Wave 2 (1.50s): Dreamy drifting "뾰로롱~" echo as carpet glides rightward
+    const w2 = [1046.5, 1318.5, 1568.0, 1975.5, 2349.3, 2637.0, 3136.0];
+    w2.forEach((f, i) => {
+      const t = base + 1.50 + i * 0.072;
+      scheduleMagicChime(ctrl, vanishGain, f, t, 0.60 + i * 0.06, 0.058, 0.30);
+    });
+
+    // Wave 3 (2.88s): Shimmering "뾰로롱~" synced to expanding magic portal ring
+    const w3 = [1174.7, 1480.0, 1760.0, 2217.5, 2637.0, 3136.0, 3520.0];
+    w3.forEach((f, i) => {
+      const t = base + 2.88 + i * 0.068;
+      scheduleMagicChime(ctrl, vanishGain, f, t, 0.68 + i * 0.05, 0.055, 0.32);
+    });
+
+    // Wave 4 (4.22s): Final high fairy-stardust "뾰로롱..." dissolving into silence at vanish_burst
+    const w4 = [1480.0, 1760.0, 2093.0, 2637.0, 3136.0, 3520.0, 4186.0];
+    w4.forEach((f, i) => {
+      const t = base + 4.22 + i * 0.075;
+      if (t < endT - 0.12) {
+        scheduleMagicChime(ctrl, vanishGain, f, t, Math.min(0.85, endT - t), 0.052, 0.28);
+      }
+    });
+
+    // Continuous delicate shimmering fairy-pad & airy stardust wind tail dissolving with vanishGain
+    const padOsc1 = ctx.createOscillator();
+    const padOsc2 = ctx.createOscillator();
+    const lfo = ctx.createOscillator();
+    const lfoGain = ctx.createGain();
+    const padGain = ctx.createGain();
+
+    padOsc1.type = "sine";
+    padOsc1.frequency.setValueAtTime(1046.5, base);
+    padOsc1.frequency.exponentialRampToValueAtTime(1568.0, endT);
+    padOsc2.type = "sine";
+    padOsc2.frequency.setValueAtTime(1568.0, base);
+    padOsc2.frequency.exponentialRampToValueAtTime(2093.0, endT);
+
+    lfo.type = "sine";
+    lfo.frequency.setValueAtTime(5.6, base);
+    lfoGain.gain.setValueAtTime(12.0, base);
+    lfo.connect(lfoGain);
+    lfoGain.connect(padOsc1.frequency);
+    lfoGain.connect(padOsc2.frequency);
+
+    padGain.gain.setValueAtTime(0.0001, base);
+    padGain.gain.linearRampToValueAtTime(0.022, base + 0.55);
+    padGain.gain.exponentialRampToValueAtTime(0.0001, endT);
+
+    padOsc1.connect(padGain);
+    padOsc2.connect(padGain);
+    padGain.connect(vanishGain);
+
+    padOsc1.start(base);
+    padOsc2.start(base);
+    lfo.start(base);
+    padOsc1.stop(endT + 0.04);
+    padOsc2.stop(endT + 0.04);
+    lfo.stop(endT + 0.04);
+    nodes.push(padOsc1, padOsc2, lfo, lfoGain, padGain);
+
+    // Whisper-soft stardust breeze tail
+    const breezeLen = Math.floor(ctx.sampleRate * Math.min(6.0, durationSec));
+    const bBuf = ctx.createBuffer(1, breezeLen, ctx.sampleRate);
+    const bData = bBuf.getChannelData(0);
+    for (let i = 0; i < breezeLen; i++) bData[i] = Math.random() * 2 - 1;
+    const bSrc = ctx.createBufferSource();
+    bSrc.buffer = bBuf;
+    const bFilt = ctx.createBiquadFilter();
+    bFilt.type = "bandpass";
+    bFilt.Q.setValueAtTime(3.2, base);
+    bFilt.frequency.setValueAtTime(1600, base);
+    bFilt.frequency.exponentialRampToValueAtTime(3400, base + durationSec * 0.55);
+    bFilt.frequency.exponentialRampToValueAtTime(1100, endT);
+    const bGain = ctx.createGain();
+    bGain.gain.setValueAtTime(0.0001, base);
+    bGain.gain.linearRampToValueAtTime(0.024, base + 0.45);
+    bGain.gain.exponentialRampToValueAtTime(0.0001, endT);
+    bSrc.connect(bFilt);
+    bFilt.connect(bGain);
+    bGain.connect(vanishGain);
+    bSrc.start(base);
+    bSrc.stop(endT + 0.04);
+    nodes.push(bSrc, bFilt, bGain);
+  } catch (e) {}
+}
 
 function triggerPicnicTapShake() {
   const card = document.getElementById("chapterPicnicCard");
@@ -12400,6 +12667,7 @@ function stopPicnicDancer(immediate = true) {
     }
     return;
   }
+  stopPicnicMagicAudio();
   picnicDancerExiting = false;
   picnicDancerBowTrigger = null;
   if (picnicDancerRaf) {
@@ -12543,6 +12811,10 @@ function startPicnicDancer() {
   let bowCarpetGlowDone = false;
   let bowMidGlowDone = false;
   let bowVanishBurstDone = false;
+  let carpetTakeoffSfxDone = false;
+  let carpetLoopSfx1Done = false;
+  let carpetLoopSfx2Done = false;
+  let carpetVanishSfxDone = false;
   let bowInitYaw = 0;
   let bowInitBodyX = -1;
   let bowInitTilt = 0;
@@ -15235,6 +15507,10 @@ function startPicnicDancer() {
         drawBowingDancer(bowOriginX, bowOriginY, bowElapsed, elapsed, 0, 0);
       } else if (bowElapsed < T_MOUNT_END) {
         // Phase 2: Magic carpet unfurls under feet & dancer hops onto it
+        if (!carpetTakeoffSfxDone) {
+          carpetTakeoffSfxDone = true;
+          playCarpetTakeoffPyororong();
+        }
         const mp = (bowElapsed - T_BOW_END) / (T_MOUNT_END - T_BOW_END);
         const carpetOpen = Math.min(1.06, easeOutBack(mp));
         const mountHop = Math.sin(mp * Math.PI) * 14;
@@ -15242,6 +15518,14 @@ function startPicnicDancer() {
       } else if (bowElapsed < T_LOOP_END) {
         // Phase 3: Multiple Counter-Clockwise loops with random up/down waves on the magic carpet
         const lp = (bowElapsed - T_MOUNT_END) / (T_LOOP_END - T_MOUNT_END);
+        if (!carpetLoopSfx1Done && lp >= 0.34) {
+          carpetLoopSfx1Done = true;
+          playCarpetFlightTwinkle(1.0);
+        }
+        if (!carpetLoopSfx2Done && lp >= 0.68) {
+          carpetLoopSfx2Done = true;
+          playCarpetFlightTwinkle(1.12);
+        }
         const prevX = curX;
         const pos = evalExitLoopPos(lp);
         curX = pos.x;
@@ -15263,6 +15547,10 @@ function startPicnicDancer() {
         drawCarpetRider(curX, curY, elapsed, riderYaw, riderBodyX, riderTilt, 0, 0, false);
       } else if (bowElapsed < T_VANISH_END) {
         // Phase 4: Long (5.60s) rightward carpet departure with head looking RIGHT (+1) & magical vanish!
+        if (!carpetVanishSfxDone) {
+          carpetVanishSfxDone = true;
+          playCarpetVanishPyororong(T_VANISH_END - T_LOOP_END);
+        }
         const vp = (bowElapsed - T_LOOP_END) / (T_VANISH_END - T_LOOP_END);
         const ef = exitFlight;
         // Smooth rightward glide with gentle wavy up/down float
@@ -15465,6 +15753,7 @@ function stopChapterPicnicMusic(resetPos = true, withBow = false) {
 
 function toggleChapterPicnicMusic() {
   triggerPicnicTapShake();
+  try { getAudioCtx(); } catch (e) {}
 
   if (!chapterPicnicAudio) {
     chapterPicnicAudio = new Audio("od_yishama.mp3");
