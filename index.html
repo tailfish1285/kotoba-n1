@@ -634,30 +634,6 @@
     padding: 16px 10px 6px;
   }
   .dw-done-box.show { display: flex; }
-  .lang-top-btn {
-    height: 38px;
-    min-width: 40px;
-    padding: 0 9px;
-    border-radius: 12px;
-    background: var(--bg-card);
-    border: 1.4px solid color-mix(in srgb, var(--accent-2) 52%, var(--border-strong));
-    color: var(--text);
-    font-size: 12px;
-    font-weight: 900;
-    letter-spacing: 0.02em;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    white-space: nowrap;
-    transition: transform .12s, background .15s, border-color .15s, color .15s;
-  }
-  .lang-top-btn:active { transform: scale(0.93); }
-  .lang-top-btn.is-en {
-    background: color-mix(in srgb, var(--accent-2) 22%, var(--bg-card));
-    border-color: var(--accent-2);
-    color: var(--accent-2);
-  }
-  [data-theme="dark"] .lang-top-btn.is-en { color: #67E8F9; }
   .icon-btn {
     width: 38px;
     height: 38px;
@@ -674,7 +650,6 @@
     .topbar { padding: 10px 12px; gap: 6px; }
     .top-actions { gap: 4px; }
     .daily-top-btn { padding: 0 8px; font-size: 11.5px; }
-    .lang-top-btn { min-width: 36px; padding: 0 7px; font-size: 11.5px; }
     .icon-btn { width: 35px; height: 35px; font-size: 16px; }
   }
 
@@ -4347,7 +4322,6 @@
         <span id="dailyTopLabel">📅 오늘</span>
         <span class="daily-top-cnt" id="dailyTopCnt">10</span>
       </button>
-      <button class="lang-top-btn" id="langTopBtn" title="언어 전환 (한국어 / English)" onclick="toggleLanguage()">EN</button>
       <button class="icon-btn" id="themeBtn" title="테마 전환" onclick="toggleTheme()">☀️</button>
       <button class="icon-btn" id="settingsBtn" title="설정 및 백업" onclick="openSettings()">⚙️</button>
     </div>
@@ -4937,14 +4911,6 @@
 
     <div class="set-row">
       <div>
-        <div class="set-label" id="setLangLabel">🌐 앱 언어 / Language</div>
-        <div class="set-sub" id="setLangSub">한국어 ↔ English 전환 (영어 뜻 JSON 자동 로드)</div>
-      </div>
-      <button class="toggle-pill on" id="setLangBtn" onclick="toggleLanguage()">한국어</button>
-    </div>
-
-    <div class="set-row">
-      <div>
         <div class="set-label" id="setLblAutoTTS">자동 일본어 발음 (TTS)</div>
         <div class="set-sub" id="setSubAutoTTS">카드가 넘어갈 때마다 원어민 발음 재생</div>
       </div>
@@ -5174,7 +5140,6 @@ const STORAGE_KEY = "kotoba_flow_n1_2900_v1";
 // App State (persisted)
 let state = {
   theme: "dark",
-  lang: null,
   autoTTS: false,
   ttsRate: 0.95,
   ttsPitch: 1.0,
@@ -6225,472 +6190,15 @@ function recordAnswerStat(wordIdx, isCorrect) {
 }
 
 
-// =========================================================================
-// Bilingual i18n Engine (KR <-> EN) + Lightweight Lazy JSON Loader
-// =========================================================================
-let enWordsData = null;      // Array(19000) or Object map from words_en.json
-let enWordsStatus = "idle";  // 'idle' | 'loading' | 'ready' | 'missing'
-let enWordsPromise = null;
-const examplesEnCache = {};   // catId -> { word: { jp, en } | string }
-const examplesEnPending = {};
-
-function detectDefaultLang() {
-  try {
-    const navLang = (navigator.language || navigator.userLanguage || "ko").toLowerCase();
-    return navLang.startsWith("ko") ? "ko" : "en";
-  } catch (e) {
-    return "ko";
-  }
-}
-
-function getLang() {
-  return state.lang === "en" ? "en" : "ko";
-}
-
-function isEn() {
-  return getLang() === "en";
-}
-
-function t(ko, en) {
-  return isEn() ? en : ko;
-}
-
-function catName(c) {
-  return isEn() ? (c.nameEn || c.name) : c.name;
-}
-function catShort(c) {
-  return isEn() ? (c.shortEn || c.short) : c.short;
-}
-function catChip(c) {
-  return isEn() ? (c.chipEn || c.chip) : c.chip;
-}
-function catDesc(c) {
-  return isEn() ? (c.descEn || c.desc) : c.desc;
-}
-
-function getWordMeaning(idx) {
-  const row = RAW_WORDS[idx];
-  if (!row) return "";
-  if (isEn() && enWordsData) {
-    if (Array.isArray(enWordsData)) {
-      const v = enWordsData[idx];
-      if (v && typeof v === "string") return v;
-    } else if (typeof enWordsData === "object") {
-      const v = enWordsData[`${row[0]}|${row[1]}`] || enWordsData[row[0]] || enWordsData[String(idx)];
-      if (v && typeof v === "string") return v;
-    }
-  }
-  return row[2] || "";
-}
-
-function loadEnglishWords() {
-  if (enWordsStatus === "ready") return Promise.resolve(enWordsData);
-  if (enWordsPromise) return enWordsPromise;
-  enWordsStatus = "loading";
-  enWordsPromise = fetch("words_en.json", { cache: "no-cache" })
-    .then(res => (res.ok ? res.json() : null))
-    .then(data => {
-      if (data && (Array.isArray(data) ? data.length > 0 : Object.keys(data).length > 0)) {
-        enWordsData = data;
-        enWordsStatus = "ready";
-      } else {
-        enWordsStatus = "missing";
-      }
-      enWordsPromise = null;
-      return enWordsData;
-    })
-    .catch(() => {
-      enWordsStatus = "missing";
-      enWordsPromise = null;
-      return null;
-    });
-  return enWordsPromise;
-}
-
-function loadCategoryExamplesEn(catId) {
-  if (!catId) return Promise.resolve({});
-  if (examplesEnCache[catId]) return Promise.resolve(examplesEnCache[catId]);
-  if (examplesEnPending[catId]) return examplesEnPending[catId];
-  examplesEnPending[catId] = fetch(`examples_${catId}_en.json`, { cache: "no-cache" })
-    .then(res => (res.ok ? res.json() : {}))
-    .then(data => {
-      examplesEnCache[catId] = (data && typeof data === "object") ? data : {};
-      delete examplesEnPending[catId];
-      return examplesEnCache[catId];
-    })
-    .catch(() => {
-      examplesEnCache[catId] = {};
-      delete examplesEnPending[catId];
-      return {};
-    });
-  return examplesEnPending[catId];
-}
-
-function getWordExampleTrans(ex, wordIdx) {
-  if (!ex) return "";
-  if (isEn()) {
-    if (ex.en && String(ex.en).trim()) return String(ex.en).trim();
-    if (wordIdx !== undefined && wordIdx >= 0 && wordIdx < RAW_WORDS.length) {
-      const catId = getCategoryByStage(Math.floor(wordIdx / STAGE_SIZE)).cat.id;
-      const mapEn = examplesEnCache[catId];
-      if (mapEn) {
-        const [w, r] = RAW_WORDS[wordIdx];
-        const eVal = mapEn[`${w}|${r}`] || mapEn[w];
-        if (typeof eVal === "string" && eVal.trim()) return eVal.trim();
-        if (eVal && typeof eVal === "object" && eVal.en) return String(eVal.en).trim();
-      }
-    }
-    return "";
-  }
-  return (ex.ko && String(ex.ko).trim()) ? String(ex.ko).trim() : "";
-}
-
-function setElText(id, txt) {
-  const el = document.getElementById(id);
-  if (el) el.textContent = txt;
-}
-
-function applyLanguageUI() {
-  const en = isEn();
-  document.documentElement.lang = en ? "en" : "ko";
-  document.title = en ? "Word Master — 19,000 Japanese Words" : "단어도사 — 19,000 단어 회독";
-
-  // Topbar
-  setElText("brandTitle", en ? "Word Master" : "단어도사");
-  setElText("dailyTopLabel", en ? "📅 Daily" : "📅 오늘");
-  const dailyBtn = document.getElementById("dailyWordsBtn");
-  if (dailyBtn) dailyBtn.title = en ? "Today's 10 Random Words" : "오늘의 랜덤 단어 10개";
-
-  const langBtn = document.getElementById("langTopBtn");
-  if (langBtn) {
-    langBtn.textContent = en ? "KR" : "EN";
-    langBtn.classList.toggle("is-en", en);
-    langBtn.title = en ? "Switch to Korean (한국어)" : "Switch to English";
-  }
-  const themeBtn = document.getElementById("themeBtn");
-  if (themeBtn) themeBtn.title = en ? "Toggle Theme" : "테마 전환";
-  const settingsBtn = document.getElementById("settingsBtn");
-  if (settingsBtn) settingsBtn.title = en ? "Settings & Backup" : "설정 및 백업";
-
-  // Hub static labels
-  setElText("hssMemLabel", en ? "Saved" : "암기");
-  setElText("hssAccLabel", en ? "Acc" : "정답");
-  setElText("hssMoreLabel", en ? "Stats ›" : "통계 ›");
-  setElText("revHubTxt", en ? "Spin" : "돌리기");
-  const revHub = document.getElementById("revolverHub");
-  if (revHub) revHub.title = en ? "Spin Cylinder" : "탄창 돌리기";
-  setElText("dockWeakLabel", en ? "🔥 Missed" : "🔥 모름");
-  setElText("dockFavLabel", en ? "★ Saved" : "★ 즐겨찾기");
-  setElText("dockMockLabel", en ? "📝 Mock" : "📝 모의");
-  setElText("dockSearchLabel", en ? "🔍 Search" : "🔍 검색");
-  setElText("hubLtTitleTxt", en ? "JLPT Level Test" : "JLPT 레벨 테스트");
-
-  const searchInput = document.getElementById("searchInput");
-  if (searchInput) {
-    searchInput.placeholder = en
-      ? "Search all 19,000 words (Kanji · Kana · Meaning)..."
-      : "전체 19,000단어 검색 (한자·히라가나·뜻)...";
-  }
-
-  // Chapter view static labels
-  setElText("chapterBackBtn", en ? "← Home" : "← 홈");
-  setElText("chapterMockBtn", en ? "📝 Mock" : "📝 시험");
-  setElText("jrTitleLabel", en ? "🎚 100-Word Blocks · Swipe to Roll" : "🎚 100단어 구간 · 좌우로 굴려 선택");
-
-  // Study view static labels
-  setElText("tabCard", en ? "⚡ Flashcards" : "⚡ 화살표 회독");
-  setElText("tabQuiz", en ? "🎯 4-Choice Quiz" : "🎯 4지선다 퀴즈");
-  const maskLabels = en
-    ? { kanji: "Kanji", reading: "Reading", meaning: "Meaning", fast: "Fast" }
-    : { kanji: "한자만", reading: "읽기 테스트", meaning: "뜻만", fast: "고속 회독" };
-  document.querySelectorAll(".mask-chip").forEach(el => {
-    const k = el.dataset.mask;
-    if (maskLabels[k]) el.textContent = maskLabels[k];
-  });
-  setElText("btnRestartFromFirst", en ? "↺ Start" : "↺ 처음");
-  setElText("btnWordlistTop", en ? "📋 List" : "📋 목록");
-  setElText("btnWeak", en ? "🔥 Missed" : "🔥 모름");
-  setElText("btnShuffle", en ? "🔀 Shuffle" : "🔀 순서 섞기");
-  setElText("btnAutoTTS", en ? "🔊 Auto TTS" : "🔊 자동 발음");
-  setElText("btnSpeak", en ? "🔊 Listen" : "🔊 발음 듣기");
-  setElText("btnPrev", en ? "← Prev" : "← 이전");
-  setElText("qzPrevBtn", en ? "← Prev" : "← 이전");
-  setElText("qzSpeakBtn", en ? "🔊 Listen" : "🔊 듣기");
-  setElText("fcExSpeakBtn", en ? "🔊 Audio" : "🔊 예문 듣기");
-  setElText("qzExSpeakBtn", en ? "🔊 Audio" : "🔊 예문 듣기");
-  setElText("fcExKoHint", en ? "👆 Tap again for translation" : "👆 한 번 더 터치하면 해석이 보입니다");
-  setElText("qzExKoHint", en ? "👆 Tap again for translation" : "👆 한 번 더 터치하면 해석이 보입니다");
-
-  // Complete modal static labels
-  setElText("cmpLblMastered", en ? "Mastered" : "통과/암기");
-  setElText("cmpLblWeak", en ? "Missed" : "취약 표시");
-  setElText("cmpLblLoops", en ? "Loops" : "누적 회독");
-  setElText("cmpRestartBtn", en ? "↻ Restart Stage from Word 1" : "↻ 이 단계 처음부터 다시 회독");
-
-  // Settings modal static labels
-  setElText("setModalTitle", en ? "⚙️ Settings & Data" : "⚙️ 설정 & 데이터 관리");
-  setElText("setLangLabel", en ? "🌐 Language / 앱 언어" : "🌐 앱 언어 / Language");
-  setElText("setLangSub", en
-    ? "Switch between English & Korean (loads words_en.json)"
-    : "한국어 ↔ English 전환 (영어 뜻 JSON 자동 로드)");
-  const setLangBtn = document.getElementById("setLangBtn");
-  if (setLangBtn) setLangBtn.textContent = en ? "English" : "한국어";
-
-  setElText("setLblAutoTTS", en ? "Auto Japanese TTS" : "자동 일본어 발음 (TTS)");
-  setElText("setSubAutoTTS", en ? "Speak each word automatically on card change" : "카드가 넘어갈 때마다 원어민 발음 재생");
-  setElText("setLblVoice", en ? "Japanese Voice" : "일본어 목소리 선택");
-  setElText("btnTestVoice", en ? "🔊 Preview" : "🔊 미리듣기");
-  setElText("btnReloadVoice", en ? "🔄 Refresh" : "🔄 목록 갱신");
-  setElText("btnSysVoiceTest", en ? "📱 System Default Test" : "📱 시스템 기본 테스트");
-  setElText("btnVoiceDiag", en ? "🩺 Voice Diag" : "🩺 음성 진단");
-  setElText("btnApplySysVoice", en ? "📱 Use System Default" : "📱 시스템 기본 모드로 적용");
-  setElText("btnCopyDiag", en ? "📋 Copy Report" : "📋 진단 결과 복사");
-  setElText("setLblRate", en ? "Speech Speed" : "발음 재생 속도");
-  setElText("setSubRate", en ? "0.9x sounds softer and clearer" : "0.9x로 설정하면 더 부드럽게 들립니다");
-  setElText("setLblPitch", en ? "Voice Pitch" : "목소리 톤 (높낮이)");
-  setElText("setSubPitch", en ? "Natural (1.0) · Soft (1.08) · Calm (0.94)" : "자연스러움(1.0) · 부드럽게(1.08) · 차분하게(0.94)");
-  setElText("setLblSfx", en ? "Tap & Quiz Sound FX" : "터치/퀴즈 효과음");
-  setElText("setSubSfx", en ? "Crisp Web Audio feedback sounds" : "Web Audio 경쾌한 피드백 사운드");
-  setElText("setLblBgm", en ? "🎵 Revolver Home BGM" : "🎵 리볼버 화면 BGM");
-  setElText("setSubBgm", en ? "Loop ambient music on the revolver hub" : "리볼버 홈 화면 배경음 반복 재생");
-  setElText("setLblLt", en ? "🎯 JLPT Level Test (10 Qs)" : "🎯 JLPT 레벨 테스트 (10문항)");
-  setElText("btnSetLtStart", en ? "Start" : "테스트");
-  setElText("setLblBackup", en ? "Backup & Restore" : "학습 기록 백업 / 복원");
-  setElText("setSubBackup", en ? "Save or load progress & saved words as JSON" : "현재 회독 수·암기·즐겨찾기 JSON 저장");
-  setElText("btnExportBackup", en ? "Export" : "내보내기");
-  setElText("btnImportBackup", en ? "Import" : "불러오기");
-  setElText("setLblCsv", en ? "Export All Words (CSV)" : "전체 단어 CSV 내보내기");
-  setElText("setSubCsv", en ? "Download all 19,000 built-in words as CSV" : "내장된 19,000개 전체 단어를 CSV로 저장");
-  setElText("btnExportCsv", en ? "Save CSV" : "CSV 저장");
-  setElText("setLblReset", en ? "Reset Study Progress" : "학습 기록 초기화");
-  setElText("setSubReset", en ? "Keeps word data; clears progress only" : "단어 데이터는 유지되며 진도만 초기화됩니다");
-  setElText("btnResetProg", en ? "Reset" : "초기화");
-
-  // Daily Words modal static labels
-  setElText("dwModalTitle", en ? "📅 Today's 10 Words" : "📅 오늘의 단어 10개");
-  setElText("dwTopSkipBtn", en ? "Skip ✕" : "스킵 ✕");
-  setElText("dwPrevBtn", en ? "← Prev" : "← 이전");
-  setElText("dwSkipBtn", en ? "🔥 Missed" : "🔥 모름");
-  setElText("dwOkBtn", en ? "✓ Got It · Next" : "✓ 외움 · 다음");
-  setElText("dwRerollBtn", en ? "🎲 New 10 Words" : "🎲 새 10개 뽑기");
-  setElText("dwCloseFootBtn", en ? "Close Daily" : "오늘의 단어 닫기");
-  setElText("dwDoneRerollBtn", en ? "🎲 Draw 10 New Words" : "🎲 랜덤 10개 새로 뽑기");
-  setElText("dwDoneCloseBtn", en ? "Close" : "닫기");
-
-  // Weak Deck modal static labels
-  setElText("wkSumSub", en ? "Auto-sorted by level for easy review" : "급수별로 자동 분류되어 정리·복습할 수 있어요");
-  setElText("wkBackBtn", en ? "← Levels" : "← 급수 목록");
-  setElText("wkDetailStudyBtn", en ? "⚡ Review →" : "⚡ 복습 →");
-
-  // Mock Exam view & modals static labels
-  setElText("mockExitBtn", en ? "✕ Exit" : "✕ 종료");
-  setElText("mockSpeakBtn", en ? "🔊 Audio" : "🔊 발음");
-  setElText("btnMockSubmitNow", en ? "✓ Grade Now" : "✓ 지금 채점");
-  setElText("btnMockPrev", en ? "← Prev" : "← 이전");
-  setElText("msTitle", en ? "📝 JLPT Mock Exam Setup" : "📝 급수별 모의시험 설정");
-  setElText("msLblCat", en ? "1. Level / Category" : "1. 시험 급수 / 카테고리");
-  setElText("msLblCount", en ? "2. Questions" : "2. 문항 수");
-  const mcLabels = en
-    ? { "10": "10 Qs (Quick)", "20": "20 Qs (Standard)", "30": "30 Qs (Exam)", "50": "50 Qs (Full)" }
-    : { "10": "10문항 (빠른 점검)", "20": "20문항 (표준)", "30": "30문항 (실전)", "50": "50문항 (풀 모의)" };
-  document.querySelectorAll("#mockCountChips .opt-chip").forEach(el => {
-    if (mcLabels[el.dataset.val]) el.textContent = mcLabels[el.dataset.val];
-  });
-  setElText("msLblType", en ? "3. Question Type" : "3. 출제 유형");
-  const mtLabels = en
-    ? { mixed: "🎯 Mixed", meaning: "Kanji → Meaning", reading: "Kanji → Kana", word: "Meaning → JP" }
-    : { mixed: "🎯 혼합 실전", meaning: "한자 → 뜻", reading: "한자 → 읽기", word: "뜻 → 일본어" };
-  document.querySelectorAll("#mockTypeChips .opt-chip").forEach(el => {
-    if (mtLabels[el.dataset.val]) el.textContent = mtLabels[el.dataset.val];
-  });
-  setElText("msLblTimer", en ? "4. Time Limit" : "4. 제한 시간");
-  const mtiLabels = en
-    ? { "15": "⏱ Exam (15s/Q)", "30": "🕒 Relaxed (30s/Q)", "0": "∞ Unlimited" }
-    : { "15": "⏱ 실전 (문항당 15초)", "30": "🕒 여유 (문항당 30초)", "0": "∞ 시간 제한 없음" };
-  document.querySelectorAll("#mockTimerChips .opt-chip").forEach(el => {
-    if (mtiLabels[el.dataset.val]) el.textContent = mtiLabels[el.dataset.val];
-  });
-  setElText("msLblScope", en ? "5. Word Pool" : "5. 출제 범위");
-  const mscLabels = en
-    ? { random: "🎲 Full Random", smart: "🔥 Unmastered & Missed" }
-    : { random: "🎲 전체 랜덤 출제", smart: "🔥 미암기·취약 우선" };
-  document.querySelectorAll("#mockScopeChips .opt-chip").forEach(el => {
-    if (mscLabels[el.dataset.val]) el.textContent = mscLabels[el.dataset.val];
-  });
-  setElText("msStartBtn", en ? "📝 Start Mock Exam →" : "📝 모의시험 시작하기 →");
-
-  setElText("mrLblGrade", en ? "Grade" : "성적 등급");
-  setElText("mrLblAcc", en ? "Level Acc." : "급수 누적정답률");
-  setElText("mrLblMem", en ? "Level Saved" : "급수 암기율");
-  setElText("mrRetryBtn", en ? "↻ Retry New Exam (Same Setup)" : "↻ 같은 조건으로 새 모의시험 재도전");
-  setElText("mrStatsBtn", en ? "📊 View Overall Stats" : "📊 전체 누적 정답률·암기율 보기");
-  setElText("mrHomeBtn", en ? "Back to Home" : "허브로 돌아가기");
-
-  // Stats modal static labels
-  setElText("stModalTitle", en ? "📊 Accuracy & Progress Stats" : "📊 누적 정답률 & 암기율");
-  setElText("stLblMem", en ? "Total Mastered" : "전체 암기율");
-  setElText("stLblAcc", en ? "Overall Accuracy" : "누적 정답률");
-  setElText("stLblExam", en ? "Mock Exams" : "모의시험 기록");
-  setElText("stLblWeakFav", en ? "Missed · Saved" : "취약 · 즐겨찾기");
-  setElText("stLblByCat", en ? "Mastery & Accuracy by Level" : "급수·카테고리별 암기율 & 누적 정답률");
-  setElText("stLblHistory", en ? "Recent Mock Exam History" : "최근 모의시험 기록");
-
-  // Level Test overlay static labels
-  setElText("ltTopBadge", en ? "🎯 Word Master Level Test" : "🎯 단어도사 레벨 테스트");
-  const ltTitle = document.getElementById("ltIntroTitle");
-  if (ltTitle) ltTitle.innerHTML = en ? "Find Your Ideal<br>JLPT Vocabulary Level" : "나에게 딱 맞는<br>일본어 급수 찾기";
-  const ltSub = document.getElementById("ltIntroSub");
-  if (ltSub) ltSub.innerHTML = en
-    ? "Diagnose your level from N5 to N1 with 10 mixed<br><b>Meaning · Kana · Kanji</b> questions."
-    : "N5부터 N1까지 핵심 단어 10문항을<br><b>뜻 · 히라가나 · 한자</b> 랜덤 혼합으로 진단해 드려요.";
-  setElText("ltChip1", en ? "📝 10 Questions" : "📝 총 10문항");
-  setElText("ltChip2", en ? "🔀 Meaning · Kana · Kanji" : "🔀 뜻·히라가나·한자 혼합");
-  setElText("ltChip3", en ? "🎚 Auto N5 ~ N1 Placement" : "🎚 5급 ~ 1급 자동 배정");
-  setElText("ltScaleHeadL", en ? "📊 Score Placement Scale" : "📊 정답 비율별 급수 판정 기준");
-  setElText("ltScaleHeadR", en ? "2 Qs per level" : "N5~N1 각 2문항");
-  setElText("ltScaleN1", en ? "🔥 N1" : "🔥 N1 (1급)");
-  setElText("ltScaleD1", en ? "Advanced Vocab" : "고급 어휘");
-  setElText("ltScaleN2", en ? "📙 N2" : "📙 N2 (2급)");
-  setElText("ltScaleD2", en ? "Upper-Int. Core" : "중상급 핵심");
-  setElText("ltScaleN3", en ? "📒 N3" : "📒 N3 (3급)");
-  setElText("ltScaleD3", en ? "Intermediate Core" : "중급 필수");
-  setElText("ltScaleN4", en ? "📘 N4" : "📘 N4 (4급)");
-  setElText("ltScaleD4", en ? "Elementary Core" : "초급 핵심");
-  setElText("ltScaleN5", en ? "🌱 N5" : "🌱 N5 (5급)");
-  setElText("ltScaleD5", en ? "Basic Essential" : "기초 필수");
-  setElText("ltStartBtn", en ? "⚡ Start Level Test (10 Qs)" : "⚡ 레벨 테스트 시작하기 (10문항)");
-  setElText("ltSkipIntroBtn", en ? "Skip & Go Straight to App →" : "건너뛰고 바로 앱 시작하기 →");
-  setElText("ltSpeakBtn", en ? "🔊 Listen" : "🔊 발음 듣기");
-  setElText("ltPassBtn", en ? "🤔 Not sure (Skip to Next)" : "🤔 잘 모르겠어요 (패스하고 다음 문제)");
-  setElText("ltBdHeadL", en ? "📈 Breakdown by Level" : "📈 급수별 정답 현황");
-  setElText("ltBdHeadR", en ? "2 Qs per level" : "각 급수 2문항 출제");
-  setElText("ltRevHeadL", en ? "📋 Graded Answers" : "📋 채점 결과 (정답 · 오답)");
-  setElText("ltHomeBtn", en ? "🏠 Set Level & Go Home" : "🏠 추천 급수 맞추고 홈으로 가기");
-  setElText("ltRetryBtn", en ? "↻ Retake with New Questions" : "↻ 새 문제로 다시 테스트하기");
-
-  // Refresh dynamic UI (Revolver chambers, Focus train cards, active views & open modals)
-  refreshRevolverLanguage();
-  renderHub();
-  updateDailyTopBadge();
-  updateChapterPicnicUI(Boolean(chapterPicnicAudio && !chapterPicnicAudio.paused));
-  refreshVoiceList();
-  if (document.getElementById("chapterView").classList.contains("active")) {
-    renderChapterView();
-  }
-  if (document.getElementById("studyView").classList.contains("active")) {
-    updateStudyHeader();
-    const backBtn = document.getElementById("studyBackBtn");
-    if (backBtn) {
-      backBtn.textContent = session.returnTo === "chapters"
-        ? t("← 챕터", "← Chapters")
-        : (session.returnTo === "weakModal" ? t("← 취약", "← Missed") : t("← 홈", "← Home"));
-    }
-    renderCurrentItem(false);
-  }
-  if (document.getElementById("mockView").classList.contains("active") && mockRun.active) {
-    syncMockAutoAdvUI();
-    renderMockQuestion();
-  }
-  if (document.getElementById("mockSetupModal").classList.contains("open")) renderMockSetupUI();
-  if (document.getElementById("mockResultModal").classList.contains("open")) renderMockResultModal();
-  if (document.getElementById("statsModal").classList.contains("open")) renderStatsModal();
-  if (document.getElementById("weakDeckModal").classList.contains("open")) renderWeakDeckModal();
-  if (document.getElementById("dailyWordsModal").classList.contains("open")) renderDailyWordsModal();
-  if (document.getElementById("levelTestOverlay").classList.contains("open")) {
-    const isRes = document.getElementById("ltResult").classList.contains("active");
-    const skipTop = document.getElementById("ltSkipTopBtn");
-    if (skipTop) skipTop.textContent = isRes ? t("닫기 ✕", "Close ✕") : t("건너뛰기 ✕", "Skip ✕");
-    if (document.getElementById("ltQuiz").classList.contains("active")) renderLevelTestQuestion();
-  }
-  const sIn = document.getElementById("searchInput");
-  if (sIn && sIn.value.trim()) onSearchInput();
-}
-
-function refreshRevolverLanguage() {
-  document.querySelectorAll("#revolverChambers .rev-chamber").forEach(btn => {
-    const c = CATEGORIES.find(x => x.id === btn.dataset.id);
-    if (!c) return;
-    btn.setAttribute("aria-label", isEn() ? `Select ${catName(c)}` : `${c.name} 과정 선택`);
-    const codeEl = btn.querySelector(".rev-ch-code");
-    if (codeEl) {
-      codeEl.textContent = catChip(c);
-      const isKor = !isEn() && (c.id === "ono" || c.id === "comp");
-      codeEl.classList.toggle("kor", isKor);
-    }
-  });
-  document.querySelectorAll("#focusTrainTrack .train-car").forEach((car, i) => {
-    const c = CATEGORIES.find(x => x.id === car.dataset.id);
-    if (!c) return;
-    const startIdx = c.startStage * STAGE_SIZE;
-    const endIdx = Math.min((c.startStage + c.stageCount) * STAGE_SIZE, RAW_WORDS.length);
-    const totalWords = endIdx - startIdx;
-    const pill = car.querySelector(".fc-level-pill");
-    if (pill) pill.textContent = `${c.icon} ${catName(c)} · ${i + 1}/${CATEGORIES.length}`;
-    const big = car.querySelector(".fc-big-title");
-    if (big) big.textContent = catName(c);
-    const desc = car.querySelector(".fc-desc");
-    if (desc) {
-      desc.textContent = isEn()
-        ? `${catDesc(c)} · ${totalWords.toLocaleString()} words · ${c.stageCount} stages`
-        : `${c.desc} · ${totalWords.toLocaleString()}단어 · ${c.stageCount}스테이지`;
-    }
-    const openBtn = car.querySelector(".fc-open-btn");
-    if (openBtn) {
-      openBtn.textContent = isEn()
-        ? `Open ${catShort(c)} Chapters →`
-        : `${c.short} 학습 챕터 열기 →`;
-    }
-    const mockBtn = car.querySelector(".fc-mock-btn");
-    if (mockBtn) {
-      mockBtn.textContent = isEn()
-        ? `📝 ${catShort(c)} Mock`
-        : `📝 ${c.short} 시험`;
-    }
-  });
-  refreshTrainCardStats();
-  if (trainBuilt) requestAnimationFrame(() => { syncTrainHeight(); updateFocusTrainVisuals(); });
-}
-
-function setLanguage(nextLang, silent = false) {
-  state.lang = nextLang === "en" ? "en" : "ko";
-  saveState();
-  applyLanguageUI();
-  if (state.lang === "en") {
-    loadEnglishWords().then(data => {
-      if (isEn() && data) {
-        applyLanguageUI();
-      }
-    });
-    if (document.getElementById("studyView").classList.contains("active")) {
-      ensureExamplesForIndices(session.indices, refreshVisibleExampleUI);
-    }
-  }
-  if (!silent) {
-    showToast(isEn() ? "🌐 Switched to English" : "🌐 한국어로 전환되었습니다");
-  }
-}
-
-function toggleLanguage() {
-  playSfx("mode_tab");
-  setLanguage(isEn() ? "ko" : "en", false);
-}
-
 function loadState() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
     if (saved) state = Object.assign(state, saved);
   } catch (e) {}
-  if (state.lang !== "ko" && state.lang !== "en") {
-    state.lang = detectDefaultLang();
-  }
+  if ("lang" in state) delete state.lang;
   ensureStatsShape();
   applyTheme();
   syncSettingsUI();
-  if (state.lang === "en") {
-    loadEnglishWords().then(data => {
-      if (isEn() && data) applyLanguageUI();
-    });
-  }
 }
 function saveState() {
   try {
@@ -6729,13 +6237,13 @@ function isIOSDevice() {
 
 function getVoiceTier(v) {
   const full = ((v.name || "") + " " + (v.voiceURI || "")).toLowerCase();
-  if (full.includes("premium") || full.includes("siri")) return { code: "premium", label: t("✨프리미엄", "✨Premium"), high: true };
+  if (full.includes("premium") || full.includes("siri")) return { code: "premium", label: "✨프리미엄", high: true };
   if (full.includes("enhanced") || full.includes("natural") || full.includes("neural") || full.includes("online") || (!full.includes("super-compact") && full.includes("hq"))) {
-    return { code: "enhanced", label: t("✨고품질", "✨Enhanced"), high: true };
+    return { code: "enhanced", label: "✨고품질", high: true };
   }
-  if (full.includes("super-compact")) return { code: "compact", label: t("초저용량", "Super-Compact"), high: false };
-  if (full.includes("compact")) return { code: "compact", label: t("저용량", "Compact"), high: false };
-  return { code: "standard", label: t("일반", "Standard"), high: false };
+  if (full.includes("super-compact")) return { code: "compact", label: "초저용량", high: false };
+  if (full.includes("compact")) return { code: "compact", label: "저용량", high: false };
+  return { code: "standard", label: "일반", high: false };
 }
 
 function isKyokoVoice(v) {
@@ -6814,7 +6322,7 @@ function getVoiceDisplayLabel(v, list) {
   const idx = sameName.length > 1 ? sameName.indexOf(v) + 1 : 0;
   const numTag = idx > 0 ? ` #${idx}` : "";
   const tier = getVoiceTier(v);
-  const badge = tier.code === "standard" ? t(" [일반]", " [Standard]") : ` [${tier.label}]`;
+  const badge = tier.code === "standard" ? " [일반]" : ` [${tier.label}]`;
   return `${v.name}${numTag}${badge}`;
 }
 
@@ -6823,7 +6331,7 @@ function updateVoiceHint() {
   if (!hint) return;
   const mode = state.ttsVoice || "auto";
   if (mode === "system") {
-    hint.textContent = t("📱 아이폰 시스템 기본 일본어 음성을 직접 호출합니다", "📱 Uses your device's default Japanese system voice");
+    hint.textContent = "📱 아이폰 시스템 기본 일본어 음성을 직접 호출합니다";
     return;
   }
   const active = getSelectedJaVoice(mode);
@@ -6831,16 +6339,12 @@ function updateVoiceHint() {
     const label = getVoiceDisplayLabel(active, cachedJaVoices);
     const hasHigh = cachedJaVoices.some(v => getVoiceTier(v).high);
     if (isIOSDevice() && !hasHigh) {
-      hint.textContent = isEn()
-        ? `Locked: ${label} (Auto-falls back to 2nd Kyoko on iOS Web)`
-        : `고정 적용: ${label} (iOS 웹 제한으로 고품질 O-ren 미노출 시 2번째 Kyoko 자동 고정)`;
+      hint.textContent = `고정 적용: ${label} (iOS 웹 제한으로 고품질 O-ren 미노출 시 2번째 Kyoko 자동 고정)`;
     } else {
-      hint.textContent = isEn()
-        ? `Active voice: ${label} (${cachedJaVoices.length} detected)`
-        : `현재 적용 음성: ${label} (인식 ${cachedJaVoices.length}개)`;
+      hint.textContent = `현재 적용 음성: ${label} (인식 ${cachedJaVoices.length}개)`;
     }
   } else {
-    hint.textContent = t("고품질 O-ren / 2번째 Kyoko 자동 우선 고정", "Auto-prioritizes Enhanced O-ren / 2nd Kyoko");
+    hint.textContent = "고품질 O-ren / 2번째 Kyoko 자동 우선 고정";
   }
 }
 
@@ -6855,12 +6359,12 @@ function refreshVoiceList() {
   if (!sel) return;
   const best = pickBestAutoJaVoice();
   const bestTag = best ? ` (${getVoiceDisplayLabel(best, cachedJaVoices)})` : "";
-  let htmlOpts = `<option value="auto">${t("✨ 자동 고정", "✨ Auto Best")}${escapeHtml(bestTag)}</option>`;
+  let htmlOpts = `<option value="auto">${"✨ 자동 고정"}${escapeHtml(bestTag)}</option>`;
   const kyokos = cachedJaVoices.filter(isKyokoVoice);
   if (kyokos.length >= 2) {
-    htmlOpts += `<option value="kyoko_2nd">${t("🎯 2번째 Kyoko 항상 고정", "🎯 Always 2nd Kyoko")} (${escapeHtml(getVoiceDisplayLabel(kyokos[1], cachedJaVoices))})</option>`;
+    htmlOpts += `<option value="kyoko_2nd">${"🎯 2번째 Kyoko 항상 고정"} (${escapeHtml(getVoiceDisplayLabel(kyokos[1], cachedJaVoices))})</option>`;
   }
-  htmlOpts += `<option value="system">${t("📱 시스템 기본 (아이폰 설정 음성 따르기)", "📱 System Default (Follow Device Setting)")}</option>`;
+  htmlOpts += `<option value="system">${"📱 시스템 기본 (아이폰 설정 음성 따르기)"}</option>`;
 
   cachedJaVoices.forEach(v => {
     htmlOpts += `<option value="${escapeHtml(v.voiceURI)}">${escapeHtml(getVoiceDisplayLabel(v, cachedJaVoices))}</option>`;
@@ -7005,12 +6509,8 @@ function ensureExamplesForIndices(indices, onReady) {
     }
   }
   const toLoad = Array.from(catIds).filter(id => !examplesCache[id]);
-  const toLoadEn = isEn() ? Array.from(catIds).filter(id => !examplesEnCache[id]) : [];
-  if (toLoad.length === 0 && toLoadEn.length === 0) return;
-  Promise.all([
-    ...toLoad.map(id => loadCategoryExamples(id)),
-    ...toLoadEn.map(id => loadCategoryExamplesEn(id))
-  ]).then(() => {
+  if (toLoad.length === 0) return;
+  Promise.all(toLoad.map(id => loadCategoryExamples(id))).then(() => {
     if (typeof onReady === "function") onReady();
   });
 }
@@ -7031,7 +6531,7 @@ function syncExampleBoxState(boxId, tagId, jpId, koId, idx, allowShow) {
     box.classList.remove("show", "open", "ko-open", "has-ko");
     return;
   }
-  const transTxt = getWordExampleTrans(ex, idx);
+  const transTxt = (ex && ex.ko ? String(ex.ko).trim() : "");
   const hasKo = Boolean(transTxt);
   document.getElementById(jpId).textContent = ex.jp || "";
   document.getElementById(koId).textContent = hasKo ? transTxt : "";
@@ -7047,9 +6547,9 @@ function syncExampleBoxState(boxId, tagId, jpId, koId, idx, allowShow) {
 
   const tagEl = document.getElementById(tagId);
   if (tagEl) {
-    if (!isOpen) tagEl.textContent = t("📖 예문 보기", "📖 Example");
-    else if (hasKo && !isKoOpen) tagEl.textContent = t("📖 해석 보기", "📖 Translation");
-    else tagEl.textContent = t("📖 예문 닫기", "📖 Hide Example");
+    if (!isOpen) tagEl.textContent = "📖 예문 보기";
+    else if (hasKo && !isKoOpen) tagEl.textContent = "📖 해석 보기";
+    else tagEl.textContent = "📖 예문 닫기";
   }
 }
 
@@ -7065,7 +6565,7 @@ function toggleExampleOpen() {
   const idx = session.indices[session.pos];
   const ex = idx !== undefined ? getWordExample(idx) : null;
   if (!ex) return;
-  const hasKo = Boolean(getWordExampleTrans(ex, idx));
+  const hasKo = Boolean((ex && ex.ko ? String(ex.ko).trim() : ""));
   if (session.exampleWordIdx !== idx) {
     session.exampleWordIdx = idx;
     session.exampleStage = 0;
@@ -7110,7 +6610,7 @@ function testVoice() {
 
 function testSystemVoice() {
   speakWord("おはようございます。きょうもがんばりましょう。", "system");
-  showToast(t("📱 시스템 기본 음성(u.voice 미지정) 테스트 재생", "📱 Testing System Default Japanese voice"));
+  showToast("📱 시스템 기본 음성(u.voice 미지정) 테스트 재생");
 }
 
 function onVoiceChange(val) {
@@ -7138,7 +6638,7 @@ function reloadVoicesManual() {
   playSfx("set_reload");
   refreshVoiceList();
   setTimeout(refreshVoiceList, 300);
-  showToast(isEn() ? `🔄 Reloaded ${cachedJaVoices.length} Japanese voices` : `🔄 일본어 음성 ${cachedJaVoices.length}개 다시 불러옴`);
+  showToast(`🔄 일본어 음성 ${cachedJaVoices.length}개 다시 불러옴`);
 }
 
 function applySystemVoiceMode() {
@@ -7207,44 +6707,32 @@ function renderVoiceDiag() {
   sumEl.className = "diag-summary";
   if (ja.length === 0) {
     sumEl.classList.add("warn");
-    sumEl.textContent = t(
-      "⚠️ 브라우저에서 일본어 음성을 찾지 못했습니다. [🔄 목록 갱신]을 누르거나 앱을 완전히 닫았다가 다시 열어주세요.",
-      "⚠️ No Japanese voices found in browser. Tap [🔄 Refresh] or restart the app."
-    );
+    sumEl.textContent = "⚠️ 브라우저에서 일본어 음성을 찾지 못했습니다. [🔄 목록 갱신]을 누르거나 앱을 완전히 닫았다가 다시 열어주세요.";
   } else if (ios && !hasHigh) {
     sumEl.classList.add("warn");
-    sumEl.textContent = t(
-      "⚠️ iOS Safari가 고품질 음성을 목록에서 숨기고 저용량만 보여주고 있습니다. 아래 [📱 시스템 기본 모드로 적용]을 눌러 아이폰 설정 음성이 직접 나오는지 테스트하세요.",
-      "⚠️ iOS Safari hides enhanced voices from the web list. Tap [📱 Use System Default] below to test your iOS voice."
-    );
+    sumEl.textContent = "⚠️ iOS Safari가 고품질 음성을 목록에서 숨기고 저용량만 보여주고 있습니다. 아래 [📱 시스템 기본 모드로 적용]을 눌러 아이폰 설정 음성이 직접 나오는지 테스트하세요.";
   } else if (hasHigh) {
     sumEl.classList.add("ok");
-    sumEl.textContent = isEn()
-      ? `✅ High-quality Japanese voice detected${hasOren ? " (incl. O-ren)" : ""}. Select it above.`
-      : `✅ 고품질 일본어 음성이 감지되었습니다${hasOren ? " (O-ren 포함)" : ""}. 위 목록에서 직접 선택해 사용하세요.`;
+    sumEl.textContent = `✅ 고품질 일본어 음성이 감지되었습니다${hasOren ? " (O-ren 포함)" : ""}. 위 목록에서 직접 선택해 사용하세요.`;
   } else {
-    sumEl.textContent = isEn()
-      ? `ℹ️ ${ja.length} Japanese voices detected. Compare with [📱 System Default Test].`
-      : `ℹ️ 일본어 음성 ${ja.length}개가 감지되었습니다. [📱 시스템 기본 테스트]와 소리를 비교해 보세요.`;
+    sumEl.textContent = `ℹ️ 일본어 음성 ${ja.length}개가 감지되었습니다. [📱 시스템 기본 테스트]와 소리를 비교해 보세요.`;
   }
 
   const activeDesc = mode === "system"
-    ? t("<b>시스템 기본</b> (u.voice 미지정 → 기기 설정 음성 사용)", "<b>System Default</b> (follows device TTS)")
-    : (selected ? `<b>${escapeHtml(selected.name)}</b> (${getVoiceTier(selected).label})` : t("<b>기본 폴백</b>", "<b>Default Fallback</b>"));
+    ? "<b>시스템 기본</b> (u.voice 미지정 → 기기 설정 음성 사용)"
+    : (selected ? `<b>${escapeHtml(selected.name)}</b> (${getVoiceTier(selected).label})` : "<b>기본 폴백</b>");
 
-  metaEl.innerHTML = isEn()
-    ? `<div>• Device: <b>${ios ? "iOS (Safari / PWA)" : "Desktop / Android"}</b> · <b>${ja.length}</b> Japanese / ${all.length} total</div><div>• Active: ${activeDesc}</div>`
-    : `<div>• 환경: <b>${ios ? "iOS (Safari/홈화면 앱)" : "PC / 기타 브라우저"}</b> · 전체 음성 ${all.length}개 중 일본어 <b>${ja.length}개</b></div><div>• 현재 적용: ${activeDesc}</div>`;
+  metaEl.innerHTML = `<div>• 환경: <b>${ios ? "iOS (Safari/홈화면 앱)" : "PC / 기타 브라우저"}</b> · 전체 음성 ${all.length}개 중 일본어 <b>${ja.length}개</b></div><div>• 현재 적용: ${activeDesc}</div>`;
 
   if (ja.length === 0) {
-    listEl.innerHTML = `<div class="diag-item">${t("감지된 일본어 음성이 없습니다.", "No Japanese voices detected.")}</div>`;
+    listEl.innerHTML = `<div class="diag-item">${"감지된 일본어 음성이 없습니다."}</div>`;
   } else {
     listEl.innerHTML = ja.map((v, i) => {
       const vt = getVoiceTier(v);
       const badgeColor = vt.high ? "color:var(--ok);font-weight:800" : (vt.code === "compact" ? "color:var(--warn)" : "color:var(--text-sub)");
       return `
         <div class="diag-item">
-          <div><b>${i + 1}. ${escapeHtml(v.name)}</b> <span style="${badgeColor}">[${vt.label}]</span> · ${escapeHtml(v.lang)} ${v.default ? t("· 기본", "· default") : ""}</div>
+          <div><b>${i + 1}. ${escapeHtml(v.name)}</b> <span style="${badgeColor}">[${vt.label}]</span> · ${escapeHtml(v.lang)} ${v.default ? "· 기본" : ""}</div>
           <div class="diag-uri">${escapeHtml(v.voiceURI)}</div>
         </div>
       `;
@@ -7257,7 +6745,7 @@ function copyVoiceDiag() {
   const report = buildVoiceDiagReport();
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(report)
-      .then(() => showToast(t("📋 음성 진단 결과가 복사되었습니다", "📋 Voice diagnostic copied")))
+      .then(() => showToast("📋 음성 진단 결과가 복사되었습니다"))
       .catch(() => fallbackCopy(report));
   } else {
     fallbackCopy(report);
@@ -7274,21 +6762,21 @@ function fallbackCopy(text) {
     ta.select();
     document.execCommand("copy");
     document.body.removeChild(ta);
-    showToast(t("📋 음성 진단 결과가 복사되었습니다", "📋 Voice diagnostic copied"));
+    showToast("📋 음성 진단 결과가 복사되었습니다");
   } catch (e) {
-    showToast(t("복사에 실패했습니다. 화면을 캡처해 주세요.", "Copy failed. Please take a screenshot."));
+    showToast("복사에 실패했습니다. 화면을 캡처해 주세요.");
   }
 }
 
 // Categories Configuration (Existing indices 0..12999 preserved 100%, N5 appended at 13000..13799)
 const CATEGORIES = [
-  { id: "n5",   name: "N5",           nameEn: "N5",           short: "N5",     shortEn: "N5",       chip: "N5",   chipEn: "N5",   kanji: "初", icon: "🌱", startStage: 260, stageCount: 16,  desc: "기초 필수",   descEn: "Basic Essential",   color: "#10B981", grad: "linear-gradient(135deg,#059669,#34D399)", glow: "rgba(16,185,129,0.34)", on: "#fff" },
-  { id: "n4",   name: "N4",           nameEn: "N4",           short: "N4",     shortEn: "N4",       chip: "N4",   chipEn: "N4",   kanji: "基", icon: "📘", startStage: 276, stageCount: 14,  desc: "초급 핵심",   descEn: "Elementary Core",   color: "#3B82F6", grad: "linear-gradient(135deg,#2563EB,#60A5FA)", glow: "rgba(59,130,246,0.34)", on: "#fff" },
-  { id: "n3",   name: "N3",           nameEn: "N3",           short: "N3",     shortEn: "N3",       chip: "N3",   chipEn: "N3",   kanji: "中", icon: "📒", startStage: 290, stageCount: 45,  desc: "중급 필수",   descEn: "Intermediate Core", color: "#EAB308", grad: "linear-gradient(135deg,#CA8A04,#FACC15)", glow: "rgba(234,179,8,0.34)",  on: "#0F172A" },
-  { id: "n2",   name: "N2",           nameEn: "N2",           short: "N2",     shortEn: "N2",       chip: "N2",   chipEn: "N2",   kanji: "上", icon: "📙", startStage: 335, stageCount: 45,  desc: "중상급 핵심", descEn: "Upper-Int. Core",   color: "#F97316", grad: "linear-gradient(135deg,#EA580C,#FB923C)", glow: "rgba(249,115,22,0.34)", on: "#fff" },
-  { id: "n1",   name: "N1",           nameEn: "N1",           short: "N1",     shortEn: "N1",       chip: "N1",   chipEn: "N1",   kanji: "極", icon: "🔥", startStage: 0,   stageCount: 200, desc: "고급 어휘",   descEn: "Advanced Vocab",    color: "#F43F5E", grad: "linear-gradient(135deg,#E11D48,#FB7185)", glow: "rgba(244,63,94,0.34)",  on: "#fff" },
-  { id: "ono",  name: "의성어·의태어", nameEn: "Onomatopoeia", short: "의성어",  shortEn: "Ono.",     chip: "의성", chipEn: "ONO",  kanji: "擬", icon: "💬", startStage: 200, stageCount: 20,  desc: "오노마토페",  descEn: "Mimetic Words",     color: "#EC4899", grad: "linear-gradient(135deg,#DB2777,#F472B6)", glow: "rgba(236,72,153,0.34)", on: "#fff" },
-  { id: "comp", name: "복합동사",      nameEn: "Compound Verbs", short: "복합동사", shortEn: "Comp.",  chip: "복합", chipEn: "COMP", kanji: "連", icon: "🔗", startStage: 220, stageCount: 40,  desc: "2단어 동사",  descEn: "2-Part Verbs",      color: "#8B5CF6", grad: "linear-gradient(135deg,#7C3AED,#A78BFA)", glow: "rgba(139,92,246,0.34)", on: "#fff" }
+  { id: "n5",   name: "N5",           short: "N5",     chip: "N5",   kanji: "初", icon: "🌱", startStage: 260, stageCount: 16,  desc: "기초 필수",   color: "#10B981", grad: "linear-gradient(135deg,#059669,#34D399)", glow: "rgba(16,185,129,0.34)", on: "#fff" },
+  { id: "n4",   name: "N4",           short: "N4",     chip: "N4",   kanji: "基", icon: "📘", startStage: 276, stageCount: 14,  desc: "초급 핵심",   color: "#3B82F6", grad: "linear-gradient(135deg,#2563EB,#60A5FA)", glow: "rgba(59,130,246,0.34)", on: "#fff" },
+  { id: "n3",   name: "N3",           short: "N3",     chip: "N3",   kanji: "中", icon: "📒", startStage: 290, stageCount: 45,  desc: "중급 필수",   color: "#EAB308", grad: "linear-gradient(135deg,#CA8A04,#FACC15)", glow: "rgba(234,179,8,0.34)",  on: "#0F172A" },
+  { id: "n2",   name: "N2",           short: "N2",     chip: "N2",   kanji: "上", icon: "📙", startStage: 335, stageCount: 45,  desc: "중상급 핵심", color: "#F97316", grad: "linear-gradient(135deg,#EA580C,#FB923C)", glow: "rgba(249,115,22,0.34)", on: "#fff" },
+  { id: "n1",   name: "N1",           short: "N1",     chip: "N1",   kanji: "極", icon: "🔥", startStage: 0,   stageCount: 200, desc: "고급 어휘",   color: "#F43F5E", grad: "linear-gradient(135deg,#E11D48,#FB7185)", glow: "rgba(244,63,94,0.34)",  on: "#fff" },
+  { id: "ono",  name: "의성어·의태어", short: "의성어",  chip: "의성", kanji: "擬", icon: "💬", startStage: 200, stageCount: 20,  desc: "오노마토페",  color: "#EC4899", grad: "linear-gradient(135deg,#DB2777,#F472B6)", glow: "rgba(236,72,153,0.34)", on: "#fff" },
+  { id: "comp", name: "복합동사",      short: "복합동사", chip: "복합", kanji: "連", icon: "🔗", startStage: 220, stageCount: 40,  desc: "2단어 동사",  color: "#8B5CF6", grad: "linear-gradient(135deg,#7C3AED,#A78BFA)", glow: "rgba(139,92,246,0.34)", on: "#fff" }
 ];
 
 function getActiveCategory() {
@@ -7342,7 +6830,7 @@ function renderHub() {
 
   document.getElementById("totalMastered").textContent = masteredCnt.toLocaleString();
   document.getElementById("totalWordsNum").textContent = total.toLocaleString();
-  document.getElementById("brandSub").textContent = isEn() ? `${total.toLocaleString()} Words · ${CATEGORIES.length} Decks` : `${total.toLocaleString()} 단어 · ${CATEGORIES.length} 카테고리`;
+  document.getElementById("brandSub").textContent = `${total.toLocaleString()} 단어 · ${CATEGORIES.length} 카테고리`;
   document.getElementById("totalPct").textContent = pct + "%";
 
   const ans = state.stats.totalAnswered || 0;
@@ -7354,7 +6842,7 @@ function renderHub() {
 
   const examTag = document.getElementById("mockExamCountTag");
   if (examTag) {
-    examTag.textContent = state.examHistory.length > 0 ? (isEn() ? `${state.examHistory.length} runs` : `${state.examHistory.length}회 응시`) : t("실전", "Exam");
+    examTag.textContent = state.examHistory.length > 0 ? (`${state.examHistory.length}회 응시`) : "실전";
   }
 
   document.getElementById("weakTotalCount").textContent = weakCnt.toLocaleString();
@@ -7453,16 +6941,16 @@ function buildRevolverCylinder() {
     const rad = (i * REV_STEP * Math.PI) / 180;
     const x = REV_CENTER + REV_RADIUS * Math.sin(rad);
     const y = REV_CENTER - REV_RADIUS * Math.cos(rad);
-    const isKor = !isEn() && (item.id === "ono" || item.id === "comp");
+    const isKor = (item.id === "ono" || item.id === "comp");
     return `
       <button type="button"
         class="rev-chamber"
         data-idx="${i}"
         data-id="${item.id}"
         style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;--ch-color:${item.color};--ch-grad:${item.grad};--ch-glow:${item.glow};--ch-on:${item.on}"
-        aria-label="${isEn() ? `Select ${catName(item)}` : `${item.name} 과정 선택`}">
+        aria-label="${`${item.name} 과정 선택`}">
         <span class="rev-chamber-label">
-          <span class="rev-ch-code ${isKor ? "kor" : ""}">${catChip(item)}</span>
+          <span class="rev-ch-code ${isKor ? "kor" : ""}">${item.chip}</span>
           <span class="rev-ch-sub">${item.kanji}</span>
         </span>
       </button>
@@ -7497,7 +6985,7 @@ function buildFocusTrain() {
           <div class="focus-card">
           <div class="focus-watermark">${c.kanji}</div>
           <div class="fc-head">
-            <span class="fc-level-pill">${c.icon} ${catName(c)} · ${i + 1}/${CATEGORIES.length}</span>
+            <span class="fc-level-pill">${c.icon} ${c.name} · ${i + 1}/${CATEGORIES.length}</span>
             <div class="fc-nav-arrows">
               <button class="fc-arrow-btn" onclick="event.stopPropagation();stepFocusCourse(-1)" aria-label="Prev Course">‹</button>
               <button class="fc-arrow-btn" onclick="event.stopPropagation();stepFocusCourse(1)" aria-label="Next Course">›</button>
@@ -7506,11 +6994,11 @@ function buildFocusTrain() {
 
           <div class="fc-main-row" onclick="onTrainCarClick('${c.id}')">
             <div style="min-width:0">
-              <div class="fc-big-title">${catName(c)}</div>
-              <div class="fc-desc">${isEn() ? `${catDesc(c)} · ${totalWords.toLocaleString()} words · ${c.stageCount} stages` : `${c.desc} · ${totalWords.toLocaleString()}단어 · ${c.stageCount}스테이지`}</div>
+              <div class="fc-big-title">${c.name}</div>
+              <div class="fc-desc">${`${c.desc} · ${totalWords.toLocaleString()}단어 · ${c.stageCount}스테이지`}</div>
               <div class="fc-sub-stats">
-                <span class="fc-mini-badge" id="tcLoop_${c.id}">${isEn() ? "0 loops · Saved 0" : "0회독 · 암기 0"}</span>
-                <span class="fc-mini-badge acc" id="tcAcc_${c.id}">${isEn() ? "Acc —" : "정답 —"}</span>
+                <span class="fc-mini-badge" id="tcLoop_${c.id}">${"0회독 · 암기 0"}</span>
+                <span class="fc-mini-badge acc" id="tcAcc_${c.id}">${"정답 —"}</span>
               </div>
             </div>
             <div class="fc-ring">
@@ -7523,8 +7011,8 @@ function buildFocusTrain() {
           </div>
 
           <div class="fc-cta-row">
-            <button class="fc-open-btn" onclick="event.stopPropagation();onTrainOpenBtn('${c.id}')">${isEn() ? `Open ${catShort(c)} Chapters →` : `${c.short} 학습 챕터 열기 →`}</button>
-            <button class="fc-mock-btn" onclick="event.stopPropagation();onTrainMockBtn('${c.id}')">${isEn() ? `📝 ${catShort(c)} Mock` : `📝 ${c.short} 시험`}</button>
+            <button class="fc-open-btn" onclick="event.stopPropagation();onTrainOpenBtn('${c.id}')">${`${c.short} 학습 챕터 열기 →`}</button>
+            <button class="fc-mock-btn" onclick="event.stopPropagation();onTrainMockBtn('${c.id}')">${`📝 ${c.short} 시험`}</button>
           </div>
           </div>
         </div>
@@ -7560,13 +7048,13 @@ function refreshTrainCardStats() {
     for (let s = c.startStage; s < c.startStage + c.stageCount; s++) loopSum += (Number(state.loops[s]) || 0);
     const pct = totalWords > 0 ? Math.round((mCnt / totalWords) * 100) : 0;
     const cs = state.stats.byCat[c.id];
-    const accText = (cs && cs.a > 0) ? (isEn() ? `Acc ${Math.round((cs.c / cs.a) * 100)}% (${cs.c}/${cs.a})` : `정답 ${Math.round((cs.c / cs.a) * 100)}% (${cs.c}/${cs.a})`) : t("정답 —", "Acc —");
+    const accText = (cs && cs.a > 0) ? (`정답 ${Math.round((cs.c / cs.a) * 100)}% (${cs.c}/${cs.a})`) : "정답 —";
 
     const loopEl = document.getElementById("tcLoop_" + c.id);
     const accEl = document.getElementById("tcAcc_" + c.id);
     const ringEl = document.getElementById("tcRingFg_" + c.id);
     const pctEl = document.getElementById("tcRingPct_" + c.id);
-    if (loopEl) loopEl.textContent = isEn() ? `${loopSum} loops · Saved ${mCnt.toLocaleString()}` : `${loopSum}회독 · 암기 ${mCnt.toLocaleString()}`;
+    if (loopEl) loopEl.textContent = `${loopSum}회독 · 암기 ${mCnt.toLocaleString()}`;
     if (accEl) accEl.textContent = accText;
     if (ringEl) ringEl.setAttribute("stroke-dashoffset", (circ * (1 - pct / 100)).toFixed(1));
     if (pctEl) pctEl.textContent = `${pct}%`;
@@ -7938,18 +7426,14 @@ function renderChapterView() {
   const pct = totalWords > 0 ? Math.round((mCnt / totalWords) * 100) : 0;
   const cs = state.stats.byCat[cat.id];
   const accText = (cs && cs.a > 0)
-    ? (isEn() ? `Acc ${Math.round((cs.c / cs.a) * 100)}% (${cs.c}/${cs.a})` : `정답 ${Math.round((cs.c / cs.a) * 100)}% (${cs.c}/${cs.a})`)
-    : t("정답 —", "Acc —");
+    ? (`정답 ${Math.round((cs.c / cs.a) * 100)}% (${cs.c}/${cs.a})`)
+    : "정답 —";
 
-  document.getElementById("chapterTitle").textContent = isEn() ? `${cat.icon} ${catName(cat)} Chapters` : `${cat.icon} ${cat.name} 챕터`;
-  document.getElementById("chapterSub").textContent = isEn() ? `${totalWords.toLocaleString()} words · ${cat.stageCount} stages` : `${totalWords.toLocaleString()}단어 · ${cat.stageCount}스테이지`;
-  document.getElementById("chName").textContent = `${cat.icon} ${catName(cat)} · ${catDesc(cat)}`;
+  document.getElementById("chapterTitle").textContent = `${cat.icon} ${cat.name} 챕터`;
+  document.getElementById("chapterSub").textContent = `${totalWords.toLocaleString()}단어 · ${cat.stageCount}스테이지`;
+  document.getElementById("chName").textContent = `${cat.icon} ${cat.name} · ${cat.desc}`;
   const exCnt = getCategoryExampleCount(cat.id);
-  document.getElementById("chMeta").textContent = isEn()
-    ? `Mastered ${mCnt.toLocaleString()} / ${totalWords.toLocaleString()} · ${loopSum} loops`
-      + (wCnt > 0 ? ` · Missed ${wCnt}` : "")
-      + (exCnt > 0 ? ` · 📖 ${exCnt.toLocaleString()} ex.` : "")
-    : `암기 ${mCnt.toLocaleString()} / ${totalWords.toLocaleString()} · 누적 ${loopSum}회독`
+  document.getElementById("chMeta").textContent = `암기 ${mCnt.toLocaleString()} / ${totalWords.toLocaleString()} · 누적 ${loopSum}회독`
       + (wCnt > 0 ? ` · 취약 ${wCnt}` : "")
       + (exCnt > 0 ? ` · 📖 예문 ${exCnt.toLocaleString()}개` : "");
   if (!examplesCache[cat.id]) {
@@ -8034,11 +7518,11 @@ function syncJumpMetaUI(cat, groups) {
   const spNext = document.getElementById("spNextBtn");
   if (spPrev) {
     spPrev.disabled = activeGroup <= 0;
-    spPrev.textContent = activeGroup > 0 ? `← ${groups[activeGroup - 1].label}` : t("← 처음 구간", "← First Block");
+    spPrev.textContent = activeGroup > 0 ? `← ${groups[activeGroup - 1].label}` : "← 처음 구간";
   }
   if (spNext) {
     spNext.disabled = activeGroup >= groups.length - 1;
-    spNext.textContent = activeGroup < groups.length - 1 ? `${groups[activeGroup + 1].label} →` : t("마지막 구간 ✓", "Last Block ✓");
+    spNext.textContent = activeGroup < groups.length - 1 ? `${groups[activeGroup + 1].label} →` : "마지막 구간 ✓";
   }
 }
 
@@ -8223,20 +7707,20 @@ function renderStages() {
         </div>
         <div class="stage-info" onclick="playSfx('stage_card');startStage(${s})" style="cursor:pointer">
           <div class="stage-head">
-            <span class="stage-badge">${catShort(cat)} · STAGE ${stNum}</span>
+            <span class="stage-badge">${cat.short} · STAGE ${stNum}</span>
             <span class="stage-range">No.${localStartNo}–${localEndNo}</span>
-            <span class="loop-pill ${loops > 0 ? "done" : ""}">${isEn() ? `${loops}x` : `${loops}회독`}</span>
+            <span class="loop-pill ${loops > 0 ? "done" : ""}">${`${loops}회독`}</span>
           </div>
           <div class="stage-meta">
             <span class="kana-span">${firstKana}〜${lastKana}</span>
-            <span>${isEn() ? `Done ${mCnt}/${len}` : `암기 ${mCnt}/${len}`}</span>
-            ${resumePos > 0 ? `<span class="resume-pill">${isEn() ? `▶ #${resumePos + 1}` : `▶ ${resumePos + 1}번부터`}</span>` : ""}
-            ${wCnt > 0 ? `<span style="color:var(--danger);font-weight:700">${isEn() ? `Miss ${wCnt}` : `취약 ${wCnt}`}</span>` : ""}
+            <span>${`암기 ${mCnt}/${len}`}</span>
+            ${resumePos > 0 ? `<span class="resume-pill">${`▶ ${resumePos + 1}번부터`}</span>` : ""}
+            ${wCnt > 0 ? `<span style="color:var(--danger);font-weight:700">${`취약 ${wCnt}`}</span>` : ""}
           </div>
         </div>
         <div class="stage-actions">
-          <button class="mini-list-btn" onclick="playSfx('stage_list');openStageWordlist(${s})">${t("목록", "List")}</button>
-          <button class="go-arrow-btn" onclick="playSfx('stage_go');startStage(${s})" aria-label="${catShort(cat)} STAGE ${stNum}">→</button>
+          <button class="mini-list-btn" onclick="playSfx('stage_list');openStageWordlist(${s})">${"목록"}</button>
+          <button class="go-arrow-btn" onclick="playSfx('stage_go');startStage(${s})" aria-label="${cat.short} STAGE ${stNum}">→</button>
         </div>
       </div>
     `;
@@ -8261,7 +7745,7 @@ function onSearchInput() {
   const matches = [];
   for (let i = 0; i < RAW_WORDS.length; i++) {
     const [w, r, mKo] = RAW_WORDS[i];
-    const mDisp = getWordMeaning(i);
+    const mDisp = (RAW_WORDS[i] ? RAW_WORDS[i][2] : "");
     if (w.includes(q) || r.includes(q) || mKo.toLowerCase().includes(q) || (mDisp !== mKo && mDisp.toLowerCase().includes(q))) {
       matches.push(i);
       if (matches.length >= 60) break;
@@ -8269,12 +7753,12 @@ function onSearchInput() {
   }
 
   if (matches.length === 0) {
-    resEl.innerHTML = `<div style="text-align:center;padding:36px 12px;color:var(--text-sub);font-size:14px;">${t("검색 결과가 없습니다.", "No matching words found.")}</div>`;
+    resEl.innerHTML = `<div style="text-align:center;padding:36px 12px;color:var(--text-sub);font-size:14px;">${"검색 결과가 없습니다."}</div>`;
     return;
   }
   resEl.innerHTML = matches.map(i => {
     const [w, r] = RAW_WORDS[i];
-    const m = getWordMeaning(i);
+    const m = (RAW_WORDS[i] ? RAW_WORDS[i][2] : "");
     const s = Math.floor(i / STAGE_SIZE);
     const { cat, localStage } = getCategoryByStage(s);
     return `
@@ -8283,7 +7767,7 @@ function onSearchInput() {
           <div><span class="si-word">${w}</span><span class="si-read">${r}</span></div>
           <div class="si-mean">${escapeHtmlStr(m)}</div>
         </div>
-        <span class="si-stage">${catShort(cat)} ST${String(localStage).padStart(2, "0")} →</span>
+        <span class="si-stage">${cat.short} ST${String(localStage).padStart(2, "0")} →</span>
       </div>
     `;
   }).join("");
@@ -8360,7 +7844,7 @@ function startStage(stageIdx, startAtWordIdx = -1, returnTo = "chapters") {
   };
   enterStudyView();
   if (resumed) {
-    showToast(isEn() ? `📌 Resuming from #${initialPos + 1} / ${indices.length}` : `📌 ${initialPos + 1} / ${indices.length}번 단어부터 이어서 시작합니다`);
+    showToast(`📌 ${initialPos + 1} / ${indices.length}번 단어부터 이어서 시작합니다`);
   }
 }
 
@@ -8376,7 +7860,7 @@ function restartCurrentFromFirst() {
     saveStageResumePos(session.stageIdx, 0);
   }
   renderCurrentItem();
-  showToast(t("↺ 1번 단어부터 다시 시작합니다", "↺ Restarted from word #1"));
+  showToast("↺ 1번 단어부터 다시 시작합니다");
 }
 
 function startStageAtWord(stageIdx, wordIdx) {
@@ -8434,7 +7918,7 @@ function removeWeakFromModal(wordIdx) {
   delete state.weak[wordIdx];
   saveState();
   playSfx("weak_off");
-  showToast(t("✓ 취약 단어에서 정리되었습니다", "✓ Cleared from Missed Words"));
+  showToast("✓ 취약 단어에서 정리되었습니다");
   renderWeakDeckModal();
   renderHub();
 }
@@ -8450,13 +7934,13 @@ function renderWeakDeckModal() {
     const list = byCat[weakModalDetailCat];
     ovPane.style.display = "none";
     dtPane.style.display = "flex";
-    if (titleEl) titleEl.textContent = isEn() ? `${cat.icon} ${catName(cat)} Missed Words` : `${cat.icon} ${cat.name} 취약 단어 정리`;
+    if (titleEl) titleEl.textContent = `${cat.icon} ${cat.name} 취약 단어 정리`;
 
     const dtTitle = document.getElementById("wkDetailTitle");
     const dtBtn = document.getElementById("wkDetailStudyBtn");
     const dtList = document.getElementById("wkDetailList");
 
-    dtTitle.textContent = isEn() ? `${catShort(cat)} (${list.length})` : `${cat.short} (${list.length}개)`;
+    dtTitle.textContent = `${cat.short} (${list.length}개)`;
     dtBtn.style.setProperty("--wc-grad", cat.grad);
     dtBtn.style.setProperty("--wc-glow", cat.glow);
     dtBtn.style.setProperty("--wc-on", cat.on || "#fff");
@@ -8464,11 +7948,11 @@ function renderWeakDeckModal() {
     dtBtn.style.opacity = list.length === 0 ? "0.35" : "1";
 
     if (list.length === 0) {
-      dtList.innerHTML = `<div style="text-align:center;padding:28px 12px;color:var(--text-sub);font-size:13px;font-weight:700;">${isEn() ? `🎉 All ${catName(cat)} missed words cleared!` : `🎉 ${cat.name} 취약 단어를 모두 정리했습니다!`}</div>`;
+      dtList.innerHTML = `<div style="text-align:center;padding:28px 12px;color:var(--text-sub);font-size:13px;font-weight:700;">${`🎉 ${cat.name} 취약 단어를 모두 정리했습니다!`}</div>`;
     } else {
       dtList.innerHTML = list.map(idx => {
         const [w, r] = RAW_WORDS[idx];
-        const m = getWordMeaning(idx);
+        const m = (RAW_WORDS[idx] ? RAW_WORDS[idx][2] : "");
         const stageMeta = getCategoryByStage(Math.floor(idx / STAGE_SIZE));
         const stTag = `ST ${String(stageMeta.localStage).padStart(2, "0")}`;
         return `
@@ -8479,7 +7963,7 @@ function renderWeakDeckModal() {
             </div>
             <div class="wl-right">
               <button class="tag-btn" style="padding:6px 9px;" onclick="playSfx('wl_speak');speakWord('${escapeAttr(r || w)}')">🔊</button>
-              <button class="wk-rm-btn" onclick="removeWeakFromModal(${idx})">${t("✓ 해제", "✓ Clear")}</button>
+              <button class="wk-rm-btn" onclick="removeWeakFromModal(${idx})">${"✓ 해제"}</button>
             </div>
           </div>
         `;
@@ -8490,16 +7974,16 @@ function renderWeakDeckModal() {
 
   ovPane.style.display = "flex";
   dtPane.style.display = "none";
-  if (titleEl) titleEl.textContent = t("🔥 급수별 취약 단어", "🔥 Missed Words by Level");
+  if (titleEl) titleEl.textContent = "🔥 급수별 취약 단어";
 
   document.getElementById("wkTotalLabel").textContent = all.length > 0
-    ? (isEn() ? `${all.length.toLocaleString()} Missed Words Total` : `총 ${all.length.toLocaleString()}개의 취약 단어`)
-    : t("아직 표시된 취약 단어가 없습니다", "No missed words yet");
+    ? (`총 ${all.length.toLocaleString()}개의 취약 단어`)
+    : "아직 표시된 취약 단어가 없습니다";
   const allBtn = document.getElementById("wkAllStudyBtn");
   allBtn.disabled = all.length === 0;
   allBtn.textContent = all.length > 0
-    ? (isEn() ? `Review All (${all.length}) →` : `전체 복습 (${all.length}) →`)
-    : t("전체 복습", "Review All");
+    ? (`전체 복습 (${all.length}) →`)
+    : "전체 복습";
 
   const catListEl = document.getElementById("wkCatList");
   catListEl.innerHTML = CATEGORIES.map(cat => {
@@ -8512,17 +7996,17 @@ function renderWeakDeckModal() {
           <div class="wk-cat-ico">${cat.icon}</div>
           <div style="min-width:0;">
             <div class="wk-cat-name">
-              <span>${catName(cat)}</span>
-              <span class="wk-cat-cnt">${isEn() ? cnt : `${cnt}개`}</span>
+              <span>${cat.name}</span>
+              <span class="wk-cat-cnt">${`${cnt}개`}</span>
             </div>
-            <div class="wk-cat-desc">${catDesc(cat)}</div>
+            <div class="wk-cat-desc">${cat.desc}</div>
           </div>
         </div>
         <div class="wk-cat-actions">
           ${isEmpty
-            ? `<span style="font-size:11.5px;font-weight:700;color:var(--text-muted);padding-right:4px;">${t("없음", "None")}</span>`
-            : `<button class="wk-btn-list" onclick="openWeakCatDetail('${cat.id}')">${t("📋 정리", "📋 List")}</button>
-               <button class="wk-btn-go" onclick="startWeakCategoryStudy('${cat.id}')">${t("복습 →", "Review →")}</button>`
+            ? `<span style="font-size:11.5px;font-weight:700;color:var(--text-muted);padding-right:4px;">${"없음"}</span>`
+            : `<button class="wk-btn-list" onclick="openWeakCatDetail('${cat.id}')">${"📋 정리"}</button>
+               <button class="wk-btn-go" onclick="startWeakCategoryStudy('${cat.id}')">${"복습 →"}</button>`
           }
         </div>
       </div>
@@ -8535,7 +8019,7 @@ function startWeakCategoryStudy(catId) {
   const indices = catId === "all" ? all : (byCat[catId] || []);
   if (indices.length === 0) {
     playSfx("deck_empty");
-    showToast(t("해당 급수에 표시된 취약 단어가 없습니다.", "No missed words in this level."));
+    showToast("해당 급수에 표시된 취약 단어가 없습니다.");
     return;
   }
   closeModal("weakDeckModal");
@@ -8565,7 +8049,7 @@ function startSpecialDeck(type) {
   const indices = Object.keys(map).map(Number).filter(i => i >= 0 && i < RAW_WORDS.length).sort((a,b) => a - b);
   if (indices.length === 0) {
     playSfx("deck_empty");
-    showToast(t("아직 즐겨찾기한 단어가 없습니다.", "No saved words yet."));
+    showToast("아직 즐겨찾기한 단어가 없습니다.");
     return;
   }
   playSfx("deck_fav");
@@ -8613,7 +8097,7 @@ function enterStudyView() {
   showScreen("study");
   applyStudyTheme();
   const backBtn = document.getElementById("studyBackBtn");
-  if (backBtn) backBtn.textContent = session.returnTo === "chapters" ? t("← 챕터", "← Chapters") : (session.returnTo === "weakModal" ? t("← 취약", "← Missed") : t("← 홈", "← Home"));
+  if (backBtn) backBtn.textContent = session.returnTo === "chapters" ? "← 챕터" : (session.returnTo === "weakModal" ? "← 취약" : "← 홈");
   document.getElementById("btnShuffle").classList.toggle("on", session.shuffled);
   updateStudyHeader();
   setStudyMode(session.mode, true);
@@ -8672,33 +8156,33 @@ function updateStudyHeader() {
     const localStart = (localStage - 1) * STAGE_SIZE + 1;
     const localEnd = localStart + session.indices.length - 1;
     const canNext = localStage < cat.stageCount;
-    titleEl.textContent = `${catShort(cat)} · STAGE ${String(localStage).padStart(2, "0")}`;
-    subEl.textContent = isEn() ? `No.${localStart}–${localEnd} · ${state.loops[s] || 0} loops` : `No.${localStart}–${localEnd} · ${state.loops[s] || 0}회독`;
+    titleEl.textContent = `${cat.short} · STAGE ${String(localStage).padStart(2, "0")}`;
+    subEl.textContent = `No.${localStart}–${localEnd} · ${state.loops[s] || 0}회독`;
     nextBtn.disabled = !canNext;
-    nextBtn.textContent = canNext ? `ST ${String(localStage + 1).padStart(2, "0")} →` : t("마지막", "Last");
+    nextBtn.textContent = canNext ? `ST ${String(localStage + 1).padStart(2, "0")} →` : "마지막";
   } else if (session.type === "stage-weak") {
     const s = session.stageIdx;
     const { cat, localStage } = getCategoryByStage(s);
     const canNext = localStage < cat.stageCount;
-    titleEl.textContent = isEn() ? `${catShort(cat)} ST ${String(localStage).padStart(2, "0")} Missed` : `${cat.short} ST ${String(localStage).padStart(2, "0")} 취약`;
-    subEl.textContent = isEn() ? `${session.indices.length} words focus review` : `${session.indices.length}단어 집중 복습`;
+    titleEl.textContent = `${cat.short} ST ${String(localStage).padStart(2, "0")} 취약`;
+    subEl.textContent = `${session.indices.length}단어 집중 복습`;
     nextBtn.disabled = !canNext;
-    nextBtn.textContent = canNext ? `ST ${String(localStage + 1).padStart(2, "0")} →` : t("마지막", "Last");
+    nextBtn.textContent = canNext ? `ST ${String(localStage + 1).padStart(2, "0")} →` : "마지막";
   } else if (session.type === "weak") {
     const wCat = session.weakCatId && session.weakCatId !== "all"
       ? CATEGORIES.find(c => c.id === session.weakCatId)
       : null;
     titleEl.textContent = wCat
-      ? (isEn() ? `${wCat.icon} ${catName(wCat)} Missed` : `${wCat.icon} ${wCat.name} 취약 단어`)
-      : t("🔥 전체 취약 단어", "🔥 All Missed Words");
-    subEl.textContent = isEn() ? `${session.indices.length} words review` : `총 ${session.indices.length}단어 집중 복습`;
+      ? (`${wCat.icon} ${wCat.name} 취약 단어`)
+      : "🔥 전체 취약 단어";
+    subEl.textContent = `총 ${session.indices.length}단어 집중 복습`;
     nextBtn.disabled = true;
-    nextBtn.textContent = t("복습 모드", "Review");
+    nextBtn.textContent = "복습 모드";
   } else {
-    titleEl.textContent = t("★ 즐겨찾기 단어장", "★ Saved Words");
-    subEl.textContent = isEn() ? `${session.indices.length} words` : `총 ${session.indices.length}단어`;
+    titleEl.textContent = "★ 즐겨찾기 단어장";
+    subEl.textContent = `총 ${session.indices.length}단어`;
     nextBtn.disabled = true;
-    nextBtn.textContent = t("복습 모드", "Review");
+    nextBtn.textContent = "복습 모드";
   }
 }
 
@@ -8708,7 +8192,7 @@ function jumpToNextStage() {
     const { cat, localStage } = getCategoryByStage(nextIdx);
     playSfx("nav_next_stage");
     startStage(nextIdx, -1, session.returnTo || "chapters");
-    showToast(isEn() ? `Starting ${catShort(cat)} STAGE ${String(localStage).padStart(2, "0")}!` : `${cat.short} STAGE ${String(localStage).padStart(2, "0")} 시작!`);
+    showToast(`${cat.short} STAGE ${String(localStage).padStart(2, "0")} 시작!`);
   }
 }
 
@@ -8753,7 +8237,7 @@ function renderCurrentItem(speakIfAuto = true) {
   if (total === 0) { goHome(); return; }
   const idx = session.indices[session.pos];
   const [w, r] = RAW_WORDS[idx];
-  const m = getWordMeaning(idx);
+  const m = (RAW_WORDS[idx] ? RAW_WORDS[idx][2] : "");
 
   const pct = ((session.pos + 1) / total) * 100;
   document.getElementById("studyProgFill").style.width = pct + "%";
@@ -8813,43 +8297,43 @@ function renderFlashcard(idx, w, r, m) {
 
   document.getElementById("btnPrev").disabled = session.pos === 0;
   const isLast = session.pos === session.indices.length - 1;
-  document.getElementById("btnNext").textContent = isLast ? t("회독 완료 ✓", "Finish ✓") : t("다음 →", "Next →");
+  document.getElementById("btnNext").textContent = isLast ? "회독 완료 ✓" : "다음 →";
 
   const revBtn = document.getElementById("btnReveal");
   const hintEl = document.getElementById("tapHint");
   if (mask === "fast") {
-    revBtn.textContent = t("⚡ 전체 표시", "⚡ Show All");
-    hintEl.textContent = t("고속 회독 모드 · → 화살표로 빠르게 넘어가세요", "Fast review mode · Tap Next → to fly through");
+    revBtn.textContent = "⚡ 전체 표시";
+    hintEl.textContent = "고속 회독 모드 · → 화살표로 빠르게 넘어가세요";
   } else if (mask === "kanji") {
     if (step === 0) {
-      revBtn.textContent = t("👁 히라가나", "👁 Kana");
-      hintEl.textContent = t("1번 터치: 히라가나 · 2번 터치: 한국어 뜻 · 좌우 스와이프", "1st tap: Kana · 2nd tap: Meaning · Swipe left/right");
+      revBtn.textContent = "👁 히라가나";
+      hintEl.textContent = "1번 터치: 히라가나 · 2번 터치: 한국어 뜻 · 좌우 스와이프";
     } else if (step === 1) {
-      revBtn.textContent = t("👁 한국어 뜻", "👁 Meaning");
-      hintEl.textContent = t("한 번 더 터치하면 한국어 뜻이 보입니다", "Tap once more to reveal the meaning");
+      revBtn.textContent = "👁 한국어 뜻";
+      hintEl.textContent = "한 번 더 터치하면 한국어 뜻이 보입니다";
     } else {
-      revBtn.textContent = t("🙈 가리기", "🙈 Hide");
-      hintEl.textContent = t("→ 화살표로 바로 다음 단어로 넘어가세요", "Tap Next → for the next word");
+      revBtn.textContent = "🙈 가리기";
+      hintEl.textContent = "→ 화살표로 바로 다음 단어로 넘어가세요";
     }
   } else if (mask === "meaning") {
     if (step === 0) {
-      revBtn.textContent = t("👁 히라가나", "👁 Kana");
-      hintEl.textContent = t("1번 터치: 히라가나 · 2번 터치: 일본어 단어 · 좌우 스와이프", "1st tap: Kana · 2nd tap: Japanese · Swipe left/right");
+      revBtn.textContent = "👁 히라가나";
+      hintEl.textContent = "1번 터치: 히라가나 · 2번 터치: 일본어 단어 · 좌우 스와이프";
     } else if (step === 1) {
-      revBtn.textContent = t("👁 단어 보기", "👁 Word");
-      hintEl.textContent = t("한 번 더 터치하면 일본어 단어가 보입니다", "Tap once more to reveal the Japanese word");
+      revBtn.textContent = "👁 단어 보기";
+      hintEl.textContent = "한 번 더 터치하면 일본어 단어가 보입니다";
     } else {
-      revBtn.textContent = t("🙈 가리기", "🙈 Hide");
-      hintEl.textContent = t("→ 화살표로 바로 다음 단어로 넘어가세요", "Tap Next → for the next word");
+      revBtn.textContent = "🙈 가리기";
+      hintEl.textContent = "→ 화살표로 바로 다음 단어로 넘어가세요";
     }
   } else {
     // 'reading'
     if (step === 0) {
-      revBtn.textContent = t("👁 히라가나", "👁 Kana");
-      hintEl.textContent = t("카드를 터치하면 히라가나가 보입니다 · 좌우 스와이프", "Tap card to reveal Kana reading · Swipe left/right");
+      revBtn.textContent = "👁 히라가나";
+      hintEl.textContent = "카드를 터치하면 히라가나가 보입니다 · 좌우 스와이프";
     } else {
-      revBtn.textContent = t("🙈 가리기", "🙈 Hide");
-      hintEl.textContent = t("→ 화살표로 바로 다음 단어로 넘어가세요", "Tap Next → for the next word");
+      revBtn.textContent = "🙈 가리기";
+      hintEl.textContent = "→ 화살표로 바로 다음 단어로 넘어가세요";
     }
   }
 }
@@ -8916,10 +8400,10 @@ function toggleWeakCurrent() {
   if (turningOn) {
     state.weak[idx] = 1;
     delete state.mastered[idx];
-    showToast(t("🔥 취약 단어에 추가됨", "🔥 Added to Missed Words"));
+    showToast("🔥 취약 단어에 추가됨");
   } else {
     delete state.weak[idx];
-    showToast(t("취약 표시 해제", "Removed from Missed Words"));
+    showToast("취약 표시 해제");
   }
   saveState();
   playSfx(turningOn ? "weak_on" : "weak_off");
@@ -8941,7 +8425,7 @@ function toggleShuffle() {
   session.pos = 0;
   session.revealed = 0;
   session.quizAnswered = false;
-  showToast(session.shuffled ? t("🔀 순서를 섞었습니다", "🔀 Shuffled order") : t("오십음도 순으로 복원", "Restored original order"));
+  showToast(session.shuffled ? "🔀 순서를 섞었습니다" : "오십음도 순으로 복원");
   renderCurrentItem();
 }
 
@@ -8963,7 +8447,7 @@ function renderQuiz(idx, w, r, m) {
   while (opts.length < 4 && guard < 100) {
     guard++;
     const rIdx = poolStart + Math.floor(Math.random() * poolLen);
-    const rm = getWordMeaning(rIdx);
+    const rm = (RAW_WORDS[rIdx] ? RAW_WORDS[rIdx][2] : "");
     if (!used.has(rm)) {
       used.add(rm);
       opts.push({ idx: rIdx, text: rm, correct: false });
@@ -8984,7 +8468,7 @@ function renderQuiz(idx, w, r, m) {
   `).join("");
 
   const isLast = session.pos === session.indices.length - 1;
-  document.getElementById("qzNextBtn").textContent = isLast ? t("퀴즈 완료 ✓", "Finish Quiz ✓") : t("다음 문제 →", "Next Question →");
+  document.getElementById("qzNextBtn").textContent = isLast ? "퀴즈 완료 ✓" : "다음 문제 →";
 }
 
 function answerQuiz(btn, isCorrect, wordIdx) {
@@ -10145,14 +9629,14 @@ function finishSession() {
   const stageMeta = s >= 0 ? getCategoryByStage(s) : null;
 
   document.getElementById("cmpBadge").textContent = session.type === "stage" && stageMeta
-    ? (isEn() ? `${catShort(stageMeta.cat)} STAGE ${String(stageMeta.localStage).padStart(2, "0")} Complete!` : `${stageMeta.cat.short} STAGE ${String(stageMeta.localStage).padStart(2, "0")} 회독 완료!`)
-    : t("집중 복습 완료!", "Focus Review Complete!");
+    ? (`${stageMeta.cat.short} STAGE ${String(stageMeta.localStage).padStart(2, "0")} 회독 완료!`)
+    : "집중 복습 완료!";
   document.getElementById("cmpTitle").textContent = session.type === "stage"
-    ? (isEn() ? `Loop #${loops} Complete 🎉` : `${loops}회독 달성 🎉`)
-    : (isEn() ? `${session.indices.length} Words Cleared 🎉` : `${session.indices.length}단어 완주 🎉`);
+    ? (`${loops}회독 달성 🎉`)
+    : (`${session.indices.length}단어 완주 🎉`);
   document.getElementById("cmpSub").textContent = session.mode === "quiz"
-    ? (isEn() ? `Quiz Score: ${session.quizScore} / ${session.indices.length}` : `퀴즈 정답: ${session.quizScore} / ${session.indices.length}`)
-    : (isEn() ? `Finished reviewing ${session.indices.length} words.` : `${session.indices.length}단어 흐름 학습을 마쳤습니다.`);
+    ? (`퀴즈 정답: ${session.quizScore} / ${session.indices.length}`)
+    : (`${session.indices.length}단어 흐름 학습을 마쳤습니다.`);
 
   document.getElementById("cmpMastered").textContent = mCnt;
   document.getElementById("cmpWeak").textContent = wCnt;
@@ -10161,21 +9645,17 @@ function finishSession() {
   const nextBtn = document.getElementById("cmpNextStageBtn");
   if (hasNext && stageMeta) {
     nextBtn.style.display = "block";
-    nextBtn.textContent = isEn()
-      ? `Next Stage (${catShort(stageMeta.cat)} STAGE ${String(stageMeta.localStage + 1).padStart(2, "0")} →)`
-      : `다음 단계로 바로 이동 (${stageMeta.cat.short} STAGE ${String(stageMeta.localStage + 1).padStart(2, "0")} →)`;
+    nextBtn.textContent = `다음 단계로 바로 이동 (${stageMeta.cat.short} STAGE ${String(stageMeta.localStage + 1).padStart(2, "0")} →)`;
   } else {
     nextBtn.style.display = "none";
   }
 
   const weakBtn = document.getElementById("cmpWeakBtn");
   weakBtn.style.display = wCnt > 0 ? "block" : "none";
-  weakBtn.textContent = isEn()
-    ? `🔥 Review Missed Words Only (${wCnt})`
-    : `🔥 이 단계 취약 단어만 복습 (${wCnt}개)`;
+  weakBtn.textContent = `🔥 이 단계 취약 단어만 복습 (${wCnt}개)`;
 
   const homeBtn = document.getElementById("cmpHomeBtn");
-  if (homeBtn) homeBtn.textContent = session.returnTo === "chapters" ? t("챕터 목록으로 돌아가기", "Back to Chapters") : t("홈으로 돌아가기", "Back to Home");
+  if (homeBtn) homeBtn.textContent = session.returnTo === "chapters" ? "챕터 목록으로 돌아가기" : "홈으로 돌아가기";
 
   document.getElementById("completeModal").classList.add("open");
 }
@@ -10237,12 +9717,12 @@ function openStageWordlist(stageIdx) {
   const { cat, localStage } = getCategoryByStage(stageIdx);
   const localStart = (localStage - 1) * STAGE_SIZE + 1;
   const localEnd = localStart + indices.length - 1;
-  renderWordlistModal(`${catShort(cat)} · STAGE ${String(localStage).padStart(2, "0")} (No.${localStart}–${localEnd})`, indices, stageIdx);
+  renderWordlistModal(`${cat.short} · STAGE ${String(localStage).padStart(2, "0")} (No.${localStart}–${localEnd})`, indices, stageIdx);
 }
 
 function openCurrentWordlist() {
   playSfx("wordlist_open");
-  const title = document.getElementById("studyTitle").textContent + t(" 목록", " List");
+  const title = document.getElementById("studyTitle").textContent + " 목록";
   renderWordlistModal(title, session.indices, session.stageIdx);
 }
 
@@ -10256,11 +9736,11 @@ function renderWordlistModal(title, indices, stageIdx) {
   const el = document.getElementById("wlList");
   el.innerHTML = indices.map((idx, pos) => {
     const [w, r] = RAW_WORDS[idx];
-    const m = getWordMeaning(idx);
+    const m = (RAW_WORDS[idx] ? RAW_WORDS[idx][2] : "");
     const isWeak = !!state.weak[idx];
     const isFav = !!state.fav[idx];
     const ex = getWordExample(idx);
-    const exTrans = getWordExampleTrans(ex, idx);
+    const exTrans = (ex && ex.ko ? String(ex.ko).trim() : "");
     const exHtml = ex ? `
       <div class="wl-ex">
         <div class="wl-ex-jp">${escapeHtmlStr(ex.jp)}</div>
@@ -10337,20 +9817,17 @@ let mockRun = {
 };
 
 function getPoolRange(catId) {
-  if (catId === "all") return { start: 0, end: RAW_WORDS.length, label: t("🌐 전체 통합", "🌐 All Decks"), short: t("전체", "All") };
+  if (catId === "all") return { start: 0, end: RAW_WORDS.length, label: "🌐 전체 통합", short: "전체" };
   const c = CATEGORIES.find(x => x.id === catId) || CATEGORIES[0];
   return {
     start: c.startStage * STAGE_SIZE,
     end: Math.min((c.startStage + c.stageCount) * STAGE_SIZE, RAW_WORDS.length),
-    label: `${c.icon} ${catName(c)}`,
-    short: catShort(c)
+    label: `${c.icon} ${c.name}`,
+    short: c.short
   };
 }
 
 function getMockTypeLabel(qt) {
-  if (isEn()) {
-    return qt === "mixed" ? "Mixed Exam" : qt === "meaning" ? "Kanji → Meaning" : qt === "reading" ? "Kanji → Kana" : "Meaning → JP";
-  }
   return qt === "mixed" ? "혼합 실전" : qt === "meaning" ? "한자 → 뜻" : qt === "reading" ? "한자 → 읽기" : "뜻 → 일본어";
 }
 
@@ -10367,9 +9844,9 @@ function openMockSetup(presetCatId, fromChapter = false) {
 function renderMockSetupUI() {
   const catBox = document.getElementById("mockCatChips");
   const catChips = CATEGORIES.map(c => `
-    <button class="opt-chip mc-${c.id} ${mockCfg.catId === c.id ? "active" : ""}" onclick="setMockCfg('catId', '${c.id}')">${c.icon} ${catName(c)}</button>
+    <button class="opt-chip mc-${c.id} ${mockCfg.catId === c.id ? "active" : ""}" onclick="setMockCfg('catId', '${c.id}')">${c.icon} ${c.name}</button>
   `).join("") + `
-    <button class="opt-chip ${mockCfg.catId === "all" ? "active" : ""}" onclick="setMockCfg('catId', 'all')">${t("🌐 전체 통합", "🌐 All Decks")}</button>
+    <button class="opt-chip ${mockCfg.catId === "all" ? "active" : ""}" onclick="setMockCfg('catId', 'all')">${"🌐 전체 통합"}</button>
   `;
   catBox.innerHTML = catChips;
 
@@ -10388,11 +9865,9 @@ function renderMockSetupUI() {
 
   const pool = getPoolRange(mockCfg.catId);
   const totalTimeSec = mockCfg.secPerQ > 0 ? mockCfg.count * mockCfg.secPerQ : 0;
-  const timeTxt = totalTimeSec > 0 ? formatMMSS(totalTimeSec) : t("무제한", "Unlimited");
+  const timeTxt = totalTimeSec > 0 ? formatMMSS(totalTimeSec) : "무제한";
   const passNum = Math.ceil(mockCfg.count * 0.7);
-  document.getElementById("mockSetupSummary").innerHTML = isEn()
-    ? `<b>${pool.label}</b> (${(pool.end - pool.start).toLocaleString()} words) · <b>${mockCfg.count} Qs</b> · ${getMockTypeLabel(mockCfg.qType)} · Time <b>${timeTxt}</b><br>Pass: <b>70% (${passNum}/${mockCfg.count})</b> or higher · Wrong words auto-added to 🔥 Missed.`
-    : `<b>${pool.label}</b> (${(pool.end - pool.start).toLocaleString()}단어) · <b>${mockCfg.count}문항</b> · ${getMockTypeLabel(mockCfg.qType)} · 제한시간 <b>${timeTxt}</b><br>합격 기준: <b>70% (${passNum}/${mockCfg.count})</b> 이상 · 오답은 자동으로 🔥 취약 단어장에 등록됩니다.`;
+  document.getElementById("mockSetupSummary").innerHTML = `<b>${pool.label}</b> (${(pool.end - pool.start).toLocaleString()}단어) · <b>${mockCfg.count}문항</b> · ${getMockTypeLabel(mockCfg.qType)} · 제한시간 <b>${timeTxt}</b><br>합격 기준: <b>70% (${passNum}/${mockCfg.count})</b> 이상 · 오답은 자동으로 🔥 취약 단어장에 등록됩니다.`;
 }
 
 function setMockCfg(key, val) {
@@ -10428,7 +9903,7 @@ function formatMMSS(sec) {
 
 function buildMockQuestion(wordIdx, qType, poolStart, poolEnd) {
   const [w, r] = RAW_WORDS[wordIdx];
-  const m = getWordMeaning(wordIdx);
+  const m = (RAW_WORDS[wordIdx] ? RAW_WORDS[wordIdx][2] : "");
   let actualType = qType;
   if (actualType === "reading" && !HAS_KANJI_RE.test(w)) {
     actualType = "meaning";
@@ -10437,21 +9912,21 @@ function buildMockQuestion(wordIdx, qType, poolStart, poolEnd) {
   const opts = [];
   const used = new Set();
   let prompt = w;
-  let sub = t("알맞은 한국어 뜻을 고르세요", "Choose the correct meaning");
-  let badge = t("의미 고르기", "Meaning");
+  let sub = "알맞은 한국어 뜻을 고르세요";
+  let badge = "의미 고르기";
 
   if (actualType === "meaning") {
     opts.push({ text: m, correct: true });
     used.add(m);
   } else if (actualType === "reading") {
-    badge = t("읽기 고르기", "Kana Reading");
-    sub = t("한자의 올바른 히라가나 읽기를 고르세요", "Choose the correct Hiragana reading");
+    badge = "읽기 고르기";
+    sub = "한자의 올바른 히라가나 읽기를 고르세요";
     opts.push({ text: r, correct: true });
     used.add(r);
   } else {
-    badge = t("단어 고르기", "Japanese Word");
+    badge = "단어 고르기";
     prompt = m;
-    sub = t("뜻에 해당하는 일본어 단어를 고르세요", "Choose the matching Japanese word");
+    sub = "뜻에 해당하는 일본어 단어를 고르세요";
     const label = HAS_KANJI_RE.test(w) ? `${w} (${r})` : w;
     opts.push({ text: label, correct: true });
     used.add(w);
@@ -10465,7 +9940,7 @@ function buildMockQuestion(wordIdx, qType, poolStart, poolEnd) {
     const rIdx = poolStart + Math.floor(Math.random() * span);
     if (rIdx === wordIdx) continue;
     const [rw, rr] = RAW_WORDS[rIdx];
-    const rm = getWordMeaning(rIdx);
+    const rm = (RAW_WORDS[rIdx] ? RAW_WORDS[rIdx][2] : "");
     if (actualType === "meaning") {
       if (!used.has(rm) && rw !== w) {
         used.add(rm);
@@ -10553,8 +10028,8 @@ function startMockExam() {
   if (mv) mv.className = `mock-view has-cat cat-${mockThemeId}`;
   showScreen("mock");
   setTopbarLevelAccent(mockThemeId);
-  document.getElementById("mockTitle").textContent = isEn() ? `${pool.label} Mock Exam` : `${pool.label} 모의시험`;
-  document.getElementById("mockSub").textContent = isEn() ? `${getMockTypeLabel(mockCfg.qType)} · ${questions.length} Qs` : `${getMockTypeLabel(mockCfg.qType)} · ${questions.length}문항`;
+  document.getElementById("mockTitle").textContent = `${pool.label} 모의시험`;
+  document.getElementById("mockSub").textContent = `${getMockTypeLabel(mockCfg.qType)} · ${questions.length}문항`;
   syncMockAutoAdvUI();
   updateMockTimerUI();
 
@@ -10566,7 +10041,7 @@ function startMockExam() {
       updateMockTimerUI();
       if (mockRun.remainSec <= 0) {
         stopMockTimer();
-        showToast(t("⏰ 제한 시간이 종료되어 자동 채점합니다!", "⏰ Time is up! Grading automatically."));
+        showToast("⏰ 제한 시간이 종료되어 자동 채점합니다!");
         submitMockExam();
       }
     } else {
@@ -10602,7 +10077,7 @@ function syncMockAutoAdvUI() {
   const btn = document.getElementById("btnMockAutoAdv");
   if (!btn) return;
   btn.classList.toggle("on", state.mockAutoAdv);
-  btn.textContent = state.mockAutoAdv ? t("⚡ 선택 시 자동 넘김 ON", "⚡ Auto-Next ON") : t("⚡ 선택 시 자동 넘김 OFF", "⚡ Auto-Next OFF");
+  btn.textContent = state.mockAutoAdv ? "⚡ 선택 시 자동 넘김 ON" : "⚡ 선택 시 자동 넘김 OFF";
 }
 
 function toggleMockAutoAdv() {
@@ -10650,7 +10125,7 @@ function renderMockQuestion() {
 
   document.getElementById("btnMockPrev").disabled = mockRun.pos === 0;
   const isLast = mockRun.pos === total - 1;
-  document.getElementById("btnMockNext").textContent = isLast ? t("✓ 최종 채점하기", "✓ Submit & Grade") : t("다음 문제 →", "Next →");
+  document.getElementById("btnMockNext").textContent = isLast ? "✓ 최종 채점하기" : "다음 문제 →";
 }
 
 function speakMockCurrent() {
@@ -10708,7 +10183,7 @@ function nextMockQ() {
 function exitMockExam() {
   playSfx("mock_exit");
   const answered = mockRun.questions.filter(x => x.chosen >= 0).length;
-  if (answered > 0 && !confirm(t("진행 중인 모의시험을 종료할까요? 현재 풀이는 저장되지 않습니다.", "Exit this mock exam? Unsaved progress will be lost."))) return;
+  if (answered > 0 && !confirm("진행 중인 모의시험을 종료할까요? 현재 풀이는 저장되지 않습니다.")) return;
   clearTimeout(mockAdvTimer);
   mockRun.active = false;
   stopMockTimer();
@@ -10725,7 +10200,7 @@ function confirmSubmitMock() {
   clearTimeout(mockAdvTimer);
   const unanswered = mockRun.questions.filter(x => x.chosen < 0).length;
   if (unanswered > 0) {
-    if (!confirm(isEn() ? `${unanswered} unanswered question(s) left. Submit anyway?` : `아직 풀지 않은 문항이 ${unanswered}개 있습니다. 이대로 채점할까요?`)) return;
+    if (!confirm(`아직 풀지 않은 문항이 ${unanswered}개 있습니다. 이대로 채점할까요?`)) return;
   }
   playSfx("mock_submit");
   submitMockExam();
@@ -10758,7 +10233,7 @@ function submitMockExam() {
       wordIdx: q.wordIdx,
       badge: q.badge,
       isCorrect,
-      chosenText: chosenOpt ? chosenOpt.text : t("(미응답)", "(Skipped)"),
+      chosenText: chosenOpt ? chosenOpt.text : "(미응답)",
       correctText: correctOpt ? correctOpt.text : ""
     };
   });
@@ -10829,15 +10304,13 @@ function renderMockResultModal() {
   const { rec, details, wrongWordIndices } = res;
 
   const badgeEl = document.getElementById("mrBadge");
-  badgeEl.textContent = rec.passed ? t("🎉 합격! (PASS)", "🎉 PASSED!") : t("💪 불합격 · 오답 복습 추천", "💪 Keep Going · Review Missed");
+  badgeEl.textContent = rec.passed ? "🎉 합격! (PASS)" : "💪 불합격 · 오답 복습 추천";
   badgeEl.style.background = rec.passed ? "var(--ok-soft)" : "var(--danger-soft)";
   badgeEl.style.color = rec.passed ? "var(--ok)" : "var(--danger)";
 
   const poolNow = getPoolRange(rec.catId);
   document.getElementById("mrScore").textContent = `${rec.correct} / ${rec.total} (${rec.pct.toFixed(1)}%)`;
-  document.getElementById("mrSub").textContent = isEn()
-    ? `${poolNow.label} · ${getMockTypeLabel(rec.qType)} · Time ${formatMMSS(rec.elapsedSec)}`
-    : `${poolNow.label} · ${getMockTypeLabel(rec.qType)} · 소요시간 ${formatMMSS(rec.elapsedSec)}`;
+  document.getElementById("mrSub").textContent = `${poolNow.label} · ${getMockTypeLabel(rec.qType)} · 소요시간 ${formatMMSS(rec.elapsedSec)}`;
 
   const gradeEl = document.getElementById("mrGrade");
   gradeEl.textContent = rec.grade;
@@ -10849,19 +10322,19 @@ function renderMockResultModal() {
 
   const fWrong = document.getElementById("mrFilterWrong");
   const fAll = document.getElementById("mrFilterAll");
-  fWrong.textContent = isEn() ? `❌ Wrong Only (${wrongWordIndices.length})` : `❌ 오답만 (${wrongWordIndices.length})`;
-  fAll.textContent = isEn() ? `📋 All Questions (${details.length})` : `📋 전체 문항 (${details.length})`;
+  fWrong.textContent = `❌ 오답만 (${wrongWordIndices.length})`;
+  fAll.textContent = `📋 전체 문항 (${details.length})`;
   fWrong.classList.toggle("active", mockRun.resFilter === "wrong");
   fAll.classList.toggle("active", mockRun.resFilter === "all");
 
   const shown = mockRun.resFilter === "wrong" ? details.filter(d => !d.isCorrect) : details;
   const listEl = document.getElementById("mrList");
   if (shown.length === 0) {
-    listEl.innerHTML = `<div style="text-align:center;padding:24px 10px;color:var(--ok);font-weight:800;font-size:14px;">${t("🎉 만점입니다! 틀린 문항이 없습니다.", "🎉 Perfect Score! Zero mistakes.")}</div>`;
+    listEl.innerHTML = `<div style="text-align:center;padding:24px 10px;color:var(--ok);font-weight:800;font-size:14px;">${"🎉 만점입니다! 틀린 문항이 없습니다."}</div>`;
   } else {
     listEl.innerHTML = shown.map(d => {
       const [w, r] = RAW_WORDS[d.wordIdx];
-      const m = getWordMeaning(d.wordIdx);
+      const m = (RAW_WORDS[d.wordIdx] ? RAW_WORDS[d.wordIdx][2] : "");
       return `
         <div class="res-item ${d.isCorrect ? "correct" : "wrong"}">
           <div class="res-item-top">
@@ -10875,8 +10348,8 @@ function renderMockResultModal() {
           <div style="font-size:12.5px;font-weight:700;color:var(--text)">${escapeHtml(m)}</div>
           <div class="res-ans-line">
             ${d.isCorrect
-              ? `<span style="color:var(--ok);font-weight:700">${t("정답", "Answer")}: ${escapeHtml(d.correctText)}</span>`
-              : `<span style="color:var(--danger);font-weight:700">${t("내 답", "Yours")}: ${escapeHtml(d.chosenText)}</span><span style="color:var(--ok);font-weight:700">${t("정답", "Answer")}: ${escapeHtml(d.correctText)}</span>`
+              ? `<span style="color:var(--ok);font-weight:700">${"정답"}: ${escapeHtml(d.correctText)}</span>`
+              : `<span style="color:var(--danger);font-weight:700">${"내 답"}: ${escapeHtml(d.chosenText)}</span><span style="color:var(--ok);font-weight:700">${"정답"}: ${escapeHtml(d.correctText)}</span>`
             }
           </div>
         </div>
@@ -10887,9 +10360,7 @@ function renderMockResultModal() {
   const revBtn = document.getElementById("mrReviewWrongBtn");
   if (wrongWordIndices.length > 0) {
     revBtn.style.display = "block";
-    revBtn.textContent = isEn()
-      ? `🔥 Review ${wrongWordIndices.length} Missed Words Now →`
-      : `🔥 이번 시험 오답 ${wrongWordIndices.length}개 바로 복습 →`;
+    revBtn.textContent = `🔥 이번 시험 오답 ${wrongWordIndices.length}개 바로 복습 →`;
   } else {
     revBtn.style.display = "none";
   }
@@ -10973,38 +10444,38 @@ function renderStatsModal() {
   const totalLoops = Object.values(state.loops).reduce((acc, v) => acc + (Number(v) || 0), 0);
 
   document.getElementById("stMemPct").textContent = memPct.toFixed(1) + "%";
-  document.getElementById("stMemSub").textContent = isEn() ? `${masteredCnt.toLocaleString()} / ${totalWords.toLocaleString()} words` : `${masteredCnt.toLocaleString()} / ${totalWords.toLocaleString()} 단어`;
+  document.getElementById("stMemSub").textContent = `${masteredCnt.toLocaleString()} / ${totalWords.toLocaleString()} 단어`;
 
   document.getElementById("stAccPct").textContent = accPct !== null ? accPct.toFixed(1) + "%" : "—";
   document.getElementById("stAccSub").textContent = totalAns > 0
-    ? (isEn() ? `${totalCor.toLocaleString()} / ${totalAns.toLocaleString()} correct` : `${totalCor.toLocaleString()} / ${totalAns.toLocaleString()} 정답`)
-    : t("퀴즈·모의시험 미응시", "No quizzes taken yet");
+    ? (`${totalCor.toLocaleString()} / ${totalAns.toLocaleString()} 정답`)
+    : "퀴즈·모의시험 미응시";
 
-  document.getElementById("stExamCnt").textContent = isEn() ? `${examTotal}` : `${examTotal}회`;
-  document.getElementById("stExamPass").textContent = isEn() ? `Passed ${examPass} (${examPassRate})` : `합격 ${examPass}회 (${examPassRate})`;
+  document.getElementById("stExamCnt").textContent = `${examTotal}회`;
+  document.getElementById("stExamPass").textContent = `합격 ${examPass}회 (${examPassRate})`;
 
   document.getElementById("stWeakFav").textContent = `🔥${weakCnt} ★${favCnt}`;
-  document.getElementById("stLoopTotal").textContent = isEn() ? `${totalLoops} total loops` : `누적 ${totalLoops}회독 완료`;
+  document.getElementById("stLoopTotal").textContent = `누적 ${totalLoops}회독 완료`;
 
   const catList = document.getElementById("stCatList");
   catList.innerHTML = CATEGORIES.map(c => {
     const s = getCatStatsSummary(c.id);
     const accWidth = s.accPct !== null ? s.accPct.toFixed(1) : "0";
-    const accLabel = s.accPct !== null ? `${s.accPct.toFixed(1)}%` : t("미응시", "—");
+    const accLabel = s.accPct !== null ? `${s.accPct.toFixed(1)}%` : "미응시";
     const accSub = s.a > 0 ? ` (${s.c}/${s.a})` : "";
     return `
       <div class="stat-cat-card" style="--sc-color:${c.color}">
         <div class="stat-cat-top">
-          <span class="stat-cat-name">${c.icon} ${catName(c)} <span style="font-size:11px;font-weight:600;color:var(--text-muted)">(${s.mCnt.toLocaleString()}/${s.totalW.toLocaleString()})</span></span>
-          <button class="stat-mini-mock" onclick="startMockFromStats('${c.id}')">${t("모의시험 →", "Mock →")}</button>
+          <span class="stat-cat-name">${c.icon} ${c.name} <span style="font-size:11px;font-weight:600;color:var(--text-muted)">(${s.mCnt.toLocaleString()}/${s.totalW.toLocaleString()})</span></span>
+          <button class="stat-mini-mock" onclick="startMockFromStats('${c.id}')">${"모의시험 →"}</button>
         </div>
         <div class="stat-bar-row">
-          <span class="stat-bar-lbl">${t("암기율", "Mastered")}</span>
+          <span class="stat-bar-lbl">${"암기율"}</span>
           <div class="stat-bar-track"><div class="stat-bar-fill" style="width:${s.memPct.toFixed(1)}%;background:${c.color}"></div></div>
           <span class="stat-bar-num" style="color:${c.color}">${s.memPct.toFixed(1)}%</span>
         </div>
         <div class="stat-bar-row">
-          <span class="stat-bar-lbl">${t("누적 정답률", "Accuracy")}</span>
+          <span class="stat-bar-lbl">${"누적 정답률"}</span>
           <div class="stat-bar-track"><div class="stat-bar-fill" style="width:${accWidth}%;background:linear-gradient(135deg,#10B981,#06B6D4)"></div></div>
           <span class="stat-bar-num" style="color:${s.accPct !== null ? "var(--ok)" : "var(--text-muted)"}">${accLabel}<span style="font-size:10px;font-weight:600;color:var(--text-muted)">${accSub}</span></span>
         </div>
@@ -11014,7 +10485,7 @@ function renderStatsModal() {
 
   const hEl = document.getElementById("stHistoryList");
   if (state.examHistory.length === 0) {
-    hEl.innerHTML = `<div style="text-align:center;padding:18px 10px;color:var(--text-muted);font-size:12.5px;background:var(--bg-card);border:1px solid var(--border);border-radius:13px;">${t("아직 응시한 모의시험이 없습니다. 위에서 급수별 모의시험에 도전해 보세요!", "No mock exams taken yet. Try a mock exam above!")}</div>`;
+    hEl.innerHTML = `<div style="text-align:center;padding:18px 10px;color:var(--text-muted);font-size:12.5px;background:var(--bg-card);border:1px solid var(--border);border-radius:13px;">${"아직 응시한 모의시험이 없습니다. 위에서 급수별 모의시험에 도전해 보세요!"}</div>`;
   } else {
     hEl.innerHTML = state.examHistory.slice(0, 15).map(h => {
       const lbl = h.catId ? getPoolRange(h.catId).label : h.catLabel;
@@ -11024,7 +10495,7 @@ function renderStatsModal() {
           <div style="font-size:13px;font-weight:800">${escapeHtml(lbl)} · ${h.correct}/${h.total} (${h.pct.toFixed(1)}%)</div>
           <div style="font-size:11px;color:var(--text-sub);margin-top:2px">${h.date} · ${getMockTypeLabel(h.qType)} · ${formatMMSS(h.elapsedSec)}</div>
         </div>
-        <span class="pass-pill ${h.passed ? "ok" : "fail"}">${h.passed ? `${t("합격", "PASS")} ${h.grade}` : `${t("불합격", "FAIL")} ${h.grade}`}</span>
+        <span class="pass-pill ${h.passed ? "ok" : "fail"}">${h.passed ? `${"합격"} ${h.grade}` : `${"불합격"} ${h.grade}`}</span>
       </div>
     `;
     }).join("");
@@ -11073,7 +10544,7 @@ function toggleAutoTTS() {
   playSfx(state.autoTTS ? "auto_tts_on" : "auto_tts_off");
   saveState();
   syncSettingsUI();
-  showToast(state.autoTTS ? t("🔊 자동 발음 켜짐", "🔊 Auto TTS ON") : t("자동 발음 꺼짐", "Auto TTS OFF"));
+  showToast(state.autoTTS ? "🔊 자동 발음 켜짐" : "자동 발음 꺼짐");
 }
 function cycleRate() {
   const rates = [0.85, 0.95, 1.05, 1.15];
@@ -11113,8 +10584,8 @@ function downloadBlob(content, filename, mime) {
 
 function exportBackup() {
   playSfx("set_export");
-  downloadBlob(JSON.stringify(state, null, 2), t("단어도사_백업.json", "wordmaster_backup.json"), "application/json");
-  showToast(t("백업 파일이 저장되었습니다.", "Backup file downloaded."));
+  downloadBlob(JSON.stringify(state, null, 2), "단어도사_백업.json", "application/json");
+  showToast("백업 파일이 저장되었습니다.");
 }
 
 function importBackup(e) {
@@ -11129,10 +10600,9 @@ function importBackup(e) {
       saveState();
       applyTheme();
       syncSettingsUI();
-      applyLanguageUI();
-      showToast(t("백업을 복원했습니다!", "Backup restored!"));
+      showToast("백업을 복원했습니다!");
     } catch (err) {
-      showToast(t("올바른 JSON 백업 파일이 아닙니다.", "Invalid JSON backup file."));
+      showToast("올바른 JSON 백업 파일이 아닙니다.");
     }
   };
   reader.readAsText(file);
@@ -11141,23 +10611,20 @@ function importBackup(e) {
 
 function exportWordsCSV() {
   playSfx("set_csv");
-  const header = t("카테고리,단어,읽기,뜻", "Category,Word,Kana,Meaning");
+  const header = "카테고리,단어,읽기,뜻";
   const rows = RAW_WORDS.map((r, i) => {
     const c = getCategoryByStage(Math.floor(i / STAGE_SIZE)).cat;
-    const m = getWordMeaning(i).replace(/"/g, '""');
-    return [catName(c), r[0], r[1], `"${m}"`].join(",");
+    const m = (RAW_WORDS[i] ? RAW_WORDS[i][2] : "").replace(/"/g, '""');
+    return [c.name, r[0], r[1], `"${m}"`].join(",");
   });
   const csv = "\uFEFF" + [header, ...rows].join("\n");
-  downloadBlob(csv, isEn() ? `wordmaster_${RAW_WORDS.length}.csv` : `단어도사_${RAW_WORDS.length}.csv`, "text/csv;charset=utf-8");
-  showToast(isEn() ? `Exported ${RAW_WORDS.length.toLocaleString()} words to CSV.` : `${RAW_WORDS.length.toLocaleString()}단어 CSV를 저장했습니다.`);
+  downloadBlob(csv, `단어도사_${RAW_WORDS.length}.csv`, "text/csv;charset=utf-8");
+  showToast(`${RAW_WORDS.length.toLocaleString()}단어 CSV를 저장했습니다.`);
 }
 
 function resetProgress() {
   playSfx("set_reset");
-  if (!confirm(t(
-    "모든 회독 기록, 암기 표시, 취약/즐겨찾기, 누적 정답률과 모의시험 기록을 초기화할까요?",
-    "Reset all loops, mastered words, missed/saved lists, accuracy stats, and mock exam history?"
-  ))) return;
+  if (!confirm("모든 회독 기록, 암기 표시, 취약/즐겨찾기, 누적 정답률과 모의시험 기록을 초기화할까요?")) return;
   state.loops = {};
   state.stagePos = {};
   state.mastered = {};
@@ -11169,7 +10636,7 @@ function resetProgress() {
   saveState();
   closeModal("settingsModal");
   goHome();
-  showToast(t("학습 기록이 초기화되었습니다.", "Study progress has been reset."));
+  showToast("학습 기록이 초기화되었습니다.");
 }
 
 // Revolver Cylinder Drag, Flick-Spin, Tap & Wheel Controller
@@ -11460,23 +10927,21 @@ document.addEventListener("keydown", e => {
 // First-Launch 10-Question JLPT Level Test (N5~N1 Ratio-Based Placement)
 // =========================================================================
 const LT_LEVEL_META = {
-  n5: { num: "5급", title: "N5 (5급)", titleEn: "JLPT N5", label: "기초 필수", labelEn: "Basic Essential", desc: "기초 필수 어휘부터 탄탄히 다져 나가면 일본어의 기본기가 빠르게 잡힙니다!", descEn: "Build a rock-solid Japanese foundation starting with N5 essential words!" },
-  n4: { num: "4급", title: "N4 (4급)", titleEn: "JLPT N4", label: "초급 핵심", labelEn: "Elementary Core", desc: "기초는 알고 계시네요! N4 초급 핵심 단어로 일상 회화 어휘력을 넓혀 보세요.", descEn: "You've got the basics down! Expand daily conversation vocabulary with N4." },
-  n3: { num: "3급", title: "N3 (3급)", titleEn: "JLPT N3", label: "중급 필수", labelEn: "Intermediate Core", desc: "탄탄한 기본기를 갖추셨어요! N3 중급 필수 어휘로 실전 독해력을 끌어올려 보세요.", descEn: "Solid fundamentals! Boost your real-world reading speed with N3 vocabulary." },
-  n2: { num: "2급", title: "N2 (2급)", titleEn: "JLPT N2", label: "중상급 핵심", labelEn: "Upper-Int. Core", desc: "우수한 실력입니다! N2 중상급 핵심 단어로 뉴스·비즈니스 어휘를 정복해 보세요.", descEn: "Impressive level! Master news and business vocabulary with N2." },
-  n1: { num: "1급", title: "N1 (1급)", titleEn: "JLPT N1", label: "고급 어휘", labelEn: "Advanced Vocab", desc: "최상위 어휘 실력이에요! N1 10,000단어 고급 어휘와 예문으로 완벽히 마스터해 보세요.", descEn: "Top-tier mastery! Conquer 10,000 advanced N1 words and real examples." }
+  n5: { num: "5급", title: "N5 (5급)", label: "기초 필수", desc: "기초 필수 어휘부터 탄탄히 다져 나가면 일본어의 기본기가 빠르게 잡힙니다!" },
+  n4: { num: "4급", title: "N4 (4급)", label: "초급 핵심", desc: "기초는 알고 계시네요! N4 초급 핵심 단어로 일상 회화 어휘력을 넓혀 보세요." },
+  n3: { num: "3급", title: "N3 (3급)", label: "중급 필수", desc: "탄탄한 기본기를 갖추셨어요! N3 중급 필수 어휘로 실전 독해력을 끌어올려 보세요." },
+  n2: { num: "2급", title: "N2 (2급)", label: "중상급 핵심", desc: "우수한 실력입니다! N2 중상급 핵심 단어로 뉴스·비즈니스 어휘를 정복해 보세요." },
+  n1: { num: "1급", title: "N1 (1급)", label: "고급 어휘", desc: "최상위 어휘 실력이에요! N1 10,000단어 고급 어휘와 예문으로 완벽히 마스터해 보세요." }
 };
-function ltMetaTitle(m) { return isEn() ? (m.titleEn || m.title) : m.title; }
-function ltMetaDesc(m) { return isEn() ? (m.descEn || m.desc) : m.desc; }
 function ltTypeLabel(qt) {
-  if (qt === "reading") return t("히라가나 읽기", "Kana Reading");
-  if (qt === "kanji") return t("한자 표기", "Kanji Form");
-  return t("뜻 고르기", "Meaning");
+  if (qt === "reading") return "히라가나 읽기";
+  if (qt === "kanji") return "한자 표기";
+  return "뜻 고르기";
 }
 function ltTypeHint(qt) {
-  if (qt === "reading") return t("이 한자의 올바른 히라가나 읽기를 선택하세요", "Choose the correct Hiragana reading");
-  if (qt === "kanji") return t("히라가나에 알맞은 한자 표기를 선택하세요", "Choose the matching Kanji form");
-  return t("알맞은 한국어 뜻을 선택하세요", "Choose the correct meaning");
+  if (qt === "reading") return "이 한자의 올바른 히라가나 읽기를 선택하세요";
+  if (qt === "kanji") return "히라가나에 알맞은 한자 표기를 선택하세요";
+  return "알맞은 한국어 뜻을 선택하세요";
 }
 
 let ltSession = {
@@ -11561,7 +11026,7 @@ function buildLevelTestQuestions() {
       let sub = "";
       let hint = "알맞은 한국어 뜻을 선택하세요";
       let typeLabel = "뜻 고르기";
-      const wMean = getWordMeaning(idx);
+      const wMean = (RAW_WORDS[idx] ? RAW_WORDS[idx][2] : "");
       let correctText = wMean;
       const distSet = new Set();
       const distractors = [];
@@ -11603,7 +11068,7 @@ function buildLevelTestQuestions() {
           dGuard++;
           const dIdx = pool[Math.floor(Math.random() * pool.length)];
           const dw = RAW_WORDS[dIdx];
-          const dwMean = getWordMeaning(dIdx);
+          const dwMean = (RAW_WORDS[dIdx] ? RAW_WORDS[dIdx][2] : "");
           if (!dw || !dwMean || dw[0] === w[0] || distSet.has(dwMean)) continue;
           distSet.add(dwMean);
           distractors.push(dwMean);
@@ -11640,7 +11105,7 @@ function showLtPanel(name) {
   document.getElementById("ltResult").classList.toggle("active", name === "result");
   const skipBtn = document.getElementById("ltSkipTopBtn");
   if (skipBtn) {
-    skipBtn.textContent = name === "result" ? t("닫기 ✕", "Close ✕") : t("건너뛰기 ✕", "Skip ✕");
+    skipBtn.textContent = name === "result" ? "닫기 ✕" : "건너뛰기 ✕";
   }
   const ov = document.getElementById("levelTestOverlay");
   if (ov) ov.scrollTop = 0;
@@ -11670,7 +11135,7 @@ function skipLevelTest() {
   requestAnimationFrame(() => { syncTrainHeight(); updateFocusTrainVisuals(); });
   syncHubBgm();
   if (!state.levelTest.level) {
-    showToast(t("언제든 홈 화면 박스에서 레벨 테스트를 볼 수 있어요!", "You can take the Level Test anytime from Home!"));
+    showToast("언제든 홈 화면 박스에서 레벨 테스트를 볼 수 있어요!");
   }
 }
 
@@ -11716,7 +11181,7 @@ function renderLevelTestQuestion() {
   qCard.style.setProperty("--q-col", cat.color);
   const pill = document.getElementById("ltQLvlPill");
   pill.className = "lt-q-lvl-pill" + (cat.id === "n3" ? " is-n3" : "");
-  pill.textContent = `${cat.icon} ${catName(cat)} · ${ltTypeLabel(q.qType)}`;
+  pill.textContent = `${cat.icon} ${cat.name} · ${ltTypeLabel(q.qType)}`;
 
   const speakBtn = document.getElementById("ltSpeakBtn");
   if (speakBtn) {
@@ -12361,22 +11826,18 @@ function finishLevelTest() {
   resCard.style.setProperty("--res-on", cat.on);
 
   const wrongCnt = total - ltSession.correct;
-  document.getElementById("ltResPill").textContent = t("🎉 레벨 테스트 채점 완료", "🎉 Level Test Complete");
-  document.getElementById("ltResLevel").textContent = `${cat.icon} ${ltMetaTitle(meta)}`;
-  document.getElementById("ltResScore").textContent = isEn()
-    ? `Score ${pct}% (${ltSession.correct} Correct · ${wrongCnt} Missed)`
-    : `${pct}점 (${ltSession.correct}개 정답 · ${wrongCnt}개 오답)`;
+  document.getElementById("ltResPill").textContent = "🎉 레벨 테스트 채점 완료";
+  document.getElementById("ltResLevel").textContent = `${cat.icon} ${meta.title}`;
+  document.getElementById("ltResScore").textContent = `${pct}점 (${ltSession.correct}개 정답 · ${wrongCnt}개 오답)`;
   document.getElementById("ltResDesc").textContent = wrongCnt > 0
-    ? (isEn() ? `${ltMetaDesc(meta)} Ready to review the ${wrongCnt} missed word(s)?` : `${meta.desc} 틀린 ${wrongCnt}개 단어를 바로 복습하실까요?`)
-    : (isEn() ? `Perfect 10/10! ${ltMetaDesc(meta)}` : `완벽합니다! 10문항 모두 정답입니다. ${meta.desc}`);
+    ? (`${meta.desc} 틀린 ${wrongCnt}개 단어를 바로 복습하실까요?`)
+    : (`완벽합니다! 10문항 모두 정답입니다. ${meta.desc}`);
 
   const reviewBtn = document.getElementById("ltReviewWrongBtn");
   if (reviewBtn) {
     if (wrongCnt > 0) {
       reviewBtn.style.display = "block";
-      reviewBtn.textContent = isEn()
-        ? `🔥 Review ${wrongCnt} Missed Word(s) Now →`
-        : `🔥 틀린 ${wrongCnt}개 단어 복습하실까요? →`;
+      reviewBtn.textContent = `🔥 틀린 ${wrongCnt}개 단어 복습하실까요? →`;
     } else {
       reviewBtn.style.display = "none";
     }
@@ -12386,9 +11847,7 @@ function finishLevelTest() {
   startBtn.style.setProperty("--res-grad", cat.grad);
   startBtn.style.setProperty("--res-glow", cat.glow);
   startBtn.style.setProperty("--res-on", cat.on);
-  startBtn.textContent = isEn()
-    ? `🚀 Start ${cat.icon} ${ltMetaTitle(meta)} Now →`
-    : `🚀 ${cat.icon} ${meta.title} 바로 학습하기 →`;
+  startBtn.textContent = `🚀 ${cat.icon} ${meta.title} 바로 학습하기 →`;
 
   const bdGrid = document.getElementById("ltBdGrid");
   const levels = ["n5", "n4", "n3", "n2", "n1"];
@@ -12397,39 +11856,39 @@ function finishLevelTest() {
     const b = ltSession.breakdown[id] || { c: 0, t: 2 };
     return `
       <div class="lt-bd-cell${id === "n3" ? " is-n3" : ""}" style="--bd-c:${c.color}">
-        <div class="lt-bd-lvl">${catName(c)}</div>
+        <div class="lt-bd-lvl">${c.name}</div>
         <div class="lt-bd-val">${b.c}/${b.t}</div>
       </div>
     `;
   }).join("");
 
   const revSum = document.getElementById("ltReviewSummary");
-  if (revSum) revSum.textContent = isEn() ? `Correct ${ltSession.correct} · Missed ${wrongCnt}` : `정답 ${ltSession.correct} · 오답 ${wrongCnt}`;
+  if (revSum) revSum.textContent = `정답 ${ltSession.correct} · 오답 ${wrongCnt}`;
   const revList = document.getElementById("ltReviewList");
   if (revList) {
     revList.innerHTML = (ltSession.records || []).map((rec, i) => {
       const w = RAW_WORDS[rec.idx];
-      const wMean = getWordMeaning(rec.idx);
+      const wMean = (RAW_WORDS[rec.idx] ? RAW_WORDS[rec.idx][2] : "");
       const c = CATEGORIES.find(x => x.id === rec.catId) || CATEGORIES[0];
-      const picked = rec.choiceIdx >= 0 ? rec.choices[rec.choiceIdx] : t("패스(미선택)", "Skipped");
+      const picked = rec.choiceIdx >= 0 ? rec.choices[rec.choiceIdx] : "패스(미선택)";
       const corrTxt = rec.correctText || (rec.choices && rec.choices[rec.ansIdx]) || wMean;
       const extraMeaning = rec.qType && rec.qType !== "meaning"
-        ? `<span>${t("뜻", "Meaning")}: ${escapeHtmlStr(wMean)}</span>`
+        ? `<span>${"뜻"}: ${escapeHtmlStr(wMean)}</span>`
         : "";
       return `
         <div class="res-item ${rec.isCorrect ? "correct" : "wrong"}">
           <div class="res-item-top">
             <div>
-              <span style="font-size:11px;font-weight:800;color:var(--text-muted);margin-right:4px;">Q${i + 1} · ${catName(c)} · ${escapeHtmlStr(ltTypeLabel(rec.qType))}</span>
+              <span style="font-size:11px;font-weight:800;color:var(--text-muted);margin-right:4px;">Q${i + 1} · ${c.name} · ${escapeHtmlStr(ltTypeLabel(rec.qType))}</span>
               <span style="font-size:15.5px;font-weight:900;">${escapeHtmlStr(w[0])}</span>
               <span style="font-size:12px;color:var(--accent-2);margin-left:5px;">${escapeHtmlStr(w[1])}</span>
             </div>
-            <span class="pass-pill ${rec.isCorrect ? "ok" : "fail"}">${rec.isCorrect ? t("⭕ 정답", "⭕ Correct") : t("❌ 오답", "❌ Missed")}</span>
+            <span class="pass-pill ${rec.isCorrect ? "ok" : "fail"}">${rec.isCorrect ? "⭕ 정답" : "❌ 오답"}</span>
           </div>
           <div class="res-ans-line">
-            <span>${t("정답", "Answer")}: <b style="color:var(--ok)">${escapeHtmlStr(corrTxt)}</b></span>
+            <span>${"정답"}: <b style="color:var(--ok)">${escapeHtmlStr(corrTxt)}</b></span>
             ${extraMeaning}
-            ${rec.isCorrect ? "" : `<span>${t("내 답", "Yours")}: <b style="color:var(--danger)">${escapeHtmlStr(picked)}</b></span>`}
+            ${rec.isCorrect ? "" : `<span>${"내 답"}: <b style="color:var(--danger)">${escapeHtmlStr(picked)}</b></span>`}
           </div>
         </div>
       `;
@@ -12460,7 +11919,7 @@ function reviewLevelTestWrongWords() {
     returnTo: "hub"
   };
   enterStudyView();
-  showToast(isEn() ? `🔥 Reviewing ${uniqueWrong.length} missed word(s)!` : `🔥 레벨 테스트 오답 ${uniqueWrong.length}단어 복습 시작!`);
+  showToast(`🔥 레벨 테스트 오답 ${uniqueWrong.length}단어 복습 시작!`);
 }
 
 function applyLevelTestAndStart(openDirectChapter) {
@@ -12476,7 +11935,7 @@ function applyLevelTestAndStart(openDirectChapter) {
   } else {
     goHome(true);
     const cat = CATEGORIES.find(c => c.id === lvlId);
-    if (cat) showToast(isEn() ? `${cat.icon} Set your deck to ${catName(cat)}!` : `${cat.icon} ${cat.name} 급수로 맞춰드렸어요!`);
+    if (cat) showToast(`${cat.icon} ${cat.name} 급수로 맞춰드렸어요!`);
   }
 }
 
@@ -12499,24 +11958,20 @@ function updateHubLevelTestBox() {
     box.style.setProperty("--lt-grad", cat.grad);
     box.style.setProperty("--lt-glow", cat.glow);
     ico.textContent = cat.icon;
-    badge.textContent = isEn() ? `Rec: ${ltMetaTitle(meta)}` : `추천 ${meta.title}`;
-    sub.textContent = isEn()
-      ? `Score ${lt.pct}% (${lt.correct}/${lt.total}) · Retake anytime`
-      : `정답률 ${lt.pct}% (${lt.correct}/${lt.total}) · 언제든 다시 측정 가능`;
-    cta.textContent = t("재측정 ›", "Retake ›");
-    if (setSub) setSub.textContent = isEn()
-      ? `Current: ${ltMetaTitle(meta)} (${lt.pct}%) · Retake test`
-      : `현재 진단: ${meta.title} (${lt.pct}%) · 다시 측정하기`;
+    badge.textContent = `추천 ${meta.title}`;
+    sub.textContent = `정답률 ${lt.pct}% (${lt.correct}/${lt.total}) · 언제든 다시 측정 가능`;
+    cta.textContent = "재측정 ›";
+    if (setSub) setSub.textContent = `현재 진단: ${meta.title} (${lt.pct}%) · 다시 측정하기`;
   } else {
     box.className = "hub-lt-box";
     box.style.setProperty("--lt-c", "#6366F1");
     box.style.setProperty("--lt-grad", "linear-gradient(135deg, #4F46E5 0%, #8B5CF6 55%, #06B6D4 100%)");
     box.style.setProperty("--lt-glow", "rgba(99, 102, 241, 0.28)");
     ico.textContent = "🎯";
-    badge.textContent = t("10문항 · 1분", "10 Qs · 1 min");
-    sub.textContent = t("비율별 N5~N1 맞춤 급수를 바로 진단해 드려요", "Find your ideal N5–N1 level in 1 minute");
-    cta.textContent = t("시작 ›", "Start ›");
-    if (setSub) setSub.textContent = t("비율별 N5~N1 맞춤 급수 측정하기 (10문항)", "Check your N5–N1 level (10 questions)");
+    badge.textContent = "10문항 · 1분";
+    sub.textContent = "비율별 N5~N1 맞춤 급수를 바로 진단해 드려요";
+    cta.textContent = "시작 ›";
+    if (setSub) setSub.textContent = "비율별 N5~N1 맞춤 급수 측정하기 (10문항)";
   }
 }
 
@@ -12584,10 +12039,10 @@ function updateDailyTopBadge() {
   const rem = dw.status.filter(s => s === 0).length;
   const unk = dw.status.filter(s => s === -1).length;
   if (rem === 0 && unk === 0) {
-    cntEl.textContent = t("완료", "Done");
+    cntEl.textContent = "완료";
     btn.classList.add("done");
   } else if (rem === 0 && unk > 0) {
-    cntEl.textContent = isEn() ? `Miss ${unk}` : `모름 ${unk}`;
+    cntEl.textContent = `모름 ${unk}`;
     btn.classList.remove("done");
   } else {
     cntEl.textContent = String(rem);
@@ -12605,9 +12060,9 @@ function applyDailyRevealUI() {
   if (readEl) readEl.classList.toggle("masked", dailyRevealStep < 1);
   if (meanEl) meanEl.classList.toggle("masked", dailyRevealStep < 2);
   if (hintEl) {
-    if (dailyRevealStep === 0) hintEl.textContent = t("🔊 글자 터치: 발음 · 빈 곳 터치: 히라가나 보기", "🔊 Tap word: Audio · Tap card: Show Kana");
-    else if (dailyRevealStep === 1) hintEl.textContent = t("🔊 글자 터치: 발음 · 한 번 더 터치: 한글 뜻 보기", "🔊 Tap word: Audio · Tap again: Show Meaning");
-    else hintEl.textContent = t("🔊 글자 터치: 발음 · 빈 곳 터치: 다시 가리기", "🔊 Tap word: Audio · Tap card: Hide again");
+    if (dailyRevealStep === 0) hintEl.textContent = "🔊 글자 터치: 발음 · 빈 곳 터치: 히라가나 보기";
+    else if (dailyRevealStep === 1) hintEl.textContent = "🔊 글자 터치: 발음 · 한 번 더 터치: 한글 뜻 보기";
+    else hintEl.textContent = "🔊 글자 터치: 발음 · 빈 곳 터치: 다시 가리기";
   }
 }
 
@@ -12647,7 +12102,7 @@ function skipAllDailyWords() {
   closeModal("dailyWordsModal");
   updateDailyTopBadge();
   syncHubBgm();
-  showToast(t("오늘의 단어를 닫았습니다", "Closed Today's 10 Words"));
+  showToast("오늘의 단어를 닫았습니다");
 }
 
 function getDailyActiveSlots(dw) {
@@ -12679,13 +12134,13 @@ function renderDailyExplainList() {
 
   const unkSlots = dw.status.map((s, i) => s === -1 ? i : -1).filter(i => i >= 0);
   if (unkBtn) {
-    unkBtn.textContent = isEn() ? `📖 Missed (${unkSlots.length})` : `📖 모름 해설 (${unkSlots.length})`;
+    unkBtn.textContent = `📖 모름 해설 (${unkSlots.length})`;
     unkBtn.classList.toggle("active", dailyExplainFilter === "unknown");
     unkBtn.disabled = unkSlots.length === 0;
     unkBtn.style.opacity = unkSlots.length === 0 ? "0.42" : "1";
   }
   if (allBtn) {
-    allBtn.textContent = isEn() ? `📋 All Words (${dw.indices.length})` : `📋 전체 해설 (${dw.indices.length})`;
+    allBtn.textContent = `📋 전체 해설 (${dw.indices.length})`;
     allBtn.classList.toggle("active", dailyExplainFilter === "all");
   }
 
@@ -12701,7 +12156,7 @@ function renderDailyExplainList() {
 
   if (targetSlots.length === 0) {
     listEl.style.display = "flex";
-    listEl.innerHTML = `<div style="text-align:center;padding:14px;font-size:12.5px;color:var(--text-sub);font-weight:700;">${t("모름으로 표시한 단어가 없습니다 🎉", "No missed words! 🎉")}</div>`;
+    listEl.innerHTML = `<div style="text-align:center;padding:14px;font-size:12.5px;color:var(--text-sub);font-weight:700;">${"모름으로 표시한 단어가 없습니다 🎉"}</div>`;
     return;
   }
 
@@ -12713,14 +12168,14 @@ function renderDailyExplainList() {
   listEl.innerHTML = targetSlots.map(slot => {
     const wordIdx = dw.indices[slot];
     const [w, r] = RAW_WORDS[wordIdx] || ["", "", ""];
-    const m = getWordMeaning(wordIdx);
+    const m = (RAW_WORDS[wordIdx] ? RAW_WORDS[wordIdx][2] : "");
     const catMeta = getCategoryByStage(Math.floor(wordIdx / STAGE_SIZE));
     const isUnknown = dw.status[slot] === -1;
     const ex = getWordExample(wordIdx);
-    const exTrans = getWordExampleTrans(ex, wordIdx);
+    const exTrans = (ex && ex.ko ? String(ex.ko).trim() : "");
     const exHtml = ex ? `
       <div class="dw-exp-ex">
-        <div class="dw-exp-ex-jp">${t("예문", "Ex")}: ${escapeHtmlStr(ex.jp)}</div>
+        <div class="dw-exp-ex-jp">${"예문"}: ${escapeHtmlStr(ex.jp)}</div>
         ${exTrans ? `<div class="dw-exp-ex-ko">${escapeHtmlStr(exTrans)}</div>` : ""}
       </div>
     ` : "";
@@ -12728,12 +12183,12 @@ function renderDailyExplainList() {
       <div class="dw-exp-card${isUnknown ? " is-unknown" : ""}">
         <div class="dw-exp-top">
           <div class="dw-exp-wordline">
-            <span style="font-size:11px;font-weight:800;color:var(--text-muted);">${catMeta.cat.icon} ${catName(catMeta.cat)}</span>
+            <span style="font-size:11px;font-weight:800;color:var(--text-muted);">${catMeta.cat.icon} ${catMeta.cat.name}</span>
             <span class="dw-exp-w">${escapeHtmlStr(w)}</span>
             <span class="dw-exp-r">${escapeHtmlStr(r)}</span>
           </div>
           <div style="display:flex;align-items:center;gap:5px;flex:0 0 auto;">
-            <span class="pass-pill ${isUnknown ? "fail" : "ok"}">${isUnknown ? t("🔥 모름", "🔥 Missed") : t("✓ 외움", "✓ Got It")}</span>
+            <span class="pass-pill ${isUnknown ? "fail" : "ok"}">${isUnknown ? "🔥 모름" : "✓ 외움"}</span>
             <button class="tag-btn" style="padding:4px 7px;font-size:12px;" onclick="speakDailyExplainWord(${wordIdx})" aria-label="발음 듣기">🔊</button>
           </div>
         </div>
@@ -12774,25 +12229,23 @@ function renderDailyWordsModal() {
     const badgeEl = document.getElementById("dwDoneBadge");
     if (badgeEl) {
       badgeEl.textContent = unkCnt === 0
-        ? t("🎉 오늘의 단어 10개 완벽 암기!", "🎉 All 10 Daily Words Mastered!")
-        : t("📌 오늘의 단어 10개 학습 완료!", "📌 Today's 10 Words Finished!");
+        ? "🎉 오늘의 단어 10개 완벽 암기!"
+        : "📌 오늘의 단어 10개 학습 완료!";
     }
     document.getElementById("dwDoneTitle").textContent =
       unkCnt === 0
-        ? t("10단어 모두 외웠습니다!", "All 10 Words Memorized!")
-        : (isEn() ? `Got It ${okCnt} · Missed ${unkCnt}` : `외움 ${okCnt}개 · 모름 ${unkCnt}개`);
+        ? "10단어 모두 외웠습니다!"
+        : (`외움 ${okCnt}개 · 모름 ${unkCnt}개`);
     document.getElementById("dwDoneSub").textContent =
       unkCnt > 0
-        ? (isEn() ? `Review the ${unkCnt} missed word(s) again or check the details below.` : `모름으로 표시한 ${unkCnt}개 단어를 바로 다시 복습하거나 해설을 확인해 보세요.`)
-        : t("모든 단어를 완벽히 암기했어요! 해설로 한 번 더 확인해 볼 수 있어요.", "Great job! You can still browse the word list below.");
+        ? (`모름으로 표시한 ${unkCnt}개 단어를 바로 다시 복습하거나 해설을 확인해 보세요.`)
+        : "모든 단어를 완벽히 암기했어요! 해설로 한 번 더 확인해 볼 수 있어요.";
 
     const reviewBtn = document.getElementById("dwReviewUnknownBtn");
     if (reviewBtn) {
       if (unkCnt > 0) {
         reviewBtn.style.display = "block";
-        reviewBtn.textContent = isEn()
-          ? `🔥 Review ${unkCnt} Missed Word(s) Only →`
-          : `🔥 모름 단어만 다시 복습하기 (${unkCnt}개) →`;
+        reviewBtn.textContent = `🔥 모름 단어만 다시 복습하기 (${unkCnt}개) →`;
       } else {
         reviewBtn.style.display = "none";
       }
@@ -12815,12 +12268,12 @@ function renderDailyWordsModal() {
   dw.pos = pos;
   const wordIdx = dw.indices[pos];
   const [w, r] = RAW_WORDS[wordIdx] || ["", "", ""];
-  const m = getWordMeaning(wordIdx);
+  const m = (RAW_WORDS[wordIdx] ? RAW_WORDS[wordIdx][2] : "");
   const catMeta = getCategoryByStage(Math.floor(wordIdx / STAGE_SIZE));
 
-  document.getElementById("dwCatPill").textContent = `${catMeta.cat.icon} ${catName(catMeta.cat)}`;
+  document.getElementById("dwCatPill").textContent = `${catMeta.cat.icon} ${catMeta.cat.name}`;
   document.getElementById("dwIdxPill").textContent = dw.reviewRound
-    ? (isEn() ? `🔥 Missed Review ${roundIdx + 1} / ${slots.length}` : `🔥 모름 복습 ${roundIdx + 1} / ${slots.length}`)
+    ? (`🔥 모름 복습 ${roundIdx + 1} / ${slots.length}`)
     : `${pos + 1} / ${dw.indices.length}`;
   document.getElementById("dwWord").textContent = w;
   document.getElementById("dwRead").textContent = r;
@@ -12887,7 +12340,7 @@ function reviewDailyUnknownWords() {
   dailyExplainFilter = null;
   saveState();
   renderDailyWordsModal();
-  showToast(isEn() ? `🔥 Reviewing ${unkSlots.length} missed word(s)!` : `🔥 모름 단어 ${unkSlots.length}개 복습 시작!`);
+  showToast(`🔥 모름 단어 ${unkSlots.length}개 복습 시작!`);
 }
 
 function prevDailyWord() {
@@ -12921,7 +12374,7 @@ function rerollDailyWords() {
     if (dailyExplainFilter) renderDailyExplainList();
   });
   renderDailyWordsModal();
-  showToast(t("🎲 오늘의 랜덤 단어 10개를 새로 뽑았습니다!", "🎲 Drew 10 fresh random words!"));
+  showToast("🎲 오늘의 랜덤 단어 10개를 새로 뽑았습니다!");
 }
 
 // === Chapter Picnic Illustration Music (Od Yishama) + Magic Carpet + Lunchbox Pop-Out & Vanish-FX Cossack Dancer ===
@@ -14919,7 +14372,7 @@ function updateChapterPicnicUI(playing) {
   const card = document.getElementById("chapterPicnicCard");
   const txt = document.getElementById("chapterPicnicBadgeText");
   if (card) card.classList.toggle("is-playing", !!playing);
-  if (txt) txt.textContent = playing ? t("재생 중 · 터치해 정지", "Playing · Tap to Stop") : t("🎵 터치해서 재생", "🎵 Tap to Play");
+  if (txt) txt.textContent = playing ? "재생 중 · 터치해 정지" : "🎵 터치해서 재생";
   if (playing) {
     if (!picnicDancerRaf || picnicDancerExiting) startPicnicDancer();
   } else if (!picnicDancerExiting) {
@@ -14966,7 +14419,7 @@ function toggleChapterPicnicMusic() {
       updateChapterPicnicUI(true);
     }).catch(() => {
       updateChapterPicnicUI(false);
-      showToast(t("od_yishama.mp3 파일을 같은 폴더에 넣어주세요.", "Please place od_yishama.mp3 in the same folder."));
+      showToast("od_yishama.mp3 파일을 같은 폴더에 넣어주세요.");
     });
   } else {
     updateChapterPicnicUI(true);
@@ -14977,7 +14430,6 @@ function toggleChapterPicnicMusic() {
 loadState();
 ensureDailyWords(false);
 renderHub();
-applyLanguageUI();
 if (!state.levelTest || !state.levelTest.done) {
   openLevelTest(true);
 } else {
