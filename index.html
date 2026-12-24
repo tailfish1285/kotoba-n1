@@ -12924,7 +12924,7 @@ function rerollDailyWords() {
   showToast(t("🎲 오늘의 랜덤 단어 10개를 새로 뽑았습니다!", "🎲 Drew 10 fresh random words!"));
 }
 
-// === Chapter Picnic Illustration Music (Od Yishama) + Lunchbox Pop-Out & Bow-Goodbye Cossack Dancer ===
+// === Chapter Picnic Illustration Music (Od Yishama) + Magic Carpet + Lunchbox Pop-Out & Vanish-FX Cossack Dancer ===
 let chapterPicnicAudio = null;
 let picnicDancerRaf = 0;
 let picnicDancerResizeHandler = null;
@@ -13031,9 +13031,9 @@ function startPicnicDancer() {
   }
 
   function pickWaypoint(fromX, fromY) {
-    const padX = Math.min(58, vw * 0.15);
-    const minY = Math.max(84, vh * 0.12);
-    const maxY = Math.max(minY + 120, vh - 74);
+    const padX = Math.min(64, vw * 0.17);
+    const minY = Math.max(88, vh * 0.13);
+    const maxY = Math.max(minY + 120, vh - 86);
     let tx = fromX, ty = fromY;
     for (let tries = 0; tries < 10; tries++) {
       tx = padX + Math.random() * Math.max(40, vw - padX * 2);
@@ -13058,16 +13058,20 @@ function startPicnicDancer() {
   let roamStarted = false;
   let lidBurstDone = false;
   let lastKickStep = -1;
+  let carpetTrailAccum = 0;
 
-  // Bow-goodbye exit state
+  // Bow-goodbye + Magic Carpet vanish exit state
   let bowActive = false;
   let bowStartTime = 0;
   let bowSparkleDone = false;
-  let bowPoofDone = false;
+  let bowCarpetGlowDone = false;
+  let bowVanishBurstDone = false;
   let bowInitYaw = 0;
   let bowInitBodyX = -1;
+  let bowInitTilt = 0;
   let lastHeadYaw = -1;
   let lastBodyScaleX = -1;
+  let lastMoveTilt = 0;
 
   picnicDancerBowTrigger = () => {
     if (bowActive) return;
@@ -13075,11 +13079,11 @@ function startPicnicDancer() {
     bowStartTime = performance.now();
     bowInitYaw = lastHeadYaw;
     bowInitBodyX = lastBodyScaleX;
-    // If tapped again before finishing the lunchbox climb, lift smoothly just above the box so bow is clearly visible
+    bowInitTilt = lastMoveTilt;
     if (!roamStarted) {
       const m = getBasketMetrics();
       curX = m.C.x;
-      curY = Math.min(curY, m.C.y - 34 * m.boxScale);
+      curY = Math.min(curY, m.C.y - 38 * m.boxScale);
     }
   };
 
@@ -13112,15 +13116,36 @@ function startPicnicDancer() {
         life: 0,
         maxLife: 0.54 + Math.random() * 0.30,
         rot: (Math.random() - 0.5) * 0.5,
-        color: i === 0 ? (isYellowKick ? "#FACC15" : "#F472B6") : "rgba(255,255,255,0.75)"
+        color: i === 0 ? (isYellowKick ? "#FACC15" : "#F472B6") : "rgba(255,255,255,0.75)",
+        gravity: 38
       });
     }
+  }
+
+  function spawnCarpetTrail(x, y, moveTilt) {
+    const colors = ["#FDE047", "#FACC15", "#F472B6", "#38BDF8", "#FFFFFF"];
+    const sideBias = moveTilt > 0.12 ? -1 : (moveTilt < -0.12 ? 1 : (Math.random() < 0.5 ? -1 : 1));
+    const isStar = Math.random() < 0.45;
+    fxParticles.push({
+      type: isStar ? "star4" : "dust",
+      x: x + sideBias * (22 + Math.random() * 20) + (Math.random() - 0.5) * 10,
+      y: y + 32 + (Math.random() - 0.5) * 7,
+      vx: sideBias * (10 + Math.random() * 18) + (Math.random() - 0.5) * 10,
+      vy: 6 + Math.random() * 14,
+      size: isStar ? (3.5 + Math.random() * 3.5) : (2.2 + Math.random() * 2.4),
+      life: 0,
+      maxLife: 0.46 + Math.random() * 0.34,
+      rot: Math.random() * Math.PI,
+      vrot: (Math.random() - 0.5) * 3.5,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      gravity: -8
+    });
   }
 
   function spawnLunchboxBurst(cx, cy) {
     const glyphs = ["✦", "♪", "♫", "★", "✨"];
     const colors = ["#FDE047", "#F472B6", "#FFFFFF", "#FBBF24", "#FB7185"];
-    for (let i = 0; i < 11; i++) {
+    for (let i = 0; i < 12; i++) {
       const ang = -Math.PI * (0.14 + Math.random() * 0.72);
       const spd = 46 + Math.random() * 68;
       fxParticles.push({
@@ -13134,32 +13159,104 @@ function startPicnicDancer() {
         life: 0,
         maxLife: 0.55 + Math.random() * 0.35,
         rot: (Math.random() - 0.5) * 0.7,
-        color: colors[i % colors.length]
+        color: colors[i % colors.length],
+        gravity: 38
       });
     }
   }
 
-  function spawnFarewellSparkles(cx, cy, isPoof) {
-    const glyphs = isPoof ? ["✦", "★", "♪"] : ["✦", "★"];
-    const colors = ["#FDE047", "#F472B6", "#FFFFFF", "#F9A8D4"];
-    const count = isPoof ? 10 : 4;
-    for (let i = 0; i < count; i++) {
-      const ang = isPoof
-        ? (i / count) * Math.PI * 2 + Math.random() * 0.35
-        : (-Math.PI * 0.78 + (i / (count - 1)) * Math.PI * 0.56);
-      const spd = isPoof ? (34 + Math.random() * 44) : (20 + Math.random() * 24);
+  function spawnFarewellSparkles(cx, cy, mode) {
+    if (mode === "bow") {
+      const colors = ["#FDE047", "#F472B6", "#FFFFFF", "#A78BFA"];
+      for (let i = 0; i < 6; i++) {
+        const ang = -Math.PI * 0.85 + (i / 5) * Math.PI * 0.70;
+        const spd = 22 + Math.random() * 24;
+        fxParticles.push({
+          type: i % 2 === 0 ? "star4" : "note",
+          glyph: i % 2 === 0 ? "✦" : "★",
+          x: cx + Math.cos(ang) * 20,
+          y: cy - 12 + Math.sin(ang) * 8,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 14,
+          size: i % 2 === 0 ? (5.5 + Math.random() * 2.5) : (10 + Math.random() * 3.5),
+          life: 0,
+          maxLife: 0.58 + Math.random() * 0.24,
+          rot: Math.random() * Math.PI,
+          vrot: (Math.random() - 0.5) * 4,
+          color: colors[i % colors.length],
+          gravity: 16
+        });
+      }
+      return;
+    }
+
+    if (mode === "carpet_charge") {
+      // Swirling golden embers rising from the carpet rim right before vanishing
+      const colors = ["#FEF08A", "#FACC15", "#F472B6", "#C084FC", "#2DD4BF"];
+      for (let i = 0; i < 14; i++) {
+        const ang = (i / 14) * Math.PI * 2;
+        const rx = 40;
+        const ry = 13;
+        fxParticles.push({
+          type: i % 3 === 0 ? "star4" : "dust",
+          x: cx + Math.cos(ang) * rx,
+          y: cy + 28 + Math.sin(ang) * ry,
+          vx: -Math.sin(ang) * 28 + Math.cos(ang) * 8,
+          vy: -48 - Math.random() * 38,
+          size: i % 3 === 0 ? (4.8 + Math.random() * 3) : (2.6 + Math.random() * 2.6),
+          life: 0,
+          maxLife: 0.62 + Math.random() * 0.28,
+          rot: Math.random() * Math.PI,
+          vrot: (Math.random() - 0.5) * 5,
+          color: colors[i % colors.length],
+          gravity: -24
+        });
+      }
+      return;
+    }
+
+    // "vanish_burst": Grand Arabian magic-carpet stardust vortex & sparkle burst!
+    const glyphs = ["✦", "★", "♪", "♫", "☾", "✨"];
+    const colors = ["#FEF08A", "#FACC15", "#F472B6", "#A78BFA", "#2DD4BF", "#FFFFFF"];
+    // 1) Radial star & note firework burst
+    for (let i = 0; i < 26; i++) {
+      const ang = (i / 26) * Math.PI * 2 + (Math.random() - 0.5) * 0.22;
+      const spd = 48 + Math.random() * 96;
+      const kind = i % 3 === 0 ? "star4" : (i % 3 === 1 ? "note" : "dust");
       fxParticles.push({
-        type: (isPoof && i % 2 === 1) ? "dust" : "note",
+        type: kind,
         glyph: glyphs[i % glyphs.length],
-        x: cx + Math.cos(ang) * (isPoof ? 6 : 16),
-        y: cy - (isPoof ? 6 : 16) + Math.sin(ang) * 6,
+        x: cx + Math.cos(ang) * 10,
+        y: cy + 6 + Math.sin(ang) * 6,
         vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd - (isPoof ? 8 : 16),
-        size: (isPoof && i % 2 === 1) ? (3.5 + Math.random() * 3) : (10 + Math.random() * 4),
+        vy: Math.sin(ang) * spd * 0.72 - 22,
+        size: kind === "note" ? (10 + Math.random() * 5.5) : (kind === "star4" ? (5.5 + Math.random() * 4.5) : (3 + Math.random() * 3.5)),
         life: 0,
-        maxLife: 0.52 + Math.random() * 0.25,
-        rot: (Math.random() - 0.5) * 0.6,
-        color: colors[i % colors.length]
+        maxLife: 0.65 + Math.random() * 0.42,
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 6.5,
+        color: colors[i % colors.length],
+        gravity: 22,
+        drag: 0.965
+      });
+    }
+    // 2) Rising golden magic-dust ribbon along the carpet's disappearing silhouette
+    for (let i = 0; i < 16; i++) {
+      const t = (i / 15) * 2 - 1; // -1 .. +1 across carpet width
+      fxParticles.push({
+        type: i % 2 === 0 ? "star4" : "dust",
+        x: cx + t * 42,
+        y: cy + 28 + Math.sin(t * Math.PI) * 5,
+        vx: t * 26 + (Math.random() - 0.5) * 14,
+        vy: -38 - Math.random() * 56,
+        size: i % 2 === 0 ? (4.5 + Math.random() * 3.2) : (2.8 + Math.random() * 2.8),
+        life: 0,
+        maxLife: 0.58 + Math.random() * 0.36,
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 5,
+        color: i % 3 === 0 ? "#FACC15" : (i % 3 === 1 ? "#F43F5E" : "#FEF08A"),
+        gravity: -18,
+        drag: 0.975
       });
     }
   }
@@ -13179,17 +13276,293 @@ function startPicnicDancer() {
     ctx.closePath();
   }
 
+  // Ornate Magic Flying Carpet hovering beneath the dancer
+  // vanishP: 0 = normal flying, 0..1 = curling/glowing & dissolving into golden magic
+  function drawMagicCarpet(cx, cy, elapsed, moveTilt, carpetScale, vanishP = 0, bounceDip = 0) {
+    if (carpetScale <= 0.02 || vanishP >= 0.995) return;
+    const outline = "#23181A";
+    const wave1 = Math.sin(elapsed * 7.2);
+    const wave2 = Math.cos(elapsed * 5.6);
+    const hoverY = Math.sin(elapsed * 4.1) * 2.4 + bounceDip;
+    const tiltRad = moveTilt * 0.14 * (1 - vanishP) + wave2 * 0.028;
+
+    // During vanish, carpet curls inward horizontally and lifts slightly with bright golden magic glow
+    const curlX = Math.max(0.06, 1 - Math.pow(vanishP, 1.35) * 0.92);
+    const liftY = -vanishP * 14;
+    const alpha = Math.max(0, 1 - Math.pow(vanishP, 1.8));
+    const s = carpetScale * (1 - vanishP * 0.18);
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(cx, cy + hoverY + liftY);
+    ctx.rotate(tiltRad);
+    ctx.scale(s * curlX, s * (1 - vanishP * 0.32));
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+
+    // 1. Soft floor shadow + magical golden aura underneath the flying carpet
+    ctx.save();
+    const glowR = 52 + vanishP * 18;
+    const aura = ctx.createRadialGradient(0, 4, 4, 0, 5, glowR);
+    aura.addColorStop(0, `rgba(253, 224, 71, ${(0.42 + vanishP * 0.45).toFixed(3)})`);
+    aura.addColorStop(0.55, `rgba(244, 63, 94, ${(0.18 + vanishP * 0.25).toFixed(3)})`);
+    aura.addColorStop(1, "rgba(250, 204, 21, 0)");
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.ellipse(0, 5, glowR, 19 + vanishP * 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "rgba(7, 10, 20, 0.28)";
+    ctx.beginPath();
+    ctx.ellipse(0, 15.5, 40, 6.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Carpet corner coordinates with undulating fabric wave
+    const wTop = 36;
+    const wBot = 45;
+    const yTop = -10.5;
+    const yBot = 10.5;
+    const tipWaveL = wave1 * 3.0;
+    const tipWaveR = -wave1 * 3.0;
+    const midWave = wave2 * 2.2;
+
+    const TL = { x: -wTop, y: yTop + tipWaveL * 0.65 };
+    const TR = { x:  wTop, y: yTop + tipWaveR * 0.65 };
+    const BR = { x:  wBot, y: yBot + tipWaveR };
+    const BL = { x: -wBot, y: yBot + tipWaveL };
+
+    // 2. Back tassels (behind carpet corners TL, TR)
+    function drawTassel(tx, ty, swayDir, len) {
+      const sway = -moveTilt * 6.5 + Math.sin(elapsed * 9.5 + swayDir * 1.4) * 2.6;
+      ctx.save();
+      ctx.strokeStyle = outline;
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.moveTo(tx, ty);
+      ctx.quadraticCurveTo(tx + sway * 0.5, ty + len * 0.55, tx + sway, ty + len);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#FACC15";
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.moveTo(tx, ty);
+      ctx.quadraticCurveTo(tx + sway * 0.5, ty + len * 0.55, tx + sway, ty + len);
+      ctx.stroke();
+
+      // Plump golden tassel bulb at tip
+      ctx.fillStyle = "#FDE047";
+      ctx.strokeStyle = outline;
+      ctx.lineWidth = 1.45;
+      ctx.beginPath();
+      ctx.arc(tx + sway, ty + len, 2.7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+    drawTassel(TL.x - 1, TL.y + 1, -1, 7.5);
+    drawTassel(TR.x + 1, TR.y + 1,  1, 7.5);
+
+    // 3. Carpet 3D woven thickness edge along the front lip
+    ctx.fillStyle = "#92400E";
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = 1.9;
+    ctx.beginPath();
+    ctx.moveTo(BL.x, BL.y);
+    ctx.quadraticCurveTo(0, yBot + 3.2 + midWave, BR.x, BR.y);
+    ctx.lineTo(BR.x, BR.y + 3.6);
+    ctx.quadraticCurveTo(0, yBot + 6.8 + midWave, BL.x, BL.y + 3.6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // 4. Main woven Persian carpet body (Royal Crimson-Ruby + Golden Border)
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(TL.x, TL.y);
+    ctx.quadraticCurveTo(0, yTop - 2.4 + midWave * 0.7, TR.x, TR.y);
+    ctx.quadraticCurveTo(wBot * 0.94, 0 + tipWaveR * 0.8, BR.x, BR.y);
+    ctx.quadraticCurveTo(0, yBot + 3.2 + midWave, BL.x, BL.y);
+    ctx.quadraticCurveTo(-wBot * 0.94, 0 + tipWaveL * 0.8, TL.x, TL.y);
+    ctx.closePath();
+
+    const bodyGrad = ctx.createLinearGradient(-wBot, yTop, wBot, yBot);
+    bodyGrad.addColorStop(0, "#9F1239");
+    bodyGrad.addColorStop(0.35, "#E11D48");
+    bodyGrad.addColorStop(0.68, "#BE123C");
+    bodyGrad.addColorStop(1, "#881337");
+    ctx.fillStyle = bodyGrad;
+    ctx.fill();
+
+    // Inner decorative border & Persian medallion clipped inside carpet
+    ctx.save();
+    ctx.clip();
+
+    // Outer golden trim frame
+    ctx.strokeStyle = "#FACC15";
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(TL.x + 5, TL.y + 2.4);
+    ctx.quadraticCurveTo(0, yTop + 0.4 + midWave * 0.7, TR.x - 5, TR.y + 2.4);
+    ctx.lineTo(BR.x - 6, BR.y - 2.6);
+    ctx.quadraticCurveTo(0, yBot + 0.4 + midWave, BL.x + 6, BL.y - 2.6);
+    ctx.closePath();
+    ctx.stroke();
+
+    // Royal violet inner panel (harmonizes with the dancer's purple pants!)
+    ctx.fillStyle = "#5B21B6";
+    ctx.strokeStyle = "#FDE047";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(TL.x + 9.5, TL.y + 4.4);
+    ctx.quadraticCurveTo(0, yTop + 2.6 + midWave * 0.6, TR.x - 9.5, TR.y + 4.4);
+    ctx.lineTo(BR.x - 11.5, BR.y - 4.6);
+    ctx.quadraticCurveTo(0, yBot - 1.8 + midWave, BL.x + 11.5, BL.y - 4.6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Central golden & turquoise Persian diamond medallion
+    const my = midWave * 0.55;
+    ctx.fillStyle = "#14B8A6";
+    ctx.strokeStyle = "#FDE047";
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(0, -5.2 + my);
+    ctx.lineTo(15.5, my);
+    ctx.lineTo(0, 5.2 + my);
+    ctx.lineTo(-15.5, my);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Tiny golden center star & side jewel dots
+    ctx.fillStyle = "#FEF08A";
+    ctx.beginPath();
+    ctx.moveTo(0, -2.8 + my);
+    ctx.lineTo(6.5, my);
+    ctx.lineTo(0, 2.8 + my);
+    ctx.lineTo(-6.5, my);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#FDE047";
+    ctx.beginPath();
+    ctx.arc(-21.5, my, 2.0, 0, Math.PI * 2);
+    ctx.arc( 21.5, my, 2.0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Subtle moving magic shimmer band sweeping across carpet
+    const shimmerX = ((elapsed * 44) % 120) - 60;
+    const shimGrad = ctx.createLinearGradient(shimmerX - 14, yTop, shimmerX + 14, yBot);
+    shimGrad.addColorStop(0, "rgba(255,255,255,0)");
+    shimGrad.addColorStop(0.5, `rgba(254, 249, 195, ${(0.28 + vanishP * 0.55).toFixed(3)})`);
+    shimGrad.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = shimGrad;
+    ctx.fillRect(-55, -20, 110, 40);
+
+    // Extra bright white-gold flash across the whole carpet as it dissolves
+    if (vanishP > 0.05) {
+      ctx.fillStyle = `rgba(254, 249, 195, ${(Math.sin(vanishP * Math.PI) * 0.78).toFixed(3)})`;
+      ctx.fillRect(-55, -20, 110, 40);
+    }
+
+    ctx.restore(); // end clip
+
+    // Crisp cartoon outer border
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = 2.15;
+    ctx.stroke();
+    ctx.restore();
+
+    // 5. Front golden fringe / tassels (BL, BR)
+    drawTassel(BL.x - 1.2, BL.y + 1.5, -1, 9.5);
+    drawTassel(BR.x + 1.2, BR.y + 1.5,  1, 9.5);
+
+    ctx.restore();
+  }
+
+  // Magical expanding portal rings & star-flash when the carpet + dancer vanish
+  function drawVanishMagicAura(cx, cy, vanishP, elapsed) {
+    if (vanishP <= 0.01 || vanishP >= 1) return;
+    ctx.save();
+    ctx.translate(cx, cy + 16);
+
+    // 1. Expanding golden horizontal magic ellipse ring
+    const ring1 = Math.min(1, vanishP * 1.15);
+    const r1Alpha = Math.max(0, (1 - ring1) * 0.92);
+    if (r1Alpha > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = r1Alpha;
+      ctx.strokeStyle = "#FDE047";
+      ctx.lineWidth = 3.0 * (1 - ring1 * 0.65);
+      ctx.shadowColor = "#FACC15";
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 26 + ring1 * 56, 9 + ring1 * 18, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 2. Second delayed magenta-violet inner ripple ring
+    if (vanishP > 0.14) {
+      const ring2 = Math.min(1, (vanishP - 0.14) / 0.86);
+      const r2Alpha = Math.max(0, (1 - ring2) * 0.82);
+      ctx.save();
+      ctx.globalAlpha = r2Alpha;
+      ctx.strokeStyle = "#F472B6";
+      ctx.lineWidth = 2.2 * (1 - ring2 * 0.6);
+      ctx.setLineDash([7, 5]);
+      ctx.beginPath();
+      ctx.ellipse(0, -ring2 * 14, 18 + ring2 * 44, 7 + ring2 * 15, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 3. Rising luminous golden beam column & 4-point star flash right at poof peak
+    const flashEnv = Math.sin(Math.min(1, vanishP / 0.68) * Math.PI);
+    if (flashEnv > 0.02) {
+      ctx.save();
+      ctx.globalAlpha = flashEnv * 0.88;
+      const beamGrad = ctx.createRadialGradient(0, -14, 2, 0, -14, 48 * (0.65 + flashEnv * 0.45));
+      beamGrad.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+      beamGrad.addColorStop(0.35, "rgba(254, 240, 138, 0.72)");
+      beamGrad.addColorStop(0.7, "rgba(244, 114, 182, 0.25)");
+      beamGrad.addColorStop(1, "rgba(250, 204, 21, 0)");
+      ctx.fillStyle = beamGrad;
+      ctx.beginPath();
+      ctx.arc(0, -14, 48 * (0.65 + flashEnv * 0.45), 0, Math.PI * 2);
+      ctx.fill();
+
+      // Rotating 4-point sparkle star at center
+      ctx.translate(0, -14);
+      ctx.rotate(elapsed * 3.8);
+      const sr = 26 * flashEnv;
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4;
+        const rad = i % 2 === 0 ? sr : sr * 0.24;
+        if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
   // Shared pure-white cloth-wrapped Islamic turban renderer (works for both dancing & bowing)
   function drawWhiteTurban(headYaw, absYaw, bowTilt = 0) {
     const outline = "#23181A";
     ctx.save();
     ctx.translate(0, -8.4 + bowTilt * 1.6);
     if (bowTilt > 0.001) {
-      // Slightly enlarge crown from above as the head dips forward in a bow
       ctx.scale(1 + bowTilt * 0.07, 1 + bowTilt * 0.14);
     }
 
-    // Pure white wrapped crown all the way to the top
     const topWhiteGrad = ctx.createRadialGradient(-headYaw * 2.5 - 3, -13, 2, 0, -9, 19);
     topWhiteGrad.addColorStop(0, "#FFFFFF");
     topWhiteGrad.addColorStop(0.62, "#F8FAFC");
@@ -13205,7 +13578,6 @@ function startPicnicDancer() {
     ctx.fill();
     ctx.stroke();
 
-    // Upper layered white cloth wraps curving all the way up to the top
     ctx.fillStyle = "#FFFFFF";
     ctx.strokeStyle = outline;
     ctx.lineWidth = 1.65;
@@ -13218,14 +13590,12 @@ function startPicnicDancer() {
     ctx.fill();
     ctx.stroke();
 
-    // Topmost white cloth cap wrap closing the peak cleanly
     ctx.fillStyle = "#FFFFFF";
     ctx.beginPath();
     ctx.ellipse(-headYaw * 0.8, -15.4, 7.6, 3.8, -headYaw * 0.12, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    // Soft cloth-fold crease lines across the upper white wraps
     ctx.strokeStyle = "#CBD5E1";
     ctx.lineWidth = 1.35;
     ctx.beginPath();
@@ -13235,7 +13605,6 @@ function startPicnicDancer() {
     ctx.quadraticCurveTo(0, -17.8, 8.5, -15.4);
     ctx.stroke();
 
-    // Plump lower wrapped white turban folds
     const wrapWhiteGrad = ctx.createLinearGradient(-16, -8, 16, 2);
     wrapWhiteGrad.addColorStop(0, "#FFFFFF");
     wrapWhiteGrad.addColorStop(0.55, "#F8FAFC");
@@ -13253,7 +13622,6 @@ function startPicnicDancer() {
     ctx.fill();
     ctx.stroke();
 
-    // Overlapping white cloth wrap creases crossing cleanly at center
     ctx.strokeStyle = "#94A3B8";
     ctx.lineWidth = 1.3;
     ctx.beginPath();
@@ -13267,7 +13635,6 @@ function startPicnicDancer() {
     ctx.quadraticCurveTo(5.8, -4.0, -0.6, 0.4);
     ctx.stroke();
 
-    // Clean white front wrap tuck/knot rotating with headYaw
     const knotX = headYaw * 9.8;
     const knotScaleX = 1 - absYaw * 0.30;
     ctx.save();
@@ -13304,7 +13671,6 @@ function startPicnicDancer() {
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
 
-    // 1. Dark open basket cavity (revealed as soon as lid opens)
     if (openAmt > 0.03) {
       ctx.save();
       ctx.beginPath();
@@ -13324,7 +13690,6 @@ function startPicnicDancer() {
       ctx.lineWidth = 2.0 * s;
       ctx.stroke();
 
-      // Warm magical golden light glowing upward from inside the lunchbox
       const glowAlpha = Math.sin(Math.min(1, openAmt) * Math.PI * 0.85) * 0.72;
       if (glowAlpha > 0.02) {
         const gGrad = ctx.createRadialGradient(C.x, C.y, 2 * s, C.x, C.y - 16 * s, 42 * s);
@@ -13339,8 +13704,7 @@ function startPicnicDancer() {
       ctx.restore();
     }
 
-    // 2. Hinged woven picnic-box lid swinging upward-back from hinge edge (BL -> BR)
-    const theta = Math.max(0, openAmt) * 1.96; // opens smoothly up to ~112 degrees
+    const theta = Math.max(0, openAmt) * 1.96;
     const cosT = Math.cos(theta);
     const sinT = Math.sin(theta);
     const dxL = FL.x - BL.x;
@@ -13360,7 +13724,6 @@ function startPicnicDancer() {
 
     const showUnderside = theta > 1.28;
 
-    // Lid shadow rim (3D thickness along outer front edge)
     const thickY = (showUnderside ? -3.4 : 4.2) * s;
     ctx.fillStyle = "#B87324";
     ctx.strokeStyle = outline;
@@ -13374,7 +13737,6 @@ function startPicnicDancer() {
     ctx.fill();
     ctx.stroke();
 
-    // Main lid panel
     ctx.save();
     ctx.beginPath();
     ctx.moveTo(BL.x, BL.y);
@@ -13384,7 +13746,6 @@ function startPicnicDancer() {
     ctx.closePath();
 
     if (showUnderside) {
-      // Cozy red-white gingham picnic lining inside the lifted lid!
       ctx.fillStyle = "#FFF7ED";
       ctx.fill();
       ctx.save();
@@ -13406,12 +13767,10 @@ function startPicnicDancer() {
         ctx.stroke();
       }
       ctx.restore();
-      // Thick tan wicker frame border around underside
       ctx.strokeStyle = "#D9943A";
       ctx.lineWidth = 4.0 * s;
       ctx.stroke();
     } else {
-      // Woven golden wicker top matching the illustration
       const lidGrad = ctx.createLinearGradient(BL.x, OFL.y, FR.x, FR.y);
       lidGrad.addColorStop(0, "#F7C873");
       lidGrad.addColorStop(0.55, "#EAAB52");
@@ -13419,7 +13778,6 @@ function startPicnicDancer() {
       ctx.fillStyle = lidGrad;
       ctx.fill();
 
-      // Wicker weave dashes
       ctx.save();
       ctx.clip();
       ctx.strokeStyle = "#8C4F1E";
@@ -13442,7 +13800,6 @@ function startPicnicDancer() {
       ctx.restore();
     }
 
-    // Crisp cartoon outline around lid
     ctx.strokeStyle = outline;
     ctx.lineWidth = 2.0 * s;
     ctx.stroke();
@@ -13451,7 +13808,6 @@ function startPicnicDancer() {
     ctx.restore();
   }
 
-  // Draw the basket's front rim lip in front of the emerging dancer so they visibly climb out from inside
   function drawLunchboxFrontRim(m, alpha, shakeX, shakeY) {
     if (alpha <= 0.01) return;
     const { FL, FR, BR, boxScale } = m;
@@ -13464,7 +13820,6 @@ function startPicnicDancer() {
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
 
-    // Woven front lip edge along FL -> FR -> BR
     ctx.strokeStyle = outline;
     ctx.lineWidth = 5.4 * s;
     ctx.beginPath();
@@ -13483,7 +13838,6 @@ function startPicnicDancer() {
     ctx.restore();
   }
 
-  // Clip region ABOVE the lunchbox front rim so the dancer rises cleanly from inside the cavity
   function clipAboveLunchboxRim(m, shakeX, shakeY) {
     const { FL, FR, BR } = m;
     ctx.beginPath();
@@ -13498,12 +13852,6 @@ function startPicnicDancer() {
     ctx.clip();
   }
 
-  // Side-profile dance orientation schedule:
-  // 0~10s: Left profile dance
-  // 10~13s: Face turns FRONT for 3s (body keeps dancing Left) + 1 crisp wink + 45° V-arms
-  // 13~23s: Head turns RIGHT & body flips to Right profile dance (10s)
-  // 23~26s: Face turns FRONT for 3s (body keeps dancing Right) + 1 crisp wink + 45° V-arms
-  // -> repeats smoothly back to Left profile
   function getOrientation(elapsed) {
     const sideDur = 10.0;
     const frontDur = 3.0;
@@ -13513,10 +13861,10 @@ function startPicnicDancer() {
     const turnOut = 0.26;
     const c = elapsed % fullCycle;
 
-    let bodyScaleX = -1; // -1 = Left, +1 = Right
-    let headYaw = -1;    // -1 = Left profile, 0 = Front, +1 = Right profile
-    let frontTime = -1;  // 0..3s while facing front (-1 otherwise)
-    let frontSide = -1;  // which side body is facing during this front glance
+    let bodyScaleX = -1;
+    let headYaw = -1;
+    let frontTime = -1;
+    let frontSide = -1;
 
     if (c < sideDur) {
       if (elapsed >= halfCycle && c < turnOut) {
@@ -13572,7 +13920,7 @@ function startPicnicDancer() {
     };
   }
 
-  function drawDancer(x, y, elapsed, moveTilt, scaleIn, suppressKickFx = false) {
+  function drawDancer(x, y, elapsed, moveTilt, scaleIn, suppressKickFx = false, carpetOpen = 1) {
     const orient = getOrientation(elapsed);
     const bodyScaleX = orient.bodyScaleX;
     const bodyDir = orient.bodyDir;
@@ -13582,8 +13930,8 @@ function startPicnicDancer() {
 
     lastHeadYaw = headYaw;
     lastBodyScaleX = bodyScaleX;
+    lastMoveTilt = moveTilt;
 
-    // Crisp squat-kick rhythm (~137 BPM -> ~2.28 beats/sec so alternating Pink/Yellow kicks read clearly!)
     const beatRate = 2.28;
     const beatPos = elapsed * beatRate;
     const stepIdx = Math.floor(beatPos);
@@ -13606,17 +13954,23 @@ function startPicnicDancer() {
     const scale = 0.98 * scaleIn;
     const outline = "#23181A";
 
+    // 1. Magic Flying Carpet right beneath the dancing character!
+    if (carpetOpen > 0.02) {
+      const carpetBounceDip = (1 - Math.sin(f * Math.PI)) * 2.1;
+      drawMagicCarpet(x, y + 30 * scale, elapsed, moveTilt, scale * carpetOpen, 0, carpetBounceDip);
+    }
+
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(scale, scale);
 
-    // 1. Ground shadow (hidden while still inside lunchbox)
-    if (!suppressKickFx) {
-      const shadowScale = Math.max(0.58, 1 - hopHeight * 0.022);
+    // Subtle foot contact shadow on top of the carpet
+    if (carpetOpen > 0.25) {
+      const shadowScale = Math.max(0.55, 1 - hopHeight * 0.024);
       ctx.save();
-      ctx.fillStyle = "rgba(7, 10, 20, 0.34)";
+      ctx.fillStyle = "rgba(18, 8, 22, 0.30)";
       ctx.beginPath();
-      ctx.ellipse(bodyDir * 3, 31.5, 23 * shadowScale, 5.5 * shadowScale, 0, 0, Math.PI * 2);
+      ctx.ellipse(bodyDir * 2, 29.5, 18 * shadowScale, 4.2 * shadowScale, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
@@ -13626,7 +13980,6 @@ function startPicnicDancer() {
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
 
-    // Helper: draw pointed curved-toe folk boot facing +X in BRIGHT YELLOW or VIVID PINK
     function drawProfileBoot(bx, by, angle, isYellow) {
       ctx.save();
       ctx.translate(bx, by);
@@ -13730,7 +14083,6 @@ function startPicnicDancer() {
       drawKickingLeg(false);
     }
 
-    // Front-facing V-arm blend: 0 in side profile, 1 when facing front
     const frontArmBlend = smoothstep(Math.max(0, Math.min(1, (1 - Math.abs(headYaw) - 0.12) / 0.72)));
 
     ctx.save();
@@ -13810,10 +14162,9 @@ function startPicnicDancer() {
       ctx.restore();
     }
 
-    ctx.restore(); // end torso tilt
-    ctx.restore(); // end bodyScaleX flip
+    ctx.restore();
+    ctx.restore();
 
-    // Symmetrical 45-degree raised V-arms when facing front!
     if (frontArmBlend > 0.02) {
       const vArmBounce = Math.sin(f * Math.PI) * 0.055 * frontArmBlend;
       const vAngle = (-0.22 + (Math.PI / 4 + 0.22) * frontArmBlend) + vArmBounce;
@@ -13867,7 +14218,6 @@ function startPicnicDancer() {
     ctx.translate(headAnchorX, headAnchorY);
     ctx.rotate(headBobRot);
 
-    // Ears
     ctx.fillStyle = "#F7C69C";
     ctx.strokeStyle = outline;
     ctx.lineWidth = 1.9;
@@ -13885,7 +14235,6 @@ function startPicnicDancer() {
       ctx.stroke();
     }
 
-    // Face circle
     const skinGrad = ctx.createRadialGradient(-headYaw * 3 - 2, -3, 2, 0, 0, 14);
     skinGrad.addColorStop(0, "#FFF0DE");
     skinGrad.addColorStop(1, "#F7C69C");
@@ -14070,68 +14419,83 @@ function startPicnicDancer() {
       ctx.restore();
     }
 
-    // 4. Pure-white cloth-wrapped Islamic turban
     drawWhiteTurban(headYaw, absYaw, 0);
 
     ctx.restore(); // end head
     ctx.restore(); // end dancer
   }
 
-  // Front-facing polite head-bow farewell animation when photo is tapped a 2nd time
-  function drawBowingDancer(x, y, bowElapsed) {
+  // Front-facing polite head-bow + Magic Carpet curl-and-stardust vanish effect on 2nd tap
+  function drawBowingDancer(x, y, bowElapsed, totalElapsed) {
     const outline = "#23181A";
-    // Timeline (total 1.42s):
-    // 0.00~0.24s: Turn cleanly to FRONT & stand neatly
+    // Timeline (total 1.96s):
+    // 0.00~0.24s: Turn cleanly to FRONT & stand neatly on the hovering magic carpet
     // 0.24~0.62s: Deep polite head & upper-body bow forward
-    // 0.62~0.94s: Hold polite bow
-    // 0.94~1.14s: Lift head smoothly with warm farewell smile
-    // 1.14~1.42s: Gently float up, shrink & fade away
+    // 0.62~0.94s: Hold polite bow (carpet gently floats & glints)
+    // 0.94~1.16s: Lift head smoothly with warm farewell smile + carpet golden charge ring
+    // 1.16~1.66s: Magic carpet curls & flashes into golden light, dancer floats up & dissolves with stardust vortex!
+    // 1.66~1.96s: Remaining stardust & magic rings twinkle out cleanly
     const turnP = smoothstep(bowElapsed / 0.24);
     let bowAmt = 0;
     if (bowElapsed >= 0.24 && bowElapsed < 0.62) {
       bowAmt = smoothstep((bowElapsed - 0.24) / 0.38);
     } else if (bowElapsed >= 0.62 && bowElapsed < 0.94) {
-      // Tiny soft breathing settle at bottom of bow
       bowAmt = 1.0 - Math.sin(((bowElapsed - 0.62) / 0.32) * Math.PI) * 0.03;
-    } else if (bowElapsed >= 0.94 && bowElapsed < 1.14) {
-      bowAmt = 1.0 - smoothstep((bowElapsed - 0.94) / 0.20) * 0.88;
-    } else if (bowElapsed >= 1.14) {
-      bowAmt = 0.12 * (1 - smoothstep((bowElapsed - 1.14) / 0.20));
+    } else if (bowElapsed >= 0.94 && bowElapsed < 1.16) {
+      bowAmt = 1.0 - smoothstep((bowElapsed - 0.94) / 0.22) * 0.90;
+    } else if (bowElapsed >= 1.16) {
+      bowAmt = 0.10 * (1 - smoothstep((bowElapsed - 1.16) / 0.18));
     }
 
-    const fadeP = bowElapsed >= 1.14 ? smoothstep((bowElapsed - 1.14) / 0.28) : 0;
-    const alpha = Math.max(0, 1 - fadeP);
-    const scale = 0.98 * (1 - fadeP * 0.82);
-    const floatUpY = fadeP * 14;
+    const vanishP = bowElapsed >= 1.16 ? smoothstep((bowElapsed - 1.16) / 0.50) : 0;
+    const auraP = bowElapsed >= 1.12 ? smoothstep((bowElapsed - 1.12) / 0.72) : 0;
+    const alpha = Math.max(0, 1 - Math.pow(vanishP, 1.35));
+    const scale = 0.98 * (1 - vanishP * 0.88);
+    const floatUpY = vanishP * 24;
     const settleHop = (1 - turnP) * 5;
     const curYaw = bowInitYaw * (1 - turnP);
+    const curTilt = bowInitTilt * (1 - turnP);
+    const hoverDrift = Math.sin(totalElapsed * 4.1) * 2.4;
 
     if (!bowSparkleDone && bowElapsed >= 0.48) {
       bowSparkleDone = true;
-      spawnFarewellSparkles(x, y, false);
+      spawnFarewellSparkles(x, y, "bow");
     }
-    if (!bowPoofDone && bowElapsed >= 1.15) {
-      bowPoofDone = true;
-      spawnFarewellSparkles(x, y - 6, true);
+    if (!bowCarpetGlowDone && bowElapsed >= 0.98) {
+      bowCarpetGlowDone = true;
+      spawnFarewellSparkles(x, y, "carpet_charge");
     }
+    if (!bowVanishBurstDone && bowElapsed >= 1.22) {
+      bowVanishBurstDone = true;
+      spawnFarewellSparkles(x, y - 6, "vanish_burst");
+    }
+
+    // 1. Magic Carpet hovering underneath, curling & glowing away during vanishP
+    drawMagicCarpet(x, y + 30 * 0.98, totalElapsed, curTilt, 0.98, vanishP, 0);
+
+    // 2. Expanding magic portal rings & golden flash beam during disappearance
+    if (auraP > 0.01) {
+      drawVanishMagicAura(x, y, auraP, totalElapsed);
+    }
+
+    if (alpha <= 0.01) return;
 
     ctx.save();
     ctx.globalAlpha = alpha;
-    ctx.translate(x, y - floatUpY - settleHop);
+    ctx.translate(x, y + hoverDrift - floatUpY - settleHop);
     ctx.scale(scale, scale);
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
 
-    // 1. Ground shadow
+    // Contact shadow on carpet
     ctx.save();
-    ctx.fillStyle = "rgba(7, 10, 20, 0.30)";
+    ctx.fillStyle = "rgba(18, 8, 22, 0.28)";
     ctx.beginPath();
-    ctx.ellipse(0, 31.5, 21 * (1 - fadeP * 0.4), 5.2, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 29.5, 18 * (1 - vanishP * 0.6), 4.2, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
-    // 2. Neat front-facing standing legs + Pink (left) & Yellow (right) boots
-    // Left trouser (daily-quiz violet) + Pink boot
+    // Neat front-facing standing legs + Pink (left) & Yellow (right) boots
     ctx.fillStyle = "#8B5CF6";
     ctx.strokeStyle = outline;
     ctx.lineWidth = 2.05;
@@ -14139,13 +14503,11 @@ function startPicnicDancer() {
     ctx.fill();
     ctx.stroke();
 
-    // Right trouser (turquoise) + Yellow boot
     ctx.fillStyle = "#14B8A6";
     rRect(1.2, 11.5, 9.6, 13.5, 4.2);
     ctx.fill();
     ctx.stroke();
 
-    // Helper for neat front-facing folk boots
     function drawFrontBoot(bx, isYellow) {
       ctx.save();
       ctx.translate(bx, 26.2);
@@ -14167,24 +14529,22 @@ function startPicnicDancer() {
       ctx.fill();
       ctx.stroke();
 
-      // Cuff trim
       ctx.fillStyle = isYellow ? "#1E1B2E" : "#FFFFFF";
       ctx.fillRect(-4.6, -4.6, 9.2, 2.8);
       ctx.strokeRect(-4.6, -4.6, 9.2, 2.8);
 
-      // Highlight
       ctx.fillStyle = "rgba(255,255,255,0.62)";
       ctx.beginPath();
       ctx.ellipse(-1.4, 0.2, 2.0, 1.0, -0.2, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
-    drawFrontBoot(-6.2, false); // Pink boot
-    drawFrontBoot(6.2, true);   // Yellow boot
+    drawFrontBoot(-6.2, false);
+    drawFrontBoot(6.2, true);
 
-    // 3. Upper torso bowing forward toward the viewer (foreshortened scaleY + downward lean)
+    // Upper torso bowing forward
     ctx.save();
-    ctx.translate(0, 12.0); // pivot at waist
+    ctx.translate(0, 12.0);
     ctx.scale(1 + bowAmt * 0.04, 1 - bowAmt * 0.24);
     ctx.translate(0, -12.0 + bowAmt * 2.5);
 
@@ -14204,11 +14564,9 @@ function startPicnicDancer() {
     ctx.fill();
     ctx.stroke();
 
-    // Centered front gold vertical embroidered strip
     ctx.fillStyle = "#FACC15";
     ctx.fillRect(-2.3, -5.0, 4.6, 17.5);
 
-    // Emerald waist sash + centered gold buckle
     ctx.fillStyle = "#0D9488";
     ctx.strokeStyle = outline;
     ctx.lineWidth = 1.8;
@@ -14219,12 +14577,10 @@ function startPicnicDancer() {
     ctx.fillRect(-3.4, 9.1, 6.8, 5.8);
     ctx.strokeRect(-3.4, 9.1, 6.8, 5.8);
 
-    // Polite bowing arms resting neatly down/inward at sides & tummy
     for (const side of [-1, 1]) {
       ctx.save();
       ctx.translate(side * 9.8, -1.8);
       if (side < 0) ctx.scale(-1, 1);
-      // Angle neatly downward (and slightly tucked inward during the bow)
       ctx.rotate(1.16 + bowAmt * 0.28);
       ctx.fillStyle = "#E11D48";
       ctx.strokeStyle = outline;
@@ -14241,9 +14597,9 @@ function startPicnicDancer() {
       ctx.stroke();
       ctx.restore();
     }
-    ctx.restore(); // end bowing torso
+    ctx.restore();
 
-    // 4. Front-facing Head bowing deeply forward (drops down + enlarges slightly + white turban tips forward!)
+    // Front-facing Head bowing deeply forward
     const headDropY = -16.2 + bowAmt * 13.8;
     const headScale = 1 + bowAmt * 0.085;
 
@@ -14251,7 +14607,6 @@ function startPicnicDancer() {
     ctx.translate(0, headDropY);
     ctx.scale(headScale, headScale);
 
-    // Ears
     ctx.fillStyle = "#F7C69C";
     ctx.strokeStyle = outline;
     ctx.lineWidth = 1.9;
@@ -14261,7 +14616,6 @@ function startPicnicDancer() {
     ctx.fill();
     ctx.stroke();
 
-    // Face circle
     const skinGrad = ctx.createRadialGradient(-2, -3, 2, 0, 0, 14);
     skinGrad.addColorStop(0, "#FFF0DE");
     skinGrad.addColorStop(1, "#F7C69C");
@@ -14273,18 +14627,15 @@ function startPicnicDancer() {
     ctx.fill();
     ctx.stroke();
 
-    // Facial features shift downward on the face as the head tilts down in a polite bow!
     const fShiftY = bowAmt * 5.2;
     const fShiftX = curYaw * 4.5;
 
-    // Warm rosy blush
     ctx.fillStyle = "rgba(251, 113, 133, 0.56)";
     ctx.beginPath();
     ctx.ellipse(-7.4 + fShiftX, 3.2 + fShiftY * 0.72, 3.1, 1.8, 0, 0, Math.PI * 2);
     ctx.ellipse(7.4 + fShiftX, 3.2 + fShiftY * 0.72, 3.1, 1.8, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Eyes: open briefly -> close into polite bowing arcs (◡ ◡) during bow -> cheerful smile arcs (^ ^) when lifting!
     const isBowingLow = bowAmt > 0.34;
     const isFarewellSmile = bowElapsed >= 0.92;
     ctx.strokeStyle = outline;
@@ -14292,12 +14643,10 @@ function startPicnicDancer() {
 
     for (const ex of [-4.5 + fShiftX, 4.5 + fShiftX]) {
       if (isBowingLow) {
-        // Polite downward-curved closed eyes while head is bowed
         ctx.beginPath();
         ctx.arc(ex, -0.6 + fShiftY, 3.0, 0.14 * Math.PI, 0.86 * Math.PI);
         ctx.stroke();
       } else if (isFarewellSmile) {
-        // Warm happy crescent smile eyes right before vanishing
         ctx.beginPath();
         ctx.arc(ex, 0.2 + fShiftY, 3.1, 1.14 * Math.PI, 1.86 * Math.PI);
         ctx.stroke();
@@ -14313,7 +14662,6 @@ function startPicnicDancer() {
       }
     }
 
-    // Gentle eyebrows
     ctx.strokeStyle = outline;
     ctx.lineWidth = 1.9;
     ctx.beginPath();
@@ -14323,14 +14671,12 @@ function startPicnicDancer() {
     ctx.quadraticCurveTo(4.5 + fShiftX, -6.2 + fShiftY * 0.88, 7.4 + fShiftX, -4.6 + fShiftY * 0.88);
     ctx.stroke();
 
-    // Gentle closed smile (tucked cleanly near chin during deep bow)
     ctx.strokeStyle = "#9F1239";
     ctx.lineWidth = 1.8;
     ctx.beginPath();
     ctx.arc(fShiftX, 4.6 + fShiftY * 0.82, 3.4, 0.12 * Math.PI, 0.88 * Math.PI);
     ctx.stroke();
 
-    // Symmetrical front mustache
     ctx.save();
     ctx.translate(fShiftX, 3.5 + fShiftY * 0.84);
     ctx.fillStyle = "#261B24";
@@ -14343,11 +14689,10 @@ function startPicnicDancer() {
     ctx.fill();
     ctx.restore();
 
-    // Pure-white cloth-wrapped Islamic turban tipping forward prominently during the bow!
     drawWhiteTurban(curYaw, Math.abs(curYaw), bowAmt);
 
-    ctx.restore(); // end bowing head
-    ctx.restore(); // end bowing dancer
+    ctx.restore();
+    ctx.restore();
   }
 
   let prevFrame = startTime;
@@ -14359,7 +14704,6 @@ function startPicnicDancer() {
 
     ctx.clearRect(0, 0, vw, vh);
 
-    // Update & draw particles (sparkles, dust puffs, mini musical notes)
     function drawParticles() {
       for (let i = fxParticles.length - 1; i >= 0; i--) {
         const p = fxParticles[i];
@@ -14368,15 +14712,19 @@ function startPicnicDancer() {
           fxParticles.splice(i, 1);
           continue;
         }
+        if (p.drag) {
+          p.vx *= p.drag;
+          p.vy *= p.drag;
+        }
         p.x += p.vx * dt;
         p.y += p.vy * dt;
-        p.vy += 38 * dt;
+        p.vy += (p.gravity !== undefined ? p.gravity : 38) * dt;
         const alpha = 1 - (p.life / p.maxLife);
         ctx.save();
-        ctx.globalAlpha = alpha * 0.92;
+        ctx.globalAlpha = alpha * 0.94;
         if (p.type === "note") {
           ctx.translate(p.x, p.y);
-          ctx.rotate(p.rot + p.life * 1.4);
+          ctx.rotate((p.rot || 0) + p.life * (p.vrot || 1.4));
           ctx.font = `900 ${Math.round(p.size)}px -apple-system, sans-serif`;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
@@ -14384,30 +14732,52 @@ function startPicnicDancer() {
           ctx.shadowColor = "rgba(0,0,0,0.45)";
           ctx.shadowBlur = 4;
           ctx.fillText(p.glyph, 0, 0);
+        } else if (p.type === "star4") {
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot || 0) + p.life * (p.vrot || 3.2));
+          const sr = p.size * (0.65 + Math.sin((p.life / p.maxLife) * Math.PI) * 0.65);
+          ctx.fillStyle = p.color;
+          ctx.shadowColor = p.color;
+          ctx.shadowBlur = 6;
+          ctx.beginPath();
+          for (let k = 0; k < 8; k++) {
+            const ang = (k * Math.PI) / 4;
+            const rad = (k % 2 === 0) ? sr : sr * 0.28;
+            if (k === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+            else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+          }
+          ctx.closePath();
+          ctx.fill();
         } else {
           ctx.fillStyle = p.color;
+          ctx.shadowColor = p.color;
+          ctx.shadowBlur = 4;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size * (0.65 + p.life * 0.8), 0, Math.PI * 2);
+          ctx.arc(p.x, p.y, p.size * (0.65 + p.life * 0.55), 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.restore();
       }
     }
 
-    // === MODE A: POLITE FRONT-FACING BOW GOODBYE ===
+    // === MODE A: POLITE FRONT-FACING BOW + MAGIC CARPET VANISH EFFECT ===
     if (bowActive) {
       const bowElapsed = (now - bowStartTime) / 1000;
-      if (bowElapsed >= 1.44) {
+      if (bowElapsed >= 2.02 && fxParticles.length === 0) {
         stopPicnicDancer(true);
         return;
       }
+      if (bowElapsed >= 2.25) {
+        stopPicnicDancer(true);
+        return;
+      }
+      drawBowingDancer(curX, curY, bowElapsed, elapsed);
       drawParticles();
-      drawBowingDancer(curX, curY, bowElapsed);
       picnicDancerRaf = requestAnimationFrame(tick);
       return;
     }
 
-    // === MODE B: LUNCHBOX LID-OPENING ENTRANCE (0.00s ~ 1.18s) ===
+    // === MODE B: LUNCHBOX LID-OPENING ENTRANCE + MAGIC CARPET UNFURL ===
     const entranceMoveEnd = 0.68;
     const lidTotalEnd = 1.18;
     let basket = null;
@@ -14419,14 +14789,12 @@ function startPicnicDancer() {
     if (elapsed < lidTotalEnd) {
       basket = getBasketMetrics();
       if (elapsed < 0.13) {
-        // Rattle anticipation before lid pops open
         const rp = elapsed / 0.13;
         lidOpen = 0.04 * Math.sin(rp * Math.PI * 3);
         lidAlpha = Math.min(1, elapsed / 0.04);
         lidShakeX = Math.sin(rp * Math.PI * 6) * 2.2 * basket.boxScale;
         lidShakeY = -Math.abs(Math.sin(rp * Math.PI * 3)) * 1.8 * basket.boxScale;
       } else if (elapsed < 0.36) {
-        // Lid flips wide open with spring overshoot!
         const op = (elapsed - 0.13) / 0.23;
         lidOpen = Math.max(0, Math.min(1.08, easeOutBack(op)));
         lidAlpha = 1;
@@ -14435,16 +14803,13 @@ function startPicnicDancer() {
           spawnLunchboxBurst(basket.C.x, basket.C.y);
         }
       } else if (elapsed < 0.74) {
-        // Lid stays open while dancer leaps out
         lidOpen = 1.0 + Math.sin((elapsed - 0.36) * 10) * 0.02;
         lidAlpha = 1;
       } else if (elapsed < 1.04) {
-        // Lid closes gently back down
         const cp = smoothstep((elapsed - 0.74) / 0.30);
         lidOpen = 1 - cp;
         lidAlpha = 1;
       } else {
-        // Seamlessly fade overlay back into the illustration
         lidOpen = 0;
         lidAlpha = 1 - smoothstep((elapsed - 1.04) / (lidTotalEnd - 1.04));
       }
@@ -14452,6 +14817,7 @@ function startPicnicDancer() {
 
     let moveTilt = 0;
     let scaleIn = 1;
+    let carpetOpen = 1;
     let showDancer = true;
     let clipInsideBox = false;
     let danceElapsed = Math.max(0, elapsed - 0.56);
@@ -14461,12 +14827,15 @@ function startPicnicDancer() {
       const s = m.boxScale;
       if (elapsed < 0.18) {
         showDancer = false;
+        carpetOpen = 0;
       } else {
         const ep = smoothstep((elapsed - 0.18) / (entranceMoveEnd - 0.18));
         const jumpArc = Math.sin(ep * Math.PI) * 24 * s;
         curX = m.C.x + ep * 4 * s;
-        curY = (m.C.y + 18 * s) * (1 - ep) + (m.C.y - 42 * s) * ep - jumpArc;
+        curY = (m.C.y + 18 * s) * (1 - ep) + (m.C.y - 44 * s) * ep - jumpArc;
         scaleIn = 0.44 + 0.56 * Math.min(1.08, easeOutBack(ep));
+        // Unfurl the magic carpet smoothly right as the dancer clears the lunchbox!
+        carpetOpen = elapsed < 0.40 ? 0 : Math.min(1.06, easeOutBack((elapsed - 0.40) / (entranceMoveEnd - 0.40)));
         clipInsideBox = (elapsed < 0.54);
       }
     } else {
@@ -14475,8 +14844,8 @@ function startPicnicDancer() {
         segFrom = { x: curX, y: curY };
         segTo = pickWaypoint(curX, curY);
         segCtrl = {
-          x: Math.max(42, Math.min(vw - 42, (segFrom.x + segTo.x) * 0.5 + (Math.random() - 0.5) * 120)),
-          y: Math.max(78, Math.min(vh - 70, Math.min(segFrom.y, segTo.y) - 48 - Math.random() * 52))
+          x: Math.max(48, Math.min(vw - 48, (segFrom.x + segTo.x) * 0.5 + (Math.random() - 0.5) * 120)),
+          y: Math.max(82, Math.min(vh - 80, Math.min(segFrom.y, segTo.y) - 48 - Math.random() * 52))
         };
         segStart = now;
         segDur = 2150;
@@ -14493,8 +14862,8 @@ function startPicnicDancer() {
           segMode = "move";
           segTo = pickWaypoint(curX, curY);
           segCtrl = {
-            x: Math.max(42, Math.min(vw - 42, (segFrom.x + segTo.x) * 0.5 + (Math.random() - 0.5) * 130)),
-            y: Math.max(78, Math.min(vh - 70, (segFrom.y + segTo.y) * 0.5 + (Math.random() - 0.5) * 110))
+            x: Math.max(48, Math.min(vw - 48, (segFrom.x + segTo.x) * 0.5 + (Math.random() - 0.5) * 130)),
+            y: Math.max(82, Math.min(vh - 80, (segFrom.y + segTo.y) * 0.5 + (Math.random() - 0.5) * 110))
           };
           segDur = 2150 + Math.random() * 1100;
         }
@@ -14509,30 +14878,33 @@ function startPicnicDancer() {
         curX = nx;
         curY = ny;
       }
+
+      // Shimmering stardust trailing behind the flying magic carpet
+      carpetTrailAccum += dt;
+      const trailInterval = segMode === "move" ? 0.055 : 0.11;
+      if (carpetTrailAccum >= trailInterval) {
+        carpetTrailAccum = 0;
+        spawnCarpetTrail(curX, curY, moveTilt);
+      }
     }
 
-    // Render layer order:
-    // 1. Lunchbox cavity + lifted open lid (behind dancer)
     if (basket && lidAlpha > 0.01) {
       drawLunchboxBack(basket, lidOpen, lidAlpha, lidShakeX, lidShakeY);
     }
 
-    // 2. Particles
     drawParticles();
 
-    // 3. Dancer (clipped cleanly above front rim while emerging from inside the lunchbox!)
     if (showDancer) {
       if (clipInsideBox && basket) {
         ctx.save();
         clipAboveLunchboxRim(basket, lidShakeX, lidShakeY);
-        drawDancer(curX, curY, danceElapsed, moveTilt, scaleIn, true);
+        drawDancer(curX, curY, danceElapsed, moveTilt, scaleIn, true, carpetOpen);
         ctx.restore();
       } else {
-        drawDancer(curX, curY, danceElapsed, moveTilt, scaleIn, !roamStarted);
+        drawDancer(curX, curY, danceElapsed, moveTilt, scaleIn, !roamStarted, carpetOpen);
       }
     }
 
-    // 4. Basket front rim lip drawn in front while dancer is climbing out
     if (basket && clipInsideBox && lidAlpha > 0.01) {
       drawLunchboxFrontRim(basket, lidAlpha, lidShakeX, lidShakeY);
     }
