@@ -12383,206 +12383,6 @@ let picnicDancerRaf = 0;
 let picnicDancerResizeHandler = null;
 let picnicDancerBowTrigger = null;
 let picnicDancerExiting = false;
-let picnicMagicAudioCtrl = null;
-
-function stopPicnicMagicAudio() {
-  const ctrl = picnicMagicAudioCtrl;
-  picnicMagicAudioCtrl = null;
-  if (!ctrl) return;
-  try {
-    const { ctx, bus, nodes } = ctrl;
-    const now = ctx.currentTime;
-    bus.gain.cancelScheduledValues(now);
-    bus.gain.setValueAtTime(Math.max(0.0001, bus.gain.value), now);
-    bus.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
-    setTimeout(() => {
-      for (const n of nodes) {
-        try { if (typeof n.stop === "function") n.stop(); } catch (e) {}
-        try { n.disconnect(); } catch (e) {}
-      }
-      try { bus.disconnect(); } catch (e) {}
-    }, 90);
-  } catch (e) {}
-}
-
-function getPicnicMagicAudioCtrl() {
-  const ctx = getAudioCtx();
-  if (picnicMagicAudioCtrl && picnicMagicAudioCtrl.ctx === ctx) {
-    return picnicMagicAudioCtrl;
-  }
-  const bus = ctx.createGain();
-  bus.gain.setValueAtTime(1.0, ctx.currentTime);
-  bus.connect(ctx.destination);
-  picnicMagicAudioCtrl = { ctx, bus, nodes: [] };
-  return picnicMagicAudioCtrl;
-}
-
-// Realistic Jet Airplane Takeoff & Fly-Away SFX (synced from carpet mount through full vanish)
-function playCarpetAirplaneTakeoff(totalDur = 10.74, loopDur = 5.14) {
-  if (!state.sfx) return;
-  try {
-    stopPicnicMagicAudio();
-    const ctrl = getPicnicMagicAudioCtrl();
-    const { ctx, bus, nodes } = ctrl;
-    const base = ctx.currentTime + 0.015;
-    const tClimb = base + 0.75;        // Initial spool-up -> takeoff thrust
-    const tFull = base + 2.40;         // Full climb power during loops
-    const tDepart = base + loopDur;    // Starts gliding rightward & fading away
-    const tEnd = base + totalDur;      // Completely vanished
-
-    // Master envelope with soft limiter so iPhone speakers stay loud, punchy & distortion-free
-    const comp = ctx.createDynamicsCompressor();
-    comp.threshold.setValueAtTime(-10, base);
-    comp.knee.setValueAtTime(12, base);
-    comp.ratio.setValueAtTime(5, base);
-    comp.attack.setValueAtTime(0.005, base);
-    comp.release.setValueAtTime(0.12, base);
-
-    const master = ctx.createGain();
-    master.gain.setValueAtTime(0.0001, base);
-    master.gain.linearRampToValueAtTime(0.32, tClimb);
-    master.gain.linearRampToValueAtTime(0.56, tFull);
-    master.gain.linearRampToValueAtTime(0.50, tDepart);
-    master.gain.exponentialRampToValueAtTime(0.14, tDepart + (totalDur - loopDur) * 0.62);
-    master.gain.exponentialRampToValueAtTime(0.0001, tEnd);
-
-    comp.connect(master);
-    master.connect(bus);
-    nodes.push(comp, master);
-
-    // Reusable warm pink-ish noise buffer (2.5s looped smoothly across full flight)
-    const nLen = Math.floor(ctx.sampleRate * 2.5);
-    const nBuf = ctx.createBuffer(1, nLen, ctx.sampleRate);
-    const nData = nBuf.getChannelData(0);
-    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-    for (let i = 0; i < nLen; i++) {
-      const white = Math.random() * 2 - 1;
-      b0 = 0.99886 * b0 + white * 0.0555179;
-      b1 = 0.99332 * b1 + white * 0.0750759;
-      b2 = 0.96900 * b2 + white * 0.1538520;
-      b3 = 0.86650 * b3 + white * 0.3104856;
-      b4 = 0.55000 * b4 + white * 0.5329522;
-      b5 = -0.7616 * b5 - white * 0.0168980;
-      const pink = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.11;
-      b6 = white * 0.115926;
-      nData[i] = Math.max(-1, Math.min(1, pink));
-    }
-
-    // Layer 1: Deep Jet Exhaust Rumble ("쿠우우우우—")
-    const rumbleSrc = ctx.createBufferSource();
-    rumbleSrc.buffer = nBuf;
-    rumbleSrc.loop = true;
-    const rumbleLP = ctx.createBiquadFilter();
-    rumbleLP.type = "lowpass";
-    rumbleLP.Q.setValueAtTime(0.85, base);
-    rumbleLP.frequency.setValueAtTime(210, base);
-    rumbleLP.frequency.exponentialRampToValueAtTime(520, tFull);
-    rumbleLP.frequency.exponentialRampToValueAtTime(440, tDepart);
-    rumbleLP.frequency.exponentialRampToValueAtTime(175, tEnd);
-    const rumbleGain = ctx.createGain();
-    rumbleGain.gain.setValueAtTime(0.68, base);
-    rumbleSrc.connect(rumbleLP);
-    rumbleLP.connect(rumbleGain);
-    rumbleGain.connect(comp);
-    rumbleSrc.start(base);
-    rumbleSrc.stop(tEnd + 0.05);
-    nodes.push(rumbleSrc, rumbleLP, rumbleGain);
-
-    // Layer 2: Jet Air-Rush / Takeoff Whoosh ("슈우우우아아아앙—")
-    const rushSrc = ctx.createBufferSource();
-    rushSrc.buffer = nBuf;
-    rushSrc.loop = true;
-    const rushBP = ctx.createBiquadFilter();
-    rushBP.type = "bandpass";
-    rushBP.Q.setValueAtTime(0.85, base);
-    rushBP.frequency.setValueAtTime(380, base);
-    rushBP.frequency.exponentialRampToValueAtTime(1650, tFull);
-    rushBP.frequency.exponentialRampToValueAtTime(1350, tDepart);
-    rushBP.frequency.exponentialRampToValueAtTime(340, tEnd);
-    const rushGain = ctx.createGain();
-    rushGain.gain.setValueAtTime(0.0001, base);
-    rushGain.gain.linearRampToValueAtTime(0.36, tClimb);
-    rushGain.gain.linearRampToValueAtTime(0.62, tFull);
-    rushGain.gain.linearRampToValueAtTime(0.52, tDepart);
-    rushGain.gain.exponentialRampToValueAtTime(0.08, tEnd);
-    rushSrc.connect(rushBP);
-    rushBP.connect(rushGain);
-    rushGain.connect(comp);
-    rushSrc.start(base, 0.7);
-    rushSrc.stop(tEnd + 0.05);
-    nodes.push(rushSrc, rushBP, rushGain);
-
-    // Layer 3: Twin Turbofan Engine Spool-Up ("위이이이잉—") + Distant Doppler Shift
-    const eng1 = ctx.createOscillator();
-    const eng2 = ctx.createOscillator();
-    const engFilter = ctx.createBiquadFilter();
-    const engGain = ctx.createGain();
-
-    eng1.type = "sawtooth";
-    eng1.frequency.setValueAtTime(115, base);
-    eng1.frequency.exponentialRampToValueAtTime(245, tClimb);
-    eng1.frequency.exponentialRampToValueAtTime(355, tFull);
-    eng1.frequency.exponentialRampToValueAtTime(320, tDepart);
-    eng1.frequency.exponentialRampToValueAtTime(165, tEnd);
-
-    eng2.type = "sawtooth";
-    eng2.frequency.setValueAtTime(173, base);
-    eng2.frequency.exponentialRampToValueAtTime(368, tClimb);
-    eng2.frequency.exponentialRampToValueAtTime(532, tFull);
-    eng2.frequency.exponentialRampToValueAtTime(482, tDepart);
-    eng2.frequency.exponentialRampToValueAtTime(248, tEnd);
-
-    engFilter.type = "lowpass";
-    engFilter.Q.setValueAtTime(1.1, base);
-    engFilter.frequency.setValueAtTime(360, base);
-    engFilter.frequency.exponentialRampToValueAtTime(1150, tFull);
-    engFilter.frequency.exponentialRampToValueAtTime(880, tDepart);
-    engFilter.frequency.exponentialRampToValueAtTime(280, tEnd);
-
-    engGain.gain.setValueAtTime(0.0001, base);
-    engGain.gain.linearRampToValueAtTime(0.095, tClimb);
-    engGain.gain.linearRampToValueAtTime(0.115, tFull);
-    engGain.gain.linearRampToValueAtTime(0.085, tDepart);
-    engGain.gain.exponentialRampToValueAtTime(0.004, tEnd);
-
-    eng1.connect(engFilter);
-    eng2.connect(engFilter);
-    engFilter.connect(engGain);
-    engGain.connect(comp);
-
-    eng1.start(base);
-    eng2.start(base);
-    eng1.stop(tEnd + 0.05);
-    eng2.stop(tEnd + 0.05);
-    nodes.push(eng1, eng2, engFilter, engGain);
-
-    // Layer 4: Subtle High-Bypass Jet Fan Spool Whine (clean, non-vibrato)
-    const fanOsc = ctx.createOscillator();
-    const fanBP = ctx.createBiquadFilter();
-    const fanGain = ctx.createGain();
-    fanOsc.type = "triangle";
-    fanOsc.frequency.setValueAtTime(460, base);
-    fanOsc.frequency.exponentialRampToValueAtTime(980, tClimb);
-    fanOsc.frequency.exponentialRampToValueAtTime(1320, tFull);
-    fanOsc.frequency.exponentialRampToValueAtTime(1140, tDepart);
-    fanOsc.frequency.exponentialRampToValueAtTime(590, tEnd);
-    fanBP.type = "bandpass";
-    fanBP.Q.setValueAtTime(2.0, base);
-    fanBP.frequency.setValueAtTime(950, base);
-    fanBP.frequency.exponentialRampToValueAtTime(1400, tFull);
-    fanBP.frequency.exponentialRampToValueAtTime(620, tEnd);
-    fanGain.gain.setValueAtTime(0.0001, base);
-    fanGain.gain.linearRampToValueAtTime(0.048, tClimb);
-    fanGain.gain.linearRampToValueAtTime(0.038, tFull);
-    fanGain.gain.exponentialRampToValueAtTime(0.002, tEnd);
-    fanOsc.connect(fanBP);
-    fanBP.connect(fanGain);
-    fanGain.connect(comp);
-    fanOsc.start(base);
-    fanOsc.stop(tEnd + 0.05);
-    nodes.push(fanOsc, fanBP, fanGain);
-  } catch (e) {}
-}
 
 function triggerPicnicTapShake() {
   const card = document.getElementById("chapterPicnicCard");
@@ -12600,7 +12400,6 @@ function stopPicnicDancer(immediate = true) {
     }
     return;
   }
-  stopPicnicMagicAudio();
   picnicDancerExiting = false;
   picnicDancerBowTrigger = null;
   if (picnicDancerRaf) {
@@ -15223,16 +15022,16 @@ function startPicnicDancer() {
         drawBowingDancer(bowOriginX, bowOriginY, bowElapsed, elapsed, 0, 0);
       } else if (bowElapsed < T_MOUNT_END) {
         // Phase 2: Magic carpet unfurls under feet & dancer hops onto it
-        if (!carpetTakeoffSfxDone) {
-          carpetTakeoffSfxDone = true;
-          playCarpetAirplaneTakeoff(T_VANISH_END - T_BOW_END, T_LOOP_END - T_BOW_END);
-        }
         const mp = (bowElapsed - T_BOW_END) / (T_MOUNT_END - T_BOW_END);
         const carpetOpen = Math.min(1.06, easeOutBack(mp));
         const mountHop = Math.sin(mp * Math.PI) * 14;
         drawBowingDancer(bowOriginX, bowOriginY, bowElapsed, elapsed, carpetOpen, mountHop);
       } else if (bowElapsed < T_LOOP_END) {
         // Phase 3: Multiple Counter-Clockwise loops with random up/down waves on the magic carpet
+        if (!carpetTakeoffSfxDone) {
+          carpetTakeoffSfxDone = true;
+          playRevolverButterflyChime();
+        }
         const lp = (bowElapsed - T_MOUNT_END) / (T_LOOP_END - T_MOUNT_END);
 
         const prevX = curX;
